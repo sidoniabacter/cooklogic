@@ -46,3 +46,14 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+
+#For the Flutter application 
+node_modules/
+dist/
+coverage/
+/test-results/
+.env
+*.log
+.DS_Store
+Thumbs.db
