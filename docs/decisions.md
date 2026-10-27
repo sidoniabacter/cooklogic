@@ -26,3 +26,9 @@ Rejected: Keeping the old files would mix test suites from different projects an
 Decision: Create start_page.dart in project root with CookLogic welcome screen.
 Why: Provides a basic entry point for the CookLogic app to begin development and testing.
 Rejected: Delaying page creation would stall UI development.
+
+## 2026-10-27: Use Flutter widget tests for StartPage testing
+
+Decision: Test StartPage using Flutter's native flutter_test framework instead of Playwright.
+Why: flutter_test is designed for Dart widgets, runs faster, and can verify widget behavior, text content, and layout directly; Playwright cannot test .dart files as it only works with web pages (HTML/JS).
+Rejected: Using Playwright to test the compiled web output - it only verifies the canvas renders but cannot access widget text or behavior; using Playwright directly on .dart files - not technically possible.

@@ -1,7 +1,7 @@
 {
-  "name": "bloodbank-ai-agent-template",
+  "name": "cooklogic",
   "version": "1.0.0",
-  "description": "A starting point for a repository that AI coding agents (GitHub Copilot, Claude Code and others) can work in well: a short `AGENTS.md`, a `docs/` folder that holds the project's memory, specs for what gets built, and one command that tells you whether the setup is in order.",
+  "description": "CookLogic - Create recipes with the ingredients you have on hand",
   "main": "index.js",
   "directories": {
     "doc": "docs",
