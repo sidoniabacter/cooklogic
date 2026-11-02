@@ -68,3 +68,17 @@ Rejected: Integrating with a real API immediately - would slow down development 
 Decision: Use Flutter's built-in setState and callback patterns for managing ingredient selection and recipe matching.
 Why: Simple and appropriate for this project's complexity; no need to add external state management packages (Provider, Riverpod, Bloc); demonstrates understanding of Flutter fundamentals.
 Rejected: Using Provider/Riverpod - adds unnecessary complexity for this use case; using Bloc - overkill for a relatively simple state flow.
+
+## 2026-11-02: Use only Flutter-native tooling for development
+
+Decision: Use Flutter commands (flutter test) exclusively and remove all Node.js/Playwright dependencies, scripts, and configuration files.
+Why: Flutter/Dart projects don't require Node.js, npm, or Playwright; flutter test provides complete widget testing coverage; eliminates unnecessary dependencies and ~100MB of node_modules space; simplifies the project toolchain.
+Rejected: Keeping bin/check - it runs npm test which doesn't apply to Flutter projects; keeping node_modules - contains Playwright dependencies not needed for Flutter; using both Flutter and Playwright tests - adds complexity without benefit.
+
+## 2026-11-02: Use one scrollable per list page
+
+Decision: Use a single `CustomScrollView` with sliver-based content and an explicitly controlled, draggable scrollbar on the Ingredients and Recipes pages.
+
+Why: Nested vertical scroll views caused the scrollbar to attach incorrectly and made scrolling unreliable. A single scroll controller gives the page one clear scroll area; the trade-off is a slightly more involved sliver layout.
+
+Rejected: Keeping a vertical `ListView` inside a `SingleChildScrollView`—it caused controller/scrollbar errors. Relying on browser CSS scrollbars—behavior and appearance vary by browser.

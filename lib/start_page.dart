@@ -23,12 +23,15 @@ class StartPage extends StatelessWidget {
             end: Alignment.bottomCenter,
           ),
         ),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+        child: Scrollbar(
+          thumbVisibility: false,
+          trackVisibility: false,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
                     // Game logo
                   Stack(
                     alignment: Alignment.center,
@@ -223,7 +226,8 @@ class StartPage extends StatelessWidget {
             ),
           ),
         ),
-      );
+      ),
+    );
     }
   }
 

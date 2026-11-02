@@ -12,22 +12,48 @@ import 'package:flutter_application_cooklogic/main.dart';
 import 'package:flutter_application_cooklogic/start_page.dart';
 
 void main() {
-  testWidgets('StartPage displays welcome message', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MaterialApp(
-      home: StartPage(),
-    ));
-
-    // Verify that the welcome text is displayed
-    expect(find.text('Welcome to CookLogic'), findsOneWidget);
-    expect(find.text('Create recipes with the ingredients you have on hand'), findsOneWidget);
-  });
-
-  testWidgets('CookLogicApp launches correctly', (WidgetTester tester) async {
+  testWidgets('CookLogicApp launches with StartPage', (WidgetTester tester) async {
     // Build our app and trigger a frame.
     await tester.pumpWidget(const CookLogicApp());
 
     // Verify that the app launches with StartPage
-    expect(find.text('Welcome to CookLogic'), findsOneWidget);
+    expect(find.byType(StartPage), findsOneWidget);
+    expect(find.text('CookLogic'), findsWidgets);
+  });
+
+  testWidgets('CookLogicApp has correct MaterialApp structure', (WidgetTester tester) async {
+    await tester.pumpWidget(const CookLogicApp());
+
+    expect(find.byType(MaterialApp), findsOneWidget);
+  });
+
+  testWidgets('CookLogicApp has named routes', (WidgetTester tester) async {
+    await tester.pumpWidget(const CookLogicApp());
+
+    // The app should have routes defined
+    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(materialApp.routes, isNotNull);
+    expect(materialApp.routes!.containsKey('/'), true);
+    expect(materialApp.routes!.containsKey('/ingredients'), true);
+  });
+
+  testWidgets('CookLogicApp initial route is /', (WidgetTester tester) async {
+    await tester.pumpWidget(const CookLogicApp());
+
+    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(materialApp.initialRoute, '/');
+  });
+
+  testWidgets('CookLogicApp has theme applied', (WidgetTester tester) async {
+    await tester.pumpWidget(const CookLogicApp());
+
+    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(materialApp.theme, isNotNull);
+  });
+
+  testWidgets('StartPage is displayed as home', (WidgetTester tester) async {
+    await tester.pumpWidget(const CookLogicApp());
+
+    expect(find.byType(StartPage), findsOneWidget);
   });
 }

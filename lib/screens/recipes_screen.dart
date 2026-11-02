@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../data/sample_data.dart';
 import '../models/recipe.dart';
 import '../utils/recipe_matcher.dart';
@@ -6,25 +7,30 @@ import '../utils/game_state.dart';
 import 'recipe_detail_screen.dart';
 
 /// Screen for displaying recipes that match the user's selected ingredients
-/// 
+///
 /// This screen shows recipes sorted by match percentage, with filters and sorting options.
 /// This version has a game-like appearance.
 class RecipesScreen extends StatefulWidget {
   final List<String> selectedIngredientIds;
 
-  const RecipesScreen({
-    super.key,
-    required this.selectedIngredientIds,
-  });
+  const RecipesScreen({super.key, required this.selectedIngredientIds});
 
   @override
   State<RecipesScreen> createState() => _RecipesScreenState();
 }
 
 class _RecipesScreenState extends State<RecipesScreen> {
-  double _minMatchThreshold = 0.5; // Default: show recipes with at least 50% match
+  double _minMatchThreshold =
+      0.5; // Default: show recipes with at least 50% match
   SortOption _sortOption = SortOption.bestMatch;
   String _searchQuery = '';
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,269 +69,282 @@ class _RecipesScreenState extends State<RecipesScreen> {
           ),
         ],
       ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: const Text('📜 Recipe Book'),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          actions: [
-            // Refresh button with game style
-            Tooltip(
-              message: 'Refresh Recipes',
-              child: IconButton(
-                icon: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.shade50,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.refresh, color: Colors.orange.shade700, size: 20),
-                ),
-                onPressed: () {
-                  setState(() {}); // Rebuild to update matching
-                },
-              ),
-            ),
-          ],
-        ),
-        body: Column(
-          children: [
-            // Stats banner with game style
-            if (widget.selectedIngredientIds.isNotEmpty) ...[
-              Container(
-                margin: const EdgeInsets.all(16),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFFE0B2), Color(0xFFFFF081)],
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.orange.withOpacity(0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
+      child: Scrollbar(
+        controller: _scrollController,
+        thumbVisibility: true,
+        trackVisibility: true,
+        interactive: true,
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              SliverToBoxAdapter(
                 child: Column(
                   children: [
-                    const Text(
-                      '🎯 Your Progress',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.orange,
+                    // Stats banner with game style
+                    if (widget.selectedIngredientIds.isNotEmpty) ...[
+                      Container(
+                        margin: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFFFFE0B2), Color(0xFFFFF081)],
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.orange.withOpacity(0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            const Text(
+                              '🎯 Your Progress',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.orange,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _buildStatItem(
+                                  Icons.kitchen,
+                                  '${widget.selectedIngredientIds.length} Ingredients',
+                                  Colors.orange,
+                                ),
+                                _buildStatItem(
+                                  Icons.restaurant_menu,
+                                  '${stats['totalMatches']} Recipes',
+                                  Colors.green,
+                                ),
+                                _buildStatItem(
+                                  Icons.star,
+                                  '${stats['exactMatches']} Perfect',
+                                  Colors.yellow,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _buildStatItem(
+                                  Icons.leaderboard,
+                                  'Level ${GameState.level}',
+                                  Colors.purple,
+                                ),
+                                _buildStatItem(
+                                  Icons.monetization_on,
+                                  '${GameState.points} XP',
+                                  Colors.amber,
+                                ),
+                                _buildStatItem(
+                                  Icons.emoji_events,
+                                  '${GameState.unlockedAchievements.length} Badges',
+                                  Colors.red,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+
+                    // Search bar with game style
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.orange.shade50,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: Colors.orange.shade200,
+                            width: 2,
+                          ),
+                        ),
+                        child: TextField(
+                          decoration: InputDecoration(
+                            labelText: '🔍 Search recipes',
+                            hintText: 'e.g., Pancakes, Chicken Stir Fry',
+                            prefixIcon: Icon(
+                              Icons.search,
+                              color: Colors.orange.shade700,
+                            ),
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
+                            suffixIcon: _searchQuery.isNotEmpty
+                                ? IconButton(
+                                    icon: Icon(
+                                      Icons.clear,
+                                      color: Colors.orange.shade700,
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        _searchQuery = '';
+                                      });
+                                    },
+                                  )
+                                : null,
+                          ),
+                          onChanged: (value) {
+                            setState(() {
+                              _searchQuery = value;
+                            });
+                          },
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _buildStatItem(
-                          Icons.kitchen,
-                          '${widget.selectedIngredientIds.length} Ingredients',
-                          Colors.orange,
+
+                    // Filters and sort with game style
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.shade50,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.orange.shade200,
+                            width: 1,
+                          ),
                         ),
-                        _buildStatItem(
-                          Icons.restaurant_menu,
-                          '${stats['totalMatches']} Recipes',
-                          Colors.green,
+                        child: Row(
+                          children: [
+                            // Match threshold filter
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    '🎯 Min Match',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.orange,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Slider(
+                                    value: _minMatchThreshold,
+                                    min: 0.0,
+                                    max: 1.0,
+                                    divisions: 10,
+                                    label:
+                                        '${(_minMatchThreshold * 100).toStringAsFixed(0)}%',
+                                    activeColor: Colors.orange,
+                                    inactiveColor: Colors.orange.shade100,
+                                    thumbColor: Colors.orange.shade700,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        _minMatchThreshold = value;
+                                      });
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              width: 1,
+                              height: 40,
+                              color: Colors.orange.shade200,
+                              margin: const EdgeInsets.symmetric(horizontal: 8),
+                            ),
+                            // Sort option
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    '🔽 Sort by',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.orange,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  DropdownButtonFormField<SortOption>(
+                                    value: _sortOption,
+                                    items: SortOption.values.map((option) {
+                                      return DropdownMenuItem(
+                                        value: option,
+                                        child: Text(option.displayName),
+                                      );
+                                    }).toList(),
+                                    onChanged: (value) {
+                                      if (value != null) {
+                                        setState(() {
+                                          _sortOption = value;
+                                        });
+                                      }
+                                    },
+                                    decoration: InputDecoration(
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 4,
+                                          ),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                        borderSide: BorderSide.none,
+                                      ),
+                                      filled: true,
+                                      fillColor: Colors.white,
+                                      isDense: true,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        _buildStatItem(
-                          Icons.star,
-                          '${stats['exactMatches']} Perfect',
-                          Colors.yellow,
-                        ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _buildStatItem(
-                          Icons.leaderboard,
-                          'Level ${GameState.level}',
-                          Colors.purple,
+
+                    // Recipe count
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
+                      child: Text(
+                        filteredRecipes.isEmpty
+                            ? widget.selectedIngredientIds.isEmpty
+                                  ? '🎮 Select some ingredients to discover recipes!'
+                                  : '😢 No recipes match your ingredients. Try lowering the match threshold.'
+                            : '✨ ${filteredRecipes.length} recipe${filteredRecipes.length != 1 ? 's' : ''} found!',
+                        style: TextStyle(
+                          color: filteredRecipes.isEmpty
+                              ? Colors.orange
+                              : Colors.green.shade700,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
                         ),
-                        _buildStatItem(
-                          Icons.monetization_on,
-                          '${GameState.points} XP',
-                          Colors.amber,
-                        ),
-                        _buildStatItem(
-                          Icons.emoji_events,
-                          '${GameState.unlockedAchievements.length} Badges',
-                          Colors.red,
-                        ),
-                      ],
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ],
                 ),
               ),
-            ],
-
-            // Search bar with game style
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.orange.shade50,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.orange.shade200, width: 2),
-                ),
-                child: TextField(
-                  decoration: InputDecoration(
-                    labelText: '🔍 Search recipes',
-                    hintText: 'e.g., Pancakes, Chicken Stir Fry',
-                    prefixIcon: Icon(Icons.search, color: Colors.orange.shade700),
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: Icon(Icons.clear, color: Colors.orange.shade700),
-                            onPressed: () {
-                              setState(() {
-                                _searchQuery = '';
-                              });
-                            },
-                          )
-                        : null,
-                  ),
-                  onChanged: (value) {
-                    setState(() {
-                      _searchQuery = value;
-                    });
-                  },
-                ),
-              ),
-            ),
-
-            // Filters and sort with game style
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.orange.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.orange.shade200, width: 1),
-                ),
-                child: Row(
-                  children: [
-                    // Match threshold filter
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            '🎯 Min Match',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.orange,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Slider(
-                            value: _minMatchThreshold,
-                            min: 0.0,
-                            max: 1.0,
-                            divisions: 10,
-                            label: '${(_minMatchThreshold * 100).toStringAsFixed(0)}%',
-                            activeColor: Colors.orange,
-                            inactiveColor: Colors.orange.shade100,
-                            thumbColor: Colors.orange.shade700,
-                            onChanged: (value) {
-                              setState(() {
-                                _minMatchThreshold = value;
-                              });
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      width: 1,
-                      height: 40,
-                      color: Colors.orange.shade200,
-                      margin: const EdgeInsets.symmetric(horizontal: 8),
-                    ),
-                    // Sort option
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            '🔽 Sort by',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.orange,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          DropdownButtonFormField<SortOption>(
-                            value: _sortOption,
-                            items: SortOption.values.map((option) {
-                              return DropdownMenuItem(
-                                value: option,
-                                child: Text(option.displayName),
-                              );
-                            }).toList(),
-                            onChanged: (value) {
-                              if (value != null) {
-                                setState(() {
-                                  _sortOption = value;
-                                });
-                              }
-                            },
-                            decoration: InputDecoration(
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 4,
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: BorderSide.none,
-                              ),
-                              filled: true,
-                              fillColor: Colors.white,
-                              isDense: true,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Recipe count
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Text(
-                filteredRecipes.isEmpty
-                    ? widget.selectedIngredientIds.isEmpty
-                        ? '🎮 Select some ingredients to discover recipes!'
-                        : '😢 No recipes match your ingredients. Try lowering the match threshold.'
-                    : '✨ ${filteredRecipes.length} recipe${filteredRecipes.length != 1 ? 's' : ''} found!',
-                style: TextStyle(
-                  color: filteredRecipes.isEmpty ? Colors.orange : Colors.green.shade700,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-
-            // Recipes list
-            Expanded(
-              child: filteredRecipes.isEmpty
-                  ? Center(
+              if (filteredRecipes.isEmpty)
+                SliverToBoxAdapter(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 200),
+                    child: Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -360,27 +379,35 @@ class _RecipesScreenState extends State<RecipesScreen> {
                             ),
                         ],
                       ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      itemCount: filteredRecipes.length,
-                      itemBuilder: (context, index) {
-                        final recipe = filteredRecipes[index];
-                        final matchPercentage = recipe.calculateMatchPercentage(
-                          widget.selectedIngredientIds,
-                        );
-                        final matchPercentageInt = (matchPercentage * 100).toInt();
-
-                        return _buildRecipeCard(
-                          context,
-                          recipe,
-                          matchPercentage,
-                          matchPercentageInt,
-                        );
-                      },
                     ),
                   ),
-          ],
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final recipe = filteredRecipes[index];
+                      final matchPercentage = recipe.calculateMatchPercentage(
+                        widget.selectedIngredientIds,
+                      );
+                      final matchPercentageInt = (matchPercentage * 100)
+                          .toInt();
+
+                      return _buildRecipeCard(
+                        context,
+                        recipe,
+                        matchPercentage,
+                        matchPercentageInt,
+                      );
+                    }, childCount: filteredRecipes.length),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -442,7 +469,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
             isPerfectMatch: matchPercentage >= 1.0,
           );
         }
-        
+
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -456,7 +483,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          gradient: isNew 
+          gradient: isNew
               ? LinearGradient(
                   colors: [Colors.white, const Color(0xFFFFF3E0)],
                   begin: Alignment.topLeft,
@@ -471,7 +498,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
               offset: const Offset(0, 4),
             ),
           ],
-          border: isNew 
+          border: isNew
               ? Border.all(color: Colors.orange.shade200, width: 2)
               : null,
         ),
@@ -492,7 +519,10 @@ class _RecipesScreenState extends State<RecipesScreen> {
                         colors: [Color(0xFFFFE0B2), Color(0xFFFFF081)],
                       ),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.orange.shade200, width: 2),
+                      border: Border.all(
+                        color: Colors.orange.shade200,
+                        width: 2,
+                      ),
                     ),
                     child: Center(
                       child: Icon(
@@ -518,7 +548,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
-                                  color: isNew ? Colors.orange.shade800 : Colors.black87,
+                                  color: isNew
+                                      ? Colors.orange.shade800
+                                      : Colors.black87,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -583,8 +615,8 @@ class _RecipesScreenState extends State<RecipesScreen> {
                             Row(
                               children: List.generate(5, (index) {
                                 return Icon(
-                                  index < recipe.difficulty.toInt() 
-                                      ? Icons.star 
+                                  index < recipe.difficulty.toInt()
+                                      ? Icons.star
                                       : Icons.star_border,
                                   size: 14,
                                   color: Colors.amber.shade700,
@@ -611,7 +643,8 @@ class _RecipesScreenState extends State<RecipesScreen> {
                         ),
                         const SizedBox(height: 6),
                         // Missing ingredients (if any)
-                        if (missingIngredients.isNotEmpty && matchPercentage < 1.0)
+                        if (missingIngredients.isNotEmpty &&
+                            matchPercentage < 1.0)
                           Text(
                             '➕ Need: ${missingIngredients.map((i) => i.name).join(", ")}',
                             style: TextStyle(
@@ -669,9 +702,11 @@ class _RecipesScreenState extends State<RecipesScreen> {
       case SortOption.name:
         return [...recipes]..sort((a, b) => a.title.compareTo(b.title));
       case SortOption.prepTime:
-        return [...recipes]..sort((a, b) => a.prepTimeMinutes.compareTo(b.prepTimeMinutes));
+        return [...recipes]
+          ..sort((a, b) => a.prepTimeMinutes.compareTo(b.prepTimeMinutes));
       case SortOption.difficulty:
-        return [...recipes]..sort((a, b) => a.difficulty.compareTo(b.difficulty));
+        return [...recipes]
+          ..sort((a, b) => a.difficulty.compareTo(b.difficulty));
       case SortOption.servings:
         return [...recipes]..sort((a, b) => a.servings.compareTo(b.servings));
     }
@@ -680,10 +715,12 @@ class _RecipesScreenState extends State<RecipesScreen> {
   /// Filters recipes by search query
   List<Recipe> _filterBySearch(List<Recipe> recipes) {
     if (_searchQuery.isEmpty) return recipes;
-    
+
     return recipes.where((recipe) {
       return recipe.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          recipe.description.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+          recipe.description.toLowerCase().contains(
+            _searchQuery.toLowerCase(),
+          ) ||
           recipe.category.toLowerCase().contains(_searchQuery.toLowerCase());
     }).toList();
   }
@@ -695,8 +732,7 @@ enum SortOption {
   name('Name'),
   prepTime('Prep Time'),
   difficulty('Difficulty'),
-  servings('Servings'),
-  ;
+  servings('Servings');
 
   final String displayName;
   const SortOption(this.displayName);

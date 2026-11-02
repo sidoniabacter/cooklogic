@@ -19,6 +19,60 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="A new Flutter project.">
+  <style>
+    /* Force scrollbars to be always visible and styled for ALL scrollable elements */
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #ff6b35;
+      border-radius: 10px;
+      border: 2px solid #f1f1f1;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #e55a2b;
+    }
+    /* Firefox */
+    html {
+      scrollbar-width: thick;
+      scrollbar-color: #ff6b35 #f1f1f1;
+    }
+    /* Target ALL scrollable divs created by Flutter */
+    div[style*="overflow"]::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    div[style*="overflow"]::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    div[style*="overflow"]::-webkit-scrollbar-thumb {
+      background: #ff6b35;
+      border-radius: 10px;
+      border: 2px solid #f1f1f1;
+    }
+    /* Force scrollbars to always show */
+    * {
+      scrollbar-width: thick !important;
+      scrollbar-color: #ff6b35 #f1f1f1 !important;
+    }
+    /* Ensure all Flutter scrollable containers have scrollbars */
+    [class*="ListView"]::-webkit-scrollbar,
+    [class*="SingleChildScrollView"]::-webkit-scrollbar,
+    [class*="scroll"]::-webkit-scrollbar {
+      width: 12px !important;
+      height: 12px !important;
+    }
+    /* Force overflow on Flutter containers */
+    #flutter-canvas, #flutter-renderer {
+      overflow-y: scroll !important;
+    }
+  </style>
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
