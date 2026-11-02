@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../models/recipe.dart';
 import '../data/sample_data.dart';
 import '../theme/game_theme.dart';
 
 /// Screen for displaying detailed information about a single recipe
-/// 
+///
 /// This screen shows the recipe title, description, ingredients, instructions,
 /// and highlights which ingredients the user has vs. needs to get.
 /// This version has a game-like appearance.
@@ -53,7 +54,7 @@ class RecipeDetailScreen extends StatelessWidget {
             icon: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.9),
+                color: Colors.white.withValues(alpha: 0.9),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -80,7 +81,12 @@ class RecipeDetailScreen extends StatelessWidget {
           children: [
             // Header with image and stats
             Container(
-              padding: const EdgeInsets.only(top: 80, bottom: 16, left: 16, right: 16),
+              padding: const EdgeInsets.only(
+                top: 80,
+                bottom: 16,
+                left: 16,
+                right: 16,
+              ),
               decoration: BoxDecoration(
                 gradient: GameTheme.headerGradient,
                 borderRadius: const BorderRadius.only(
@@ -89,7 +95,7 @@ class RecipeDetailScreen extends StatelessWidget {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.orange.withOpacity(0.5),
+                    color: Colors.orange.withValues(alpha: 0.5),
                     blurRadius: 12,
                     spreadRadius: 4,
                     offset: const Offset(0, 8),
@@ -106,10 +112,13 @@ class RecipeDetailScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.orange.shade200, width: 4),
+                      border: Border.all(
+                        color: Colors.orange.shade200,
+                        width: 4,
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.orange.withOpacity(0.3),
+                          color: Colors.orange.withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
@@ -132,14 +141,21 @@ class RecipeDetailScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                       shadows: [
-                        Shadow(color: Colors.black26, offset: Offset(2, 2), blurRadius: 4),
+                        Shadow(
+                          color: Colors.black26,
+                          offset: Offset(2, 2),
+                          blurRadius: 4,
+                        ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 8),
                   // Category badge
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
@@ -179,11 +195,11 @@ class RecipeDetailScreen extends StatelessWidget {
                           Icons.percent,
                           '$matchPercentageInt%',
                           'Match',
-                          matchPercentage >= 0.9 
-                              ? Colors.green 
-                              : matchPercentage >= 0.7 
-                                  ? Colors.orange 
-                                  : Colors.red,
+                          matchPercentage >= 0.9
+                              ? Colors.green
+                              : matchPercentage >= 0.7
+                              ? Colors.orange
+                              : Colors.red,
                         ),
                         _buildStatItem(
                           context,
@@ -281,7 +297,9 @@ class RecipeDetailScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: Colors.green.shade50,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: Colors.green.shade200),
+                                border: Border.all(
+                                  color: Colors.green.shade200,
+                                ),
                               ),
                               child: Text(
                                 '✅ ${availableIngredients.length} available',
@@ -302,7 +320,9 @@ class RecipeDetailScreen extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: Colors.red.shade50,
                                   borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: Colors.red.shade200),
+                                  border: Border.all(
+                                    color: Colors.red.shade200,
+                                  ),
                                 ),
                                 child: Text(
                                   '➕ ${missingIngredients.length} needed',
@@ -320,27 +340,31 @@ class RecipeDetailScreen extends StatelessWidget {
                         ...allRecipeIngredients.map((item) {
                           final ingredient = item.ingredient;
                           final hasIngredient = item.hasIngredient;
-                          
+
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 8),
                             child: Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: hasIngredient 
-                                    ? Colors.green.shade50 
+                                color: hasIngredient
+                                    ? Colors.green.shade50
                                     : Colors.red.shade50,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: hasIngredient 
-                                      ? Colors.green.shade200 
+                                  color: hasIngredient
+                                      ? Colors.green.shade200
                                       : Colors.red.shade200,
                                 ),
                               ),
                               child: Row(
                                 children: [
                                   Icon(
-                                    hasIngredient ? Icons.check_circle : Icons.radio_button_unchecked,
-                                    color: hasIngredient ? Colors.green : Colors.red,
+                                    hasIngredient
+                                        ? Icons.check_circle
+                                        : Icons.radio_button_unchecked,
+                                    color: hasIngredient
+                                        ? Colors.green
+                                        : Colors.red,
                                     size: 20,
                                   ),
                                   const SizedBox(width: 12),
@@ -349,13 +373,15 @@ class RecipeDetailScreen extends StatelessWidget {
                                       ingredient?.name ?? 'Unknown',
                                       style: TextStyle(
                                         fontSize: 16,
-                                        decoration: hasIngredient 
+                                        decoration: hasIngredient
                                             ? TextDecoration.lineThrough
                                             : null,
-                                        color: hasIngredient 
+                                        color: hasIngredient
                                             ? Colors.green.shade700
                                             : Colors.red.shade700,
-                                        fontWeight: hasIngredient ? FontWeight.bold : null,
+                                        fontWeight: hasIngredient
+                                            ? FontWeight.bold
+                                            : null,
                                       ),
                                     ),
                                   ),
@@ -417,7 +443,9 @@ class RecipeDetailScreen extends StatelessWidget {
                               return Chip(
                                 label: Text(ingredient.name),
                                 backgroundColor: Colors.red.shade50,
-                                labelStyle: TextStyle(color: Colors.red.shade700),
+                                labelStyle: TextStyle(
+                                  color: Colors.red.shade700,
+                                ),
                                 avatar: Icon(
                                   Icons.shopping_cart,
                                   size: 16,
@@ -522,10 +550,7 @@ class RecipeDetailScreen extends StatelessWidget {
         ),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 10,
-            color: Colors.grey.shade600,
-          ),
+          style: TextStyle(fontSize: 10, color: Colors.grey.shade600),
         ),
       ],
     );
@@ -548,6 +573,4 @@ class RecipeDetailScreen extends StatelessWidget {
         return Icons.restaurant;
     }
   }
-
-
 }

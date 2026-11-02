@@ -233,35 +233,31 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                                 ),
                               ),
                               // Other categories
-                              ...categories
-                                  .map(
-                                    (category) => Padding(
-                                      padding: const EdgeInsets.only(right: 8),
-                                      child: FilterChip(
-                                        label: Text(category),
-                                        selected: _selectedCategory == category,
-                                        onSelected: (selected) {
-                                          setState(() {
-                                            _selectedCategory = selected
-                                                ? category
-                                                : null;
-                                          });
-                                        },
-                                        backgroundColor: Colors.orange.shade50,
-                                        selectedColor: Colors.orange,
-                                        checkmarkColor: Colors.white,
-                                        labelStyle: const TextStyle(
-                                          color: Colors.black87,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            16,
-                                          ),
-                                        ),
-                                      ),
+                              ...categories.map(
+                                (category) => Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: FilterChip(
+                                    label: Text(category),
+                                    selected: _selectedCategory == category,
+                                    onSelected: (selected) {
+                                      setState(() {
+                                        _selectedCategory = selected
+                                            ? category
+                                            : null;
+                                      });
+                                    },
+                                    backgroundColor: Colors.orange.shade50,
+                                    selectedColor: Colors.orange,
+                                    checkmarkColor: Colors.white,
+                                    labelStyle: const TextStyle(
+                                      color: Colors.black87,
                                     ),
-                                  )
-                                  .toList(),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -284,7 +280,7 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.orange.withOpacity(0.3),
+                              color: Colors.orange.withValues(alpha: 0.3),
                               blurRadius: 4,
                               offset: const Offset(0, 2),
                             ),
