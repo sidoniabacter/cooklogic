@@ -1,0 +1,261 @@
+import '../models/ingredient.dart';
+import '../models/recipe.dart';
+
+/// Sample data for the CookLogic app
+/// 
+/// This file contains hardcoded ingredients and recipes for testing
+/// and development purposes.
+class SampleData {
+  /// List of all available ingredients
+  static final List<Ingredient> ingredients = [
+    // Dairy
+    const Ingredient(id: 'egg', name: 'Egg', category: 'dairy'),
+    const Ingredient(id: 'milk', name: 'Milk', category: 'dairy'),
+    const Ingredient(id: 'butter', name: 'Butter', category: 'dairy'),
+    const Ingredient(id: 'cheese', name: 'Cheese', category: 'dairy'),
+    const Ingredient(id: 'yogurt', name: 'Yogurt', category: 'dairy'),
+    
+    // Vegetables
+    const Ingredient(id: 'tomato', name: 'Tomato', category: 'vegetables'),
+    const Ingredient(id: 'onion', name: 'Onion', category: 'vegetables'),
+    const Ingredient(id: 'garlic', name: 'Garlic', category: 'vegetables'),
+    const Ingredient(id: 'lettuce', name: 'Lettuce', category: 'vegetables'),
+    const Ingredient(id: 'carrot', name: 'Carrot', category: 'vegetables'),
+    const Ingredient(id: 'potato', name: 'Potato', category: 'vegetables'),
+    const Ingredient(id: 'bell_pepper', name: 'Bell Pepper', category: 'vegetables'),
+    const Ingredient(id: 'spinach', name: 'Spinach', category: 'vegetables'),
+    
+    // Meat
+    const Ingredient(id: 'chicken', name: 'Chicken Breast', category: 'meat'),
+    const Ingredient(id: 'beef', name: 'Ground Beef', category: 'meat'),
+    const Ingredient(id: 'pork', name: 'Pork Chop', category: 'meat'),
+    const Ingredient(id: 'bacon', name: 'Bacon', category: 'meat'),
+    
+    // Grains
+    const Ingredient(id: 'flour', name: 'All-Purpose Flour', category: 'grains'),
+    const Ingredient(id: 'rice', name: 'White Rice', category: 'grains'),
+    const Ingredient(id: 'pasta', name: 'Pasta', category: 'grains'),
+    const Ingredient(id: 'bread', name: 'Bread', category: 'grains'),
+    
+    // Oils & Condiments
+    const Ingredient(id: 'olive_oil', name: 'Olive Oil', category: 'condiments'),
+    const Ingredient(id: 'salt', name: 'Salt', category: 'condiments'),
+    const Ingredient(id: 'pepper', name: 'Black Pepper', category: 'condiments'),
+    const Ingredient(id: 'sugar', name: 'Sugar', category: 'condiments'),
+    const Ingredient(id: 'honey', name: 'Honey', category: 'condiments'),
+    
+    // Fruits
+    const Ingredient(id: 'apple', name: 'Apple', category: 'fruits'),
+    const Ingredient(id: 'banana', name: 'Banana', category: 'fruits'),
+    const Ingredient(id: 'lemon', name: 'Lemon', category: 'fruits'),
+    const Ingredient(id: 'orange', name: 'Orange', category: 'fruits'),
+    
+    // Spices
+    const Ingredient(id: 'paprika', name: 'Paprika', category: 'spices'),
+    const Ingredient(id: 'cinnamon', name: 'Cinnamon', category: 'spices'),
+    const Ingredient(id: 'oregano', name: 'Oregano', category: 'spices'),
+    
+    // Other
+    const Ingredient(id: 'water', name: 'Water', category: 'other'),
+    const Ingredient(id: 'vinegar', name: 'Vinegar', category: 'other'),
+    const Ingredient(id: 'baking_powder', name: 'Baking Powder', category: 'other'),
+  ];
+
+  /// List of all available recipes
+  static final List<Recipe> recipes = [
+    // Breakfast recipes
+    const Recipe(
+      id: 'scrambled_eggs',
+      title: 'Scrambled Eggs',
+      description: 'Classic scrambled eggs with a creamy texture',
+      requiredIngredientIds: ['egg', 'butter', 'salt', 'pepper'],
+      instructions: '1. Whisk eggs with salt and pepper. 2. Melt butter in a pan. 3. Pour eggs and cook on low heat, stirring gently. 4. Serve when eggs are softly set.',
+      prepTimeMinutes: 10,
+      servings: 2,
+      category: 'breakfast',
+      difficulty: 1.0,
+    ),
+    
+    const Recipe(
+      id: 'omelette',
+      title: 'French Omelette',
+      description: 'A simple yet elegant French-style omelette',
+      requiredIngredientIds: ['egg', 'butter', 'salt', 'pepper'],
+      instructions: '1. Whisk eggs with salt and pepper. 2. Melt butter in a non-stick pan. 3. Pour eggs and cook without stirring. 4. Fold and serve.',
+      prepTimeMinutes: 15,
+      servings: 1,
+      category: 'breakfast',
+      difficulty: 2.0,
+    ),
+    
+    const Recipe(
+      id: 'pancakes',
+      title: 'Fluffy Pancakes',
+      description: 'Light and fluffy pancakes perfect for breakfast',
+      requiredIngredientIds: ['flour', 'egg', 'milk', 'sugar', 'baking_powder', 'butter'],
+      instructions: '1. Mix dry ingredients. 2. Add wet ingredients and mix. 3. Cook on buttered pan until bubbles form. 4. Flip and cook other side.',
+      prepTimeMinutes: 20,
+      servings: 4,
+      category: 'breakfast',
+      difficulty: 2.0,
+    ),
+    
+    // Lunch recipes
+    const Recipe(
+      id: 'grilled_cheese',
+      title: 'Grilled Cheese Sandwich',
+      description: 'Classic comfort food - crispy bread with melted cheese',
+      requiredIngredientIds: ['bread', 'cheese', 'butter'],
+      instructions: '1. Butter one side of each bread slice. 2. Place cheese between bread. 3. Grill in pan until golden and cheese is melted.',
+      prepTimeMinutes: 10,
+      servings: 1,
+      category: 'lunch',
+      difficulty: 1.0,
+    ),
+    
+    const Recipe(
+      id: 'caesar_salad',
+      title: 'Caesar Salad',
+      description: 'Fresh romaine lettuce with creamy Caesar dressing',
+      requiredIngredientIds: ['lettuce', 'cheese', 'olive_oil', 'lemon', 'salt', 'pepper'],
+      instructions: '1. Wash and dry lettuce. 2. Make dressing with olive oil, lemon, salt, pepper. 3. Toss lettuce with dressing. 4. Top with grated cheese.',
+      prepTimeMinutes: 15,
+      servings: 2,
+      category: 'lunch',
+      difficulty: 2.0,
+    ),
+    
+    const Recipe(
+      id: 'chicken_stir_fry',
+      title: 'Chicken Stir Fry',
+      description: 'Quick and healthy chicken stir fry with vegetables',
+      requiredIngredientIds: ['chicken', 'onion', 'bell_pepper', 'garlic', 'olive_oil', 'salt', 'pepper'],
+      instructions: '1. Cut chicken into strips. 2. Heat oil in pan. 3. Stir fry chicken until cooked. 4. Add vegetables and cook until tender. 5. Season with salt and pepper.',
+      prepTimeMinutes: 25,
+      servings: 3,
+      category: 'lunch',
+      difficulty: 3.0,
+    ),
+    
+    // Dinner recipes
+    const Recipe(
+      id: 'spaghetti_bolognese',
+      title: 'Spaghetti Bolognese',
+      description: 'Classic Italian pasta with rich meat sauce',
+      requiredIngredientIds: ['pasta', 'beef', 'onion', 'garlic', 'tomato', 'olive_oil', 'salt', 'pepper'],
+      instructions: '1. Cook pasta. 2. Brown beef in pan. 3. Add onion, garlic, tomato. 4. Simmer sauce. 5. Mix with pasta.',
+      prepTimeMinutes: 45,
+      servings: 4,
+      category: 'dinner',
+      difficulty: 3.0,
+    ),
+    
+    const Recipe(
+      id: 'roast_chicken',
+      title: 'Roast Chicken',
+      description: 'Whole roasted chicken with herbs',
+      requiredIngredientIds: ['chicken', 'butter', 'salt', 'pepper', 'paprika', 'garlic'],
+      instructions: '1. Preheat oven. 2. Rub chicken with butter and spices. 3. Roast for 1.5 hours. 4. Rest before serving.',
+      prepTimeMinutes: 90,
+      servings: 4,
+      category: 'dinner',
+      difficulty: 4.0,
+    ),
+    
+    const Recipe(
+      id: 'beef_stew',
+      title: 'Beef Stew',
+      description: 'Hearty beef stew with vegetables',
+      requiredIngredientIds: ['beef', 'onion', 'carrot', 'potato', 'garlic', 'olive_oil', 'salt', 'pepper'],
+      instructions: '1. Brown beef in pot. 2. Add vegetables. 3. Cover with water. 4. Simmer for 2 hours. 5. Season to taste.',
+      prepTimeMinutes: 120,
+      servings: 6,
+      category: 'dinner',
+      difficulty: 3.5,
+    ),
+    
+    // Dessert recipes
+    const Recipe(
+      id: 'apple_pie',
+      title: 'Apple Pie',
+      description: 'Classic American apple pie with flaky crust',
+      requiredIngredientIds: ['flour', 'butter', 'sugar', 'apple', 'cinnamon'],
+      instructions: '1. Make crust with flour and butter. 2. Mix apples with sugar and cinnamon. 3. Fill crust with apples. 4. Bake until golden.',
+      prepTimeMinutes: 60,
+      servings: 8,
+      category: 'dessert',
+      difficulty: 4.0,
+    ),
+    
+    const Recipe(
+      id: 'banana_bread',
+      title: 'Banana Bread',
+      description: 'Moist and delicious banana bread',
+      requiredIngredientIds: ['flour', 'sugar', 'egg', 'banana', 'butter', 'baking_powder'],
+      instructions: '1. Mash bananas. 2. Mix with other ingredients. 3. Pour into pan. 4. Bake for 1 hour.',
+      prepTimeMinutes: 70,
+      servings: 8,
+      category: 'dessert',
+      difficulty: 2.5,
+    ),
+    
+    // Drinks
+    const Recipe(
+      id: 'lemonade',
+      title: 'Fresh Lemonade',
+      description: 'Refreshing homemade lemonade',
+      requiredIngredientIds: ['lemon', 'sugar', 'water'],
+      instructions: '1. Squeeze lemon juice. 2. Mix with sugar and water. 3. Stir until sugar dissolves. 4. Chill and serve.',
+      prepTimeMinutes: 10,
+      servings: 4,
+      category: 'drinks',
+      difficulty: 1.0,
+    ),
+  ];
+
+  /// Gets ingredients by category
+  static List<Ingredient> getIngredientsByCategory(String category) {
+    return ingredients.where((ingredient) => ingredient.category == category).toList();
+  }
+
+  /// Gets recipes by category
+  static List<Recipe> getRecipesByCategory(String category) {
+    return recipes.where((recipe) => recipe.category == category).toList();
+  }
+
+  /// Gets all available categories for ingredients
+  static List<String> getIngredientCategories() {
+    return ingredients
+        .map((ingredient) => ingredient.category)
+        .toSet()
+        .where((category) => category != null)
+        .cast<String>()
+        .toList();
+  }
+
+  /// Gets all available categories for recipes
+  static List<String> getRecipeCategories() {
+    return recipes
+        .map((recipe) => recipe.category)
+        .toSet()
+        .toList();
+  }
+
+  /// Finds an ingredient by ID
+  static Ingredient? findIngredientById(String id) {
+    try {
+      return ingredients.firstWhere((ingredient) => ingredient.id == id);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// Finds a recipe by ID
+  static Recipe? findRecipeById(String id) {
+    try {
+      return recipes.firstWhere((recipe) => recipe.id == id);
+    } catch (e) {
+      return null;
+    }
+  }
+}

@@ -1,0 +1,379 @@
+import 'package:flutter/material.dart';
+import '../data/sample_data.dart';
+import '../models/ingredient.dart';
+import '../theme/game_theme.dart';
+import '../utils/game_state.dart';
+
+/// Screen for selecting ingredients that the user has available
+/// 
+/// This screen allows users to browse and select ingredients from a categorized list.
+/// Selected ingredients are used to find matching recipes.
+/// This version has a game-like appearance with animations and visual feedback.
+class IngredientsScreen extends StatefulWidget {
+  final List<String> selectedIngredientIds;
+  final Function(List<String>) onIngredientsChanged;
+
+  const IngredientsScreen({
+    super.key,
+    required this.selectedIngredientIds,
+    required this.onIngredientsChanged,
+  });
+
+  @override
+  State<IngredientsScreen> createState() => _IngredientsScreenState();
+}
+
+class _IngredientsScreenState extends State<IngredientsScreen> {
+  late List<String> _selectedIngredientIds;
+  String _searchQuery = '';
+  String? _selectedCategory;
+  
+  // Animation controllers
+  final Map<String, bool> _animateIngredient = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIngredientIds = List.from(widget.selectedIngredientIds);
+  }
+
+  @override
+  void didUpdateWidget(IngredientsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIngredientIds != widget.selectedIngredientIds) {
+      setState(() {
+        _selectedIngredientIds = List.from(widget.selectedIngredientIds);
+      });
+    }
+  }
+
+  /// Toggles an ingredient in the selection
+  void _toggleIngredient(String ingredientId) {
+    setState(() {
+      // Track animation
+      _animateIngredient[ingredientId] = true;
+      
+      if (_selectedIngredientIds.contains(ingredientId)) {
+        _selectedIngredientIds.remove(ingredientId);
+      } else {
+        _selectedIngredientIds.add(ingredientId);
+      }
+      
+      // Update game state
+      GameState.checkIngredientCount(_selectedIngredientIds.length);
+      
+      widget.onIngredientsChanged(_selectedIngredientIds);
+      
+      // Remove animation after it completes
+      Future.delayed(const Duration(milliseconds: 500), () {
+        _animateIngredient[ingredientId] = false;
+      });
+    });
+  }
+
+  /// Filters ingredients based on search query and category
+  List<Ingredient> _getFilteredIngredients() {
+    var ingredients = SampleData.ingredients;
+
+    // Filter by category if selected
+    if (_selectedCategory != null) {
+      ingredients = ingredients
+          .where((ingredient) => ingredient.category == _selectedCategory)
+          .toList();
+    }
+
+    // Filter by search query
+    if (_searchQuery.isNotEmpty) {
+      ingredients = ingredients
+          .where((ingredient) => 
+              ingredient.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+              ingredient.id.toLowerCase().contains(_searchQuery.toLowerCase()))
+          .toList();
+    }
+
+    return ingredients;
+  }
+
+  /// Gets the count of selected ingredients
+  int get _selectedCount => _selectedIngredientIds.length;
+
+  @override
+  Widget build(BuildContext context) {
+    final filteredIngredients = _getFilteredIngredients();
+    final categories = SampleData.getIngredientCategories();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(24),
+          topRight: Radius.circular(24),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 10,
+            spreadRadius: 0,
+            offset: const Offset(0, -5),
+          ),
+        ],
+      ),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: const Text('🧺 Your Pantry'),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          actions: [
+            // Clear all button
+            if (_selectedCount > 0)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Tooltip(
+                  message: 'Clear All Ingredients',
+                  child: IconButton(
+                    icon: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade50,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.clear_all, color: Colors.red, size: 20),
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _selectedIngredientIds.clear();
+                        GameState.checkIngredientCount(0);
+                        widget.onIngredientsChanged(_selectedIngredientIds);
+                      });
+                    },
+                  ),
+                ),
+              ),
+          ],
+        ),
+        body: Column(
+          children: [
+            // Search bar with game style
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.orange.shade200, width: 2),
+                ),
+                child: TextField(
+                  decoration: InputDecoration(
+                    labelText: '🔍 Search ingredients',
+                    hintText: 'e.g., Egg, Tomato, Chicken',
+                    prefixIcon: Icon(Icons.search, color: Colors.orange.shade700),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: Icon(Icons.clear, color: Colors.orange.shade700),
+                            onPressed: () {
+                              setState(() {
+                                _searchQuery = '';
+                              });
+                            },
+                          )
+                        : null,
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      _searchQuery = value;
+                    });
+                  },
+                ),
+              ),
+            ),
+
+            // Category filter chips with game style
+            if (categories.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      // All category
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: FilterChip(
+                          label: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.all_inclusive, size: 16),
+                              SizedBox(width: 4),
+                              Text('All'),
+                            ],
+                          ),
+                          selected: _selectedCategory == null,
+                          onSelected: (selected) {
+                            setState(() {
+                              _selectedCategory = selected ? null : null;
+                            });
+                          },
+                          backgroundColor: Colors.orange.shade50,
+                          selectedColor: Colors.orange,
+                          checkmarkColor: Colors.white,
+                          labelStyle: const TextStyle(color: Colors.black87),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                      // Other categories
+                      ...categories.map((category) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: FilterChip(
+                          label: Text(category),
+                          selected: _selectedCategory == category,
+                          onSelected: (selected) {
+                            setState(() {
+                              _selectedCategory = selected ? category : null;
+                            });
+                          },
+                          backgroundColor: Colors.orange.shade50,
+                          selectedColor: Colors.orange,
+                          checkmarkColor: Colors.white,
+                          labelStyle: const TextStyle(color: Colors.black87),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      )).toList(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+
+            // Selected count with game style
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  gradient: GameTheme.buttonGradient,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.orange.withOpacity(0.3),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.kitchen, color: Colors.white, size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      _selectedCount == 0
+                          ? 'Collect ingredients to unlock recipes!'
+                          : '🎉 $_selectedCount ingredients selected!',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Ingredients list with game style
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: ListView.builder(
+                  itemCount: filteredIngredients.length,
+                  itemBuilder: (context, index) {
+                    final ingredient = filteredIngredients[index];
+                    final isSelected = _selectedIngredientIds.contains(ingredient.id);
+                    final isAnimating = _animateIngredient[ingredient.id] ?? false;
+
+                    return AnimatedScale(
+                      duration: const Duration(milliseconds: 300),
+                      scale: isAnimating ? 1.05 : 1.0,
+                      child: Card(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        elevation: isSelected ? 4 : 2,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(
+                            color: isSelected 
+                                ? GameTheme.colorScheme.primary
+                                : Colors.orange.shade100,
+                            width: isSelected ? 3 : 1,
+                          ),
+                        ),
+                        color: isSelected 
+                            ? Colors.orange.shade50
+                            : Colors.white,
+                        child: ListTile(
+                          leading: AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isSelected 
+                                  ? GameTheme.colorScheme.primary
+                                  : Colors.orange.shade100,
+                            ),
+                            child: Icon(
+                              isSelected ? Icons.check : Icons.add,
+                              color: isSelected ? Colors.white : Colors.orange,
+                              size: 20,
+                            ),
+                          ),
+                          title: Text(
+                            ingredient.name,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: isSelected ? Colors.orange.shade800 : Colors.black87,
+                            ),
+                          ),
+                          subtitle: ingredient.category != null
+                              ? Text(
+                                  ingredient.category!,
+                                  style: TextStyle(
+                                    color: Colors.grey.shade600,
+                                    fontSize: 12,
+                                  ),
+                                )
+                              : null,
+                          trailing: Icon(
+                            Icons.arrow_forward_ios,
+                            size: 16,
+                            color: Colors.orange.shade400,
+                          ),
+                          onTap: () => _toggleIngredient(ingredient.id),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
