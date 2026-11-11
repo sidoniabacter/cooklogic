@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'theme/game_theme.dart';
 
 /// Start page for CookLogic - an app that creates recipes from available ingredients
@@ -32,7 +33,7 @@ class StartPage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                    // Game logo
+                  // Game logo
                   Stack(
                     alignment: Alignment.center,
                     children: [
@@ -49,7 +50,7 @@ class StartPage extends StatelessWidget {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.orange.withOpacity(0.5),
+                              color: Colors.orange.withValues(alpha: 0.5),
                               blurRadius: 20,
                               spreadRadius: 5,
                               offset: const Offset(0, 0),
@@ -75,9 +76,9 @@ class StartPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  
+
                   const SizedBox(height: 32),
-                  
+
                   // Title with game effect
                   Text(
                     'CookLogic',
@@ -90,16 +91,16 @@ class StartPage extends StatelessWidget {
                         ).createShader(const Rect.fromLTWH(0, 0, 200, 100)),
                       shadows: [
                         Shadow(
-                          color: Colors.orange.withOpacity(0.5),
+                          color: Colors.orange.withValues(alpha: 0.5),
                           offset: const Offset(0, 4),
                           blurRadius: 8,
                         ),
                       ],
                     ),
                   ),
-                  
+
                   const SizedBox(height: 16),
-                  
+
                   // Subtitle
                   Text(
                     'Create recipes with the ingredients you have on hand',
@@ -110,9 +111,9 @@ class StartPage extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // Description
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -121,7 +122,7 @@ class StartPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.orange.withOpacity(0.2),
+                          color: Colors.orange.withValues(alpha: 0.2),
                           blurRadius: 8,
                           spreadRadius: 2,
                           offset: const Offset(0, 4),
@@ -137,9 +138,9 @@ class StartPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  
+
                   const SizedBox(height: 40),
-                  
+
                   // Features list
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -149,9 +150,9 @@ class StartPage extends StatelessWidget {
                       FeatureChip(text: '🏆 Achievements', icon: Icons.emoji_events),
                     ],
                   ),
-                  
+
                   const SizedBox(height: 16),
-                  
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -160,9 +161,9 @@ class StartPage extends StatelessWidget {
                       FeatureChip(text: '👨‍🍳 Level Up', icon: Icons.emoji_food_beverage),
                     ],
                   ),
-                  
+
                   const SizedBox(height: 40),
-                  
+
                   // Get Started button with game effect
                   Container(
                     decoration: BoxDecoration(
@@ -170,7 +171,7 @@ class StartPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.orange.withOpacity(0.5),
+                          color: Colors.orange.withValues(alpha: 0.5),
                           blurRadius: 12,
                           spreadRadius: 2,
                           offset: const Offset(0, 6),
@@ -204,9 +205,9 @@ class StartPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // Decorative elements
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -228,8 +229,8 @@ class StartPage extends StatelessWidget {
         ),
       ),
     );
-    }
   }
+}
 
 /// Feature chip widget
 class FeatureChip extends StatelessWidget {
@@ -247,7 +248,7 @@ class FeatureChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.orange.withOpacity(0.2),
+            color: Colors.orange.withValues(alpha: 0.2),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),

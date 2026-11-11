@@ -20,8 +20,7 @@ class RecipesScreen extends StatefulWidget {
 }
 
 class _RecipesScreenState extends State<RecipesScreen> {
-  double _minMatchThreshold =
-      0.5; // Default: show recipes with at least 50% match
+  double _minMatchThreshold = 0.5; // Default: show recipes with at least 50% match
   SortOption _sortOption = SortOption.bestMatch;
   String _searchQuery = '';
   final ScrollController _scrollController = ScrollController();
@@ -94,7 +93,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.orange.withOpacity(0.3),
+                              color: Colors.orange.withValues(alpha: 0.3),
                               blurRadius: 8,
                               offset: const Offset(0, 4),
                             ),
@@ -244,8 +243,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                                     min: 0.0,
                                     max: 1.0,
                                     divisions: 10,
-                                    label:
-                                        '${(_minMatchThreshold * 100).toStringAsFixed(0)}%',
+                                    label: '${(_minMatchThreshold * 100).toStringAsFixed(0)}%',
                                     activeColor: Colors.orange,
                                     inactiveColor: Colors.orange.shade100,
                                     thumbColor: Colors.orange.shade700,
@@ -278,7 +276,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                                     ),
                                   ),
                                   DropdownButtonFormField<SortOption>(
-                                    value: _sortOption,
+                                    initialValue: _sortOption,
                                     items: SortOption.values.map((option) {
                                       return DropdownMenuItem(
                                         value: option,
@@ -293,11 +291,10 @@ class _RecipesScreenState extends State<RecipesScreen> {
                                       }
                                     },
                                     decoration: InputDecoration(
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 4,
-                                          ),
+                                      contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 4,
+                                      ),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(8),
                                         borderSide: BorderSide.none,
@@ -328,9 +325,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                                   : '😢 No recipes match your ingredients. Try lowering the match threshold.'
                             : '✨ ${filteredRecipes.length} recipe${filteredRecipes.length != 1 ? 's' : ''} found!',
                         style: TextStyle(
-                          color: filteredRecipes.isEmpty
-                              ? Colors.orange
-                              : Colors.green.shade700,
+                          color: filteredRecipes.isEmpty ? Colors.orange : Colors.green.shade700,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -394,8 +389,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                       final matchPercentage = recipe.calculateMatchPercentage(
                         widget.selectedIngredientIds,
                       );
-                      final matchPercentageInt = (matchPercentage * 100)
-                          .toInt();
+                      final matchPercentageInt = (matchPercentage * 100).toInt();
 
                       return _buildRecipeCard(
                         context,
@@ -418,9 +412,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -498,9 +492,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
               offset: const Offset(0, 4),
             ),
           ],
-          border: isNew
-              ? Border.all(color: Colors.orange.shade200, width: 2)
-              : null,
+          border: isNew ? Border.all(color: Colors.orange.shade200, width: 2) : null,
         ),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -548,9 +540,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
-                                  color: isNew
-                                      ? Colors.orange.shade800
-                                      : Colors.black87,
+                                  color: isNew ? Colors.orange.shade800 : Colors.black87,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -643,8 +633,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                         ),
                         const SizedBox(height: 6),
                         // Missing ingredients (if any)
-                        if (missingIngredients.isNotEmpty &&
-                            matchPercentage < 1.0)
+                        if (missingIngredients.isNotEmpty && matchPercentage < 1.0)
                           Text(
                             '➕ Need: ${missingIngredients.map((i) => i.name).join(", ")}',
                             style: TextStyle(
@@ -702,11 +691,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
       case SortOption.name:
         return [...recipes]..sort((a, b) => a.title.compareTo(b.title));
       case SortOption.prepTime:
-        return [...recipes]
-          ..sort((a, b) => a.prepTimeMinutes.compareTo(b.prepTimeMinutes));
+        return [...recipes]..sort((a, b) => a.prepTimeMinutes.compareTo(b.prepTimeMinutes));
       case SortOption.difficulty:
-        return [...recipes]
-          ..sort((a, b) => a.difficulty.compareTo(b.difficulty));
+        return [...recipes]..sort((a, b) => a.difficulty.compareTo(b.difficulty));
       case SortOption.servings:
         return [...recipes]..sort((a, b) => a.servings.compareTo(b.servings));
     }

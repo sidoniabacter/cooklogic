@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Game theme configuration for CookLogic
-/// 
+///
 /// This creates a fun, game-like appearance for the recipe app
 class GameTheme {
   /// Primary color scheme for the game
@@ -10,13 +10,11 @@ class GameTheme {
     primaryContainer: Color(0xFFFFE0B2), // Light orange
     secondary: Color(0xFFFFA726), // Amber
     secondaryContainer: Color(0xFFFFD54F), // Golden yellow
-    surface: Color(0xFFF5F5F5), // Light surface
-    background: Color(0xFFFFF8E1), // Warm cream background
+    surface: Color(0xFFF5F5F5), // Warm cream background
     error: Color(0xFFD32F2F), // Error red
     onPrimary: Colors.white,
     onSecondary: Colors.black,
     onSurface: Colors.black87,
-    onBackground: Colors.black87,
     onError: Colors.white,
     brightness: Brightness.light,
   );
@@ -26,7 +24,7 @@ class GameTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: colorScheme.background,
+      scaffoldBackgroundColor: colorScheme.surface,
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 8,

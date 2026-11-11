@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../theme/game_theme.dart';
 import '../utils/game_state.dart';
 
 /// Game header widget that displays points, level, and achievements
-/// 
+///
 /// This creates a game-like header with XP bar, level, and points
 class GameHeader extends StatelessWidget {
   final int selectedIngredientCount;
@@ -14,7 +15,7 @@ class GameHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     // Update game state with ingredient count
     GameState.checkIngredientCount(selectedIngredientCount);
-    
+
     return Container(
       decoration: const BoxDecoration(
         gradient: GameTheme.headerGradient,
@@ -45,21 +46,21 @@ class GameHeader extends StatelessWidget {
             children: [
               // Level badge
               _buildLevelBadge(),
-              
+
               // Coins/points
               _buildPointsDisplay(),
             ],
           ),
           const SizedBox(height: 16),
-          
+
           // XP progress bar
           _buildXPBar(),
-          
+
           const SizedBox(height: 12),
-          
+
           // Ingredient count
           _buildIngredientCount(),
-          
+
           // New achievements banner
           if (GameState.unlockedAchievements.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -149,7 +150,7 @@ class GameHeader extends StatelessWidget {
     final progress = GameState.xpProgress;
     final nextLevelXP = GameState.xpForNextLevel;
     final currentXP = GameState.points % nextLevelXP;
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -168,7 +169,7 @@ class GameHeader extends StatelessWidget {
             Container(
               height: 12,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.3),
+                color: Colors.white.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(6),
               ),
             ),
@@ -245,11 +246,11 @@ class GameHeader extends StatelessWidget {
   /// Builds the achievement banner
   Widget _buildAchievementBanner() {
     final latestAchievement = GameState.unlockedAchievements.last;
-    
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: latestAchievement.color.withOpacity(0.2),
+        color: latestAchievement.color.withValues(alpha: 0.2),
         border: Border.all(color: latestAchievement.color, width: 2),
         borderRadius: BorderRadius.circular(12),
       ),

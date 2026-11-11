@@ -346,9 +346,7 @@ class RecipeDetailScreen extends StatelessWidget {
                             child: Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: hasIngredient
-                                    ? Colors.green.shade50
-                                    : Colors.red.shade50,
+                                color: hasIngredient ? Colors.green.shade50 : Colors.red.shade50,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
                                   color: hasIngredient
@@ -362,9 +360,7 @@ class RecipeDetailScreen extends StatelessWidget {
                                     hasIngredient
                                         ? Icons.check_circle
                                         : Icons.radio_button_unchecked,
-                                    color: hasIngredient
-                                        ? Colors.green
-                                        : Colors.red,
+                                    color: hasIngredient ? Colors.green : Colors.red,
                                     size: 20,
                                   ),
                                   const SizedBox(width: 12),
@@ -379,9 +375,7 @@ class RecipeDetailScreen extends StatelessWidget {
                                         color: hasIngredient
                                             ? Colors.green.shade700
                                             : Colors.red.shade700,
-                                        fontWeight: hasIngredient
-                                            ? FontWeight.bold
-                                            : null,
+                                        fontWeight: hasIngredient ? FontWeight.bold : null,
                                       ),
                                     ),
                                   ),
@@ -407,7 +401,7 @@ class RecipeDetailScreen extends StatelessWidget {
                               ),
                             ),
                           );
-                        }).toList(),
+                        }),
                       ],
                     ),
                   ),
