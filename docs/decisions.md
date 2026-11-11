@@ -82,3 +82,9 @@ Decision: Use a single `CustomScrollView` with sliver-based content and an expli
 Why: Nested vertical scroll views caused the scrollbar to attach incorrectly and made scrolling unreliable. A single scroll controller gives the page one clear scroll area; the trade-off is a slightly more involved sliver layout.
 
 Rejected: Keeping a vertical `ListView` inside a `SingleChildScrollView`—it caused controller/scrollbar errors. Relying on browser CSS scrollbars—behavior and appearance vary by browser.
+
+## 2026-11-11: Refactor screen styling and Flutter APIs
+
+Decision: Use `withValues(alpha: ...)` for color opacity, update the sort dropdown to `initialValue`, reformat code across several screens, adjust the theme’s scaffold surface, and add a VS Code Java null-analysis setting.
+Why: The commit message cites streamlining color assignments and improving readability; [add the specific rationale and trade-offs, which aren't documented here].
+Rejected: It was not rejected.
