@@ -86,7 +86,7 @@ Rejected: Keeping a vertical `ListView` inside a `SingleChildScrollView`—it ca
 ## 2026-11-11: Refactor screen styling and Flutter APIs
 
 Decision: Use `withValues(alpha: ...)` for color opacity, update the sort dropdown to `initialValue`, reformat code across several screens, adjust the theme’s scaffold surface, and add a VS Code Java null-analysis setting.
-Why: The commit message cites streamlining color assignments and improving readability; [add the specific rationale and trade-offs, which aren't documented here].
+Why: The commit message cites streamlining color assignments and improving readability.
 Rejected: It was not rejected.
 
 ## 2026-11-23: Keep material_ui as the Material library import
