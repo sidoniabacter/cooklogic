@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'screens/ingredients_screen.dart';
 import 'screens/recipes_screen.dart';
 import 'start_page.dart';
@@ -6,7 +7,7 @@ import 'theme/game_theme.dart';
 import 'widgets/game_header.dart';
 
 /// Main entry point for the CookLogic application
-/// 
+///
 /// CookLogic is a recipe app that helps users find recipes they can make
 /// with the ingredients they have on hand. This version has a game-like theme!
 void main() {
@@ -55,8 +56,8 @@ class _IngredientsPageState extends State<IngredientsPage> {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text(
-          _currentIndex == 0 
-              ? 'Collect Ingredients' 
+          _currentIndex == 0
+              ? 'Collect Ingredients'
               : 'Discover Recipes (${_selectedIngredientIds.length})',
         ),
         backgroundColor: Colors.transparent,
@@ -66,7 +67,7 @@ class _IngredientsPageState extends State<IngredientsPage> {
         children: [
           // Game header
           GameHeader(selectedIngredientCount: _selectedIngredientIds.length),
-          
+
           // Main content
           Expanded(
             child: IndexedStack(

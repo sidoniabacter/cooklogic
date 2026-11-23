@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/sample_data.dart';
 import '../models/ingredient.dart';
@@ -216,9 +216,7 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                                   selected: _selectedCategory == null,
                                   onSelected: (selected) {
                                     setState(() {
-                                      _selectedCategory = selected
-                                          ? null
-                                          : null;
+                                      _selectedCategory = selected ? null : null;
                                     });
                                   },
                                   backgroundColor: Colors.orange.shade50,
@@ -241,9 +239,7 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                                     selected: _selectedCategory == category,
                                     onSelected: (selected) {
                                       setState(() {
-                                        _selectedCategory = selected
-                                            ? category
-                                            : null;
+                                        _selectedCategory = selected ? category : null;
                                       });
                                     },
                                     backgroundColor: Colors.orange.shade50,
@@ -323,8 +319,7 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                     final isSelected = _selectedIngredientIds.contains(
                       ingredient.id,
                     );
-                    final isAnimating =
-                        _animateIngredient[ingredient.id] ?? false;
+                    final isAnimating = _animateIngredient[ingredient.id] ?? false;
 
                     return AnimatedScale(
                       duration: const Duration(milliseconds: 300),
@@ -341,9 +336,7 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                             width: isSelected ? 3 : 1,
                           ),
                         ),
-                        color: isSelected
-                            ? Colors.orange.shade50
-                            : Colors.white,
+                        color: isSelected ? Colors.orange.shade50 : Colors.white,
                         child: ListTile(
                           leading: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
@@ -364,9 +357,7 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                             ingredient.name,
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: isSelected
-                                  ? Colors.orange.shade800
-                                  : Colors.black87,
+                              color: isSelected ? Colors.orange.shade800 : Colors.black87,
                             ),
                           ),
                           subtitle: ingredient.category != null

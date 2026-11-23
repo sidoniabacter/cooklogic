@@ -1,15 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../data/sample_data.dart';
 
 /// Game state manager for CookLogic
-/// 
+///
 /// Tracks points, level, achievements, and provides game-like rewards
 class GameState {
   static int _points = 0;
   static int _level = 1;
   static List<String> _unlockedAchievements = [];
   static List<String> _completedRecipes = [];
-  
+
   // Achievement definitions
   static final Map<String, Achievement> achievements = {
     'first_recipe': Achievement(
@@ -88,20 +89,15 @@ class GameState {
   static int get xpForNextLevel => 1000 * _level;
 
   /// Get XP progress towards next level (0.0 to 1.0)
-  static double get xpProgress => 
-      (_points % xpForNextLevel) / xpForNextLevel;
+  static double get xpProgress => (_points % xpForNextLevel) / xpForNextLevel;
 
   /// Get all unlocked achievements
   static List<Achievement> get unlockedAchievements =>
-      _unlockedAchievements
-          .map((id) => achievements[id]!)
-          .toList();
+      _unlockedAchievements.map((id) => achievements[id]!).toList();
 
   /// Get all locked achievements
   static List<Achievement> get lockedAchievements =>
-      achievements.values
-          .where((a) => !_unlockedAchievements.contains(a.id))
-          .toList();
+      achievements.values.where((a) => !_unlockedAchievements.contains(a.id)).toList();
 
   /// Check for ingredient hunter achievement
   static void checkIngredientCount(int count) {
@@ -113,7 +109,7 @@ class GameState {
   /// Add points and potentially level up
   static void addPoints(int points) {
     _points += points;
-    
+
     // Check for level up
     while (_points >= xpForNextLevel) {
       _points -= xpForNextLevel;
@@ -142,25 +138,25 @@ class GameState {
     if (_completedRecipes.contains(recipeId)) {
       return;
     }
-    
+
     _completedRecipes.add(recipeId);
-    
+
     // Base points for completing a recipe
     int points = 50;
-    
+
     // Bonus points based on difficulty
     points += (difficulty * 20).toInt();
-    
+
     // Bonus points for more ingredients
     points += ingredientCount * 5;
-    
+
     // Bonus points for quick recipes
     if (prepTimeMinutes <= 15) {
       points += 10;
     }
-    
+
     addPoints(points);
-    
+
     // Check for achievements
     _checkAchievements(
       recipeId: recipeId,
@@ -183,18 +179,17 @@ class GameState {
     if (!_unlockedAchievements.contains('first_recipe')) {
       _unlockAchievement('first_recipe');
     }
-    
+
     // Perfect match achievement
     if (isPerfectMatch && !_unlockedAchievements.contains('perfect_match')) {
       _unlockAchievement('perfect_match');
     }
-    
+
     // Five recipes achievement
-    if (!_unlockedAchievements.contains('five_recipes') && 
-        _completedRecipes.length >= 5) {
+    if (!_unlockedAchievements.contains('five_recipes') && _completedRecipes.length >= 5) {
       _unlockAchievement('five_recipes');
     }
-    
+
     // Breakfast master achievement
     if (!_unlockedAchievements.contains('breakfast_master')) {
       final breakfastCount = _completedRecipes
@@ -204,20 +199,17 @@ class GameState {
         _unlockAchievement('breakfast_master');
       }
     }
-    
+
     // Quick cook achievement
     if (!_unlockedAchievements.contains('quick_cook')) {
-      final quickCount = _completedRecipes
-          .where((id) => _getRecipePrepTime(id) <= 30)
-          .length;
+      final quickCount = _completedRecipes.where((id) => _getRecipePrepTime(id) <= 30).length;
       if (quickCount >= 5) {
         _unlockAchievement('quick_cook');
       }
     }
-    
+
     // Advanced chef achievement
-    if (!_unlockedAchievements.contains('advanced_chef') && 
-        difficulty >= 4.0) {
+    if (!_unlockedAchievements.contains('advanced_chef') && difficulty >= 4.0) {
       _unlockAchievement('advanced_chef');
     }
   }
