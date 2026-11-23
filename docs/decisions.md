@@ -88,3 +88,27 @@ Rejected: Keeping a vertical `ListView` inside a `SingleChildScrollView`—it ca
 Decision: Use `withValues(alpha: ...)` for color opacity, update the sort dropdown to `initialValue`, reformat code across several screens, adjust the theme’s scaffold surface, and add a VS Code Java null-analysis setting.
 Why: The commit message cites streamlining color assignments and improving readability; [add the specific rationale and trade-offs, which aren't documented here].
 Rejected: It was not rejected.
+
+## 2026-11-23: Keep material_ui as the Material library import
+
+Decision: Keep `package:material_ui/material_ui.dart` as the import for all
+Material widgets and icons, and keep `material_ui` as a direct dependency in
+`pubspec.yaml` (pinned to `^1.11.1`).
+
+Why: On Flutter 3.50 the SDK itself deprecates `package:flutter/material.dart`
+in favor of `package:material_ui/material_ui.dart` (official commit
+`b959896321d`, "Deprecate design libraries", PR flutter/flutter#192957), and
+`dart fix --apply` migrates imports in that direction. The package is Flutter's
+own Material library republished on pub.dev, so the app gets the identical
+`MaterialApp`, `Icons` class and widgets while staying on the SDK-recommended
+path. Cost: unlike the old SDK-bundled import, it is a pub.dev dependency that
+must be version-pinned and will follow the package's release cadence; `flutter
+analyze` only reports zero deprecation notices with this import, not the
+SDK-bundled one.
+
+Rejected: Migrating back to `package:flutter/material.dart` and dropping the
+dependency (tried first, with approval) — `flutter analyze` then flagged all 10
+files with `deprecated_member_use` errors, and the SDK's `dart fix` tool
+migrated everything back, so it was reversed; silencing the
+`deprecated_member_use` lint in `analysis_options.yaml` — hides a real
+deprecation warning and would fight the SDK's own migration tooling.

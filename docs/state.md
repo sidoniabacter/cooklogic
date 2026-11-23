@@ -7,8 +7,12 @@ Update it at the end of a work session. Delete what is finished.
 
 ## In progress
 
-- TODO: what is being worked on right now, one line each.
-- None.
+- None. (2026-11-23 session finished: button icons confirmed complete, nothing
+  to add; `material_ui` kept as the SDK-recommended import after the agent's
+  first reverse migration was reversed by `dart fix` — documented in
+  ai-log.md and decisions.md. Leftovers: the `dart fix` import/formatting
+  changes and pubspec `material_ui: ^1.11.1` are uncommitted; `android/build/`
+  is untracked and needs a `.gitignore` entry before committing.)
 
 ## Open questions
 
