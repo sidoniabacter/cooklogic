@@ -103,7 +103,7 @@ one that replaces them.
   `MaterialApp`, `Icons` class and widgets while staying on the SDK-recommended
   path. Cost: unlike the old SDK-bundled import, it is a pub.dev dependency that
   must be version-pinned and will follow the package's release cadence; `flutter
-  analyze` only reports zero deprecation notices with this import, not the
+analyze` only reports zero deprecation notices with this import, not the
   SDK-bundled one.
 
 - Rejected: Migrating back to `package:flutter/material.dart` and dropping the
@@ -112,3 +112,30 @@ one that replaces them.
   migrated everything back, so it was reversed; silencing the
   `deprecated_member_use` lint in `analysis_options.yaml` — hides a real
   deprecation warning and would fight the SDK's own migration tooling.
+
+## 2026-11-25: Start page adapts with size tiers instead of scrolling
+
+- Decision: The StartPage renders without any scroll view. A LayoutBuilder
+  picks from three size tiers (compact / regular / large) that set the logo,
+  title, text and chip sizes; a FittedBox scale-down remains only as an
+  overflow safety net.
+- Why: The scroll bar on small phone screens was reported as wrong for a
+  start screen, and a first fix using plain uniform scaling made large
+  screens look small and empty.
+- Rejected: A single always-scaled design (bad on large screens) and a
+  separate compact vs. large layout duplication with breakpoints duplicating
+  whole widgets (harder to maintain than one tiered size table).
+
+## 2026-11-25: Defer the OS text-scale cap on the start page
+
+- Decision: The StartPage does not yet clamp the system text-scaling factor
+  (textScaler), so OS accessibility font sizes can push content larger than
+  the design assumes.
+- Why: The user did not confirm the cap when offered, so it was not
+  implemented without a clear need; the layout still has the FittedBox
+  scale-down as an overflow safety net, which limits the visible damage to
+  content being scaled down rather than an overflow error. Cost: users with
+  very large installed font sizes may see a smaller-than-expected start page.
+- Rejected: Clamping textScaler to 1.0–1.3 now — it was offered and skipped in
+  the same session; silently applying it — an accessibility-related setting
+  should be an explicit decision, not agent-imposed.
