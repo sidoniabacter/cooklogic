@@ -1,6 +1,6 @@
 # CookLogic
 
-CookLogic project: an app that can create recipies with the ingredients a person have right there on the hand. This app will be made in plain Flutter and Dart. Do not add libraries, give me the plan first.
+CookLogic project: an app that can create recipes with the ingredients a person has right there on hand. This app will be made in plain Flutter and Dart. Do not add libraries, give me the plan first.
 
 ## Project rules
 
@@ -10,12 +10,10 @@ CookLogic project: an app that can create recipies with the ingredients a person
 ## Structure
 
 - `lib/`: Flutter app source; `main.dart` is the app entry point.
-- `test/`: Flutter and Dart tests.
-- `tests/`: existing JavaScript browser tests.
+- `test/`: Flutter and Dart widget tests.
 - `android/`, `ios/`, `linux/`, `macos/`, `web/`, `windows/`: Flutter platform folders.
 - `docs/`: project documentation and feature specifications.
 - `.agents/skills/`: project-specific agent skills.
-- `bin/`: project helper scripts.
 - `pubspec.yaml`: Flutter package configuration and dependencies.
 
 ## Where to look

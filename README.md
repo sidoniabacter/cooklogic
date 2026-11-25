@@ -1,84 +1,63 @@
-# AI agent repository template
+# CookLogic
 
-A starting point for a repository that AI coding agents (GitHub Copilot, Claude
-Code and others) can work in well: a short `AGENTS.md`, a `docs/` folder that
-holds the project's memory, specs for what gets built, and one command that
-tells you whether the setup is in order.
+CookLogic is a recipe app with a game-like theme: you collect the ingredients
+you have on hand, and the app finds recipes you can cook with them. Selecting
+ingredients, finding recipes, and completing recipes earns XP, level-ups, and
+achievements.
 
-It contains no application code, so it fits any stack. Used in the course
-"Tehnologii și aplicații web" at Universitatea Emanuel din Oradea.
+Built with plain Flutter and Dart.
 
-## Set up your project
+## How the app works
 
-1. Click **Use this template** → **Create a new repository**.
-2. Clone your new repository and open it in your editor.
-3. Fill in `AGENTS.md`: replace every `TODO`. Keep it short.
-4. Create the two pointer files, so every tool reads the same rules:
-   - `CLAUDE.md` with a single line:
-     ```
-     @AGENTS.md
-     ```
-   - `.github/copilot-instructions.md` with:
-     ```
-     Read AGENTS.md in the repository root — it is the entry point
-     for AI agents working here.
-     ```
-   - `GEMINI.md` with a single line:
-     ```
-     @AGENTS.md
-     ```
-5. Delete the documents in `docs/` that do not apply to your project, together
-   with their line in `AGENTS.md`.
-6. Run the check until it is green:
-   ```
-   bin/check          macOS, Linux, Git Bash
-   bin\check.cmd      Windows (cmd or PowerShell)
-   ```
-7. Test it: open a new agent session and ask "how do I start the project?".
-   The agent should find `docs/dev-environment.md` on its own.
+1. **Start page** — the welcome screen with logo and game features; the
+   `PLAY NOW` button opens the ingredient collection.
+2. **Collect Ingredients** — browse the ingredient catalog, filter by category
+   or search, and tap to select what you have.
+3. **Discover Recipes** — recipes that match your selection, ranked by match
+   percentage. Adjust the minimum match threshold, sort, and search.
+4. **Recipe detail** — open a recipe to see match percentage, which
+   ingredients you have, a shopping list of missing ones, and instructions.
+   First-time visitors earn XP for the recipe.
 
-A fresh copy of the template is red on purpose: steps 3 and 4 are still to do.
+## Run it
 
-## What is inside
+Requires the Flutter SDK (Dart SDK `^3.13.5`; see `pubspec.yaml`).
 
-| File                      | What it holds                                                   | When the agent reads it      |
-| ------------------------- | --------------------------------------------------------------- | ---------------------------- |
-| `AGENTS.md`               | what the project is, what is non-standard, the index of `docs/` | on every request             |
-| `docs/state.md`           | work in progress, open questions, rejected proposals            | first, in every session      |
-| `docs/hard-rules.md`      | what must never be done, and why                                | before changing any file     |
-| `docs/dev-environment.md` | how to start the project                                        | when asked to run it         |
-| `docs/testing.md`         | how to check that something works                               | before saying it works       |
-| `docs/architecture.md`    | how the main parts connect                                      | before structural changes    |
-| `docs/conventions.md`     | code style, branches, commit messages                           | before writing code          |
-| `docs/workflow.md`        | how a change reaches the main branch                            | before a pull request        |
-| `docs/decisions.md`       | why things were decided, with dates                             | before reopening a decision  |
-| `docs/specs/`             | one spec per feature                                            | before building it           |
-| `docs/ai-log.md`          | your own account of how AI was used                             | never edited by the agent    |
-| `bin/check`               | the quick check                                                 | you run it; so can the agent |
+```
+flutter pub get
+flutter run
+```
 
-## What bin/check verifies
+Choose a device or emulator when prompted (Android, iOS, Windows, web, ...).
 
-- `AGENTS.md` has no `TODO` left and has 40 lines or fewer.
-- Every document in `docs/` has its line in `AGENTS.md`, and every `docs/` path
-  named in `AGENTS.md` exists. A document without a line does not exist for
-  the agent.
-- `CLAUDE.md` and `.github/copilot-instructions.md` point to `AGENTS.md`
-  instead of copying it. Copies drift apart; pointers cannot.
-- As warnings only: documents in `docs/` that still contain `TODO`.
+## Run the checks
 
-When your project has code, add its lint and tests at the marked place at the
-end of `bin/check`.
+```
+flutter analyze
+flutter test
+```
 
-On Windows, `bin\check.cmd` runs the same script through the `sh` that comes
-with Git for Windows, so Git must be installed.
+`flutter test` runs the widget tests in `test/`. Details and rules for saying
+"it works" live in `docs/testing.md`.
 
-## Rules of thumb
+## Repository map
 
-- Keep `AGENTS.md` small. It is sent with every request; everything in `docs/`
-  costs only when it is read.
-- One subject per document, one line per document in the index.
-- A lesson learned goes into the document that owns the subject, not into
-  `AGENTS.md`. Add a rule after a real mistake, not to prevent an imagined one.
-- If present, `GEMINI.md` points to `AGENTS.md` instead of copying it.
-- What must be remembered about the project is written in the repository, not
-  left in a chat or in a tool's private memory.
+| Path                 | What it holds                                              |
+| -------------------- | ---------------------------------------------------------- |
+| `lib/`               | The Flutter app source (`main.dart` is the entry point).   |
+| `test/`              | Flutter widget tests.                                      |
+| `docs/`              | Project documentation and feature specs.                   |
+| `docs/architecture.md` | The blueprint: folders, files, and how everything connects. |
+| `.agents/skills/`    | Project-specific agent skills.                             |
+| `pubspec.yaml`       | Package configuration and dependencies.                   |
+| `android/`, `ios/`, `linux/`, `macos/`, `web/`, `windows/` | Flutter platform folders. |
+
+`lib/` itself is organized into `models/`, `data/`, `screens/`, `widgets/`,
+`theme/`, and `utils/` — see `docs/architecture.md` for what each part does
+and how data and navigation flow between them.
+
+## Agent documentation
+
+This repository is set up for AI coding agents: `AGENTS.md` is the entry point
+and `docs/` holds the project's memory (state, rules, decisions, specs). See
+`AGENTS.md` for the reading order.
