@@ -9,43 +9,60 @@ import '../theme/game_theme.dart';
 /// This screen shows the recipe title, description, ingredients, instructions,
 /// and highlights which ingredients the user has vs. needs to get.
 /// This version has a game-like appearance.
-class RecipeDetailScreen extends StatelessWidget {
+class RecipeDetailScreen extends StatefulWidget {
   final Recipe recipe;
   final List<String> userIngredientIds;
+  final Function(String)? onIngredientAdded;
 
   const RecipeDetailScreen({
     super.key,
     required this.recipe,
     required this.userIngredientIds,
+    this.onIngredientAdded,
   });
 
   @override
+  State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
+}
+
+class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
+  // Track which substitutes the user has selected on this page
+  final Set<String> _selectedSubstitutes = {};
+
+  // Get effective user ingredients (original + selected substitutes)
+  List<String> get _effectiveUserIngredients {
+    final result = List<String>.from(widget.userIngredientIds);
+    result.addAll(_selectedSubstitutes);
+    return result;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // Calculate match percentage
-    final matchPercentage = recipe.calculateMatchPercentage(userIngredientIds);
+    // Calculate match percentage with current effective ingredients
+    final matchPercentage = widget.recipe.calculateMatchPercentage(_effectiveUserIngredients);
     final matchPercentageInt = (matchPercentage * 100).toInt();
 
-    // Get available and missing ingredients
-    final availableIngredients = recipe.getAvailableIngredients(
-      userIngredientIds,
+    // Get available and missing ingredients with current effective ingredients
+    final availableIngredients = widget.recipe.getAvailableIngredients(
+      _effectiveUserIngredients,
       SampleData.ingredients,
     );
-    final missingIngredients = recipe.getMissingIngredients(
-      userIngredientIds,
+    final missingIngredients = widget.recipe.getMissingIngredients(
+      _effectiveUserIngredients,
       SampleData.ingredients,
     );
 
     // Get all ingredients for this recipe with their status
-    final allRecipeIngredients = recipe.requiredIngredientIds.map((id) {
+    final allRecipeIngredients = widget.recipe.requiredIngredientIds.map((id) {
       final ingredient = SampleData.findIngredientById(id);
-      final hasIngredient = userIngredientIds.contains(id);
+      final hasIngredient = _effectiveUserIngredients.contains(id);
       return (ingredient: ingredient, hasIngredient: hasIngredient);
     }).toList();
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(recipe.title),
+        title: Text(widget.recipe.title),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
@@ -135,7 +152,7 @@ class RecipeDetailScreen extends StatelessWidget {
                   const SizedBox(height: 20),
                   // Recipe title and category
                   Text(
-                    recipe.title,
+                    widget.recipe.title,
                     style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
@@ -164,13 +181,13 @@ class RecipeDetailScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          _getCategoryIcon(recipe.category),
+                          _getCategoryIcon(widget.recipe.category),
                           size: 16,
                           color: Colors.orange,
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          recipe.category,
+                          widget.recipe.category,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.orange.shade800,
@@ -204,21 +221,21 @@ class RecipeDetailScreen extends StatelessWidget {
                         _buildStatItem(
                           context,
                           Icons.timer,
-                          '${recipe.prepTimeMinutes} min',
+                          '${widget.recipe.prepTimeMinutes} min',
                           'Time',
                           Colors.blue,
                         ),
                         _buildStatItem(
                           context,
                           Icons.restaurant,
-                          '${recipe.servings}',
+                          '${widget.recipe.servings}',
                           'Serves',
                           Colors.purple,
                         ),
                         _buildStatItem(
                           context,
                           Icons.star,
-                          recipe.difficulty.toStringAsFixed(1),
+                          widget.recipe.difficulty.toStringAsFixed(1),
                           'Difficulty',
                           Colors.amber,
                         ),
@@ -255,7 +272,7 @@ class RecipeDetailScreen extends StatelessWidget {
                       ],
                     ),
                     child: Text(
-                      recipe.description,
+                      widget.recipe.description,
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.grey.shade700,
@@ -341,6 +358,12 @@ class RecipeDetailScreen extends StatelessWidget {
                           final ingredient = item.ingredient;
                           final hasIngredient = item.hasIngredient;
 
+                          // Check if this ingredient was added as a substitute
+                          final isSubstitute = _selectedSubstitutes.contains(ingredient?.id);
+                          final displayName = isSubstitute
+                              ? '${ingredient?.name} (substituted)'
+                              : ingredient?.name ?? 'Unknown';
+
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 8),
                             child: Container(
@@ -366,7 +389,7 @@ class RecipeDetailScreen extends StatelessWidget {
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      ingredient?.name ?? 'Unknown',
+                                      displayName,
                                       style: TextStyle(
                                         fontSize: 16,
                                         decoration: hasIngredient
@@ -411,48 +434,108 @@ class RecipeDetailScreen extends StatelessWidget {
                     const SizedBox(height: 20),
                     _buildSectionHeader('🛍️ Shopping List'),
                     const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.red.shade50,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.red.shade200),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'You need to buy these ingredients:',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.red.shade700,
-                            ),
+                    Builder(
+                      builder: (context) {
+                        final missingWithSubs = widget.recipe.getMissingIngredientsWithSubstitutes(
+                          _effectiveUserIngredients,
+                          SampleData.ingredients,
+                        );
+                        return Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.red.shade50,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.red.shade200),
                           ),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: missingIngredients.map((ingredient) {
-                              return Chip(
-                                label: Text(ingredient.name),
-                                backgroundColor: Colors.red.shade50,
-                                labelStyle: TextStyle(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'You need to buy these ingredients:',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
                                   color: Colors.red.shade700,
                                 ),
-                                avatar: Icon(
-                                  Icons.shopping_cart,
-                                  size: 16,
-                                  color: Colors.red.shade700,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              );
-                            }).toList(),
+                              ),
+                              const SizedBox(height: 12),
+                              ...missingIngredients.map((ingredient) {
+                                final substitutes = missingWithSubs[ingredient] ?? [];
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Chip(
+                                      label: Text(ingredient.name),
+                                      backgroundColor: Colors.red.shade50,
+                                      labelStyle: TextStyle(
+                                        color: Colors.red.shade700,
+                                      ),
+                                      avatar: Icon(
+                                        Icons.shopping_cart,
+                                        size: 16,
+                                        color: Colors.red.shade700,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                    ),
+                                    if (substitutes.isNotEmpty) ...[
+                                      const SizedBox(height: 8),
+                                      Padding(
+                                        padding: const EdgeInsets.only(left: 8),
+                                        child: Wrap(
+                                          spacing: 8,
+                                          runSpacing: 8,
+                                          children: [
+                                            Text(
+                                              'Can substitute: ',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.grey.shade600,
+                                              ),
+                                            ),
+                                            ...substitutes.map((sub) {
+                                              return FilterChip(
+                                                label: Text(
+                                                  sub.name,
+                                                  style: const TextStyle(fontSize: 12),
+                                                ),
+                                                backgroundColor: Colors.orange.shade50,
+                                                selectedColor: Colors.orange,
+                                                checkmarkColor: Colors.white,
+                                                labelStyle: const TextStyle(
+                                                  color: Colors.black87,
+                                                ),
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(16),
+                                                ),
+                                                selected: _selectedSubstitutes.contains(sub.id),
+                                                onSelected: (selected) {
+                                                  setState(() {
+                                                    if (selected) {
+                                                      _selectedSubstitutes.add(sub.id);
+                                                      // Also notify parent if needed
+                                                      if (widget.onIngredientAdded != null) {
+                                                        widget.onIngredientAdded!(sub.id);
+                                                      }
+                                                    } else {
+                                                      _selectedSubstitutes.remove(sub.id);
+                                                    }
+                                                  });
+                                                },
+                                              );
+                                            }),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                );
+                              }),
+                            ],
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                   ],
 
@@ -476,7 +559,7 @@ class RecipeDetailScreen extends StatelessWidget {
                       ],
                     ),
                     child: Text(
-                      recipe.instructions,
+                      _getModifiedInstructions(),
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.grey.shade700,
@@ -508,6 +591,38 @@ class RecipeDetailScreen extends StatelessWidget {
         foregroundColor: Colors.white,
       ),
     );
+  }
+
+  /// Gets modified instructions based on selected substitutes
+  String _getModifiedInstructions() {
+    String instructions = widget.recipe.instructions;
+
+    // Replace butter with selected fat substitute
+    if (_selectedSubstitutes.contains('margarine')) {
+      instructions = instructions.replaceAll('butter', 'margarine');
+    } else if (_selectedSubstitutes.contains('vegetable_oil')) {
+      instructions = instructions.replaceAll('butter', 'vegetable oil');
+    } else if (_selectedSubstitutes.contains('coconut_oil')) {
+      instructions = instructions.replaceAll('butter', 'coconut oil');
+    }
+
+    // Replace sugar with selected sweetener substitute
+    if (_selectedSubstitutes.contains('honey')) {
+      instructions = instructions.replaceAll('sugar', 'honey');
+    } else if (_selectedSubstitutes.contains('brown_sugar')) {
+      instructions = instructions.replaceAll('sugar', 'brown sugar');
+    }
+
+    // Replace milk with selected liquid substitute
+    if (_selectedSubstitutes.contains('almond_milk')) {
+      instructions = instructions.replaceAll('milk', 'almond milk');
+    } else if (_selectedSubstitutes.contains('soy_milk')) {
+      instructions = instructions.replaceAll('milk', 'soy milk');
+    } else if (_selectedSubstitutes.contains('oat_milk')) {
+      instructions = instructions.replaceAll('milk', 'oat milk');
+    }
+
+    return instructions;
   }
 
   /// Builds a section header

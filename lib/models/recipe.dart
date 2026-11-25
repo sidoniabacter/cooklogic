@@ -1,4 +1,6 @@
 import 'ingredient.dart';
+import '../data/sample_data.dart';
+import '../utils/ingredient_substitutes.dart';
 
 /// Model for a recipe in the CookLogic app
 /// 
@@ -166,6 +168,106 @@ class Recipe {
     return allIngredients
         .where((ingredient) => availableIds.contains(ingredient.id))
         .toList();
+  }
+
+  /// Gets missing ingredients with their available substitutes
+  /// 
+  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [allIngredients] - Complete list of all available ingredients
+  /// 
+  /// Returns a map of missing Ingredient to list of substitute Ingredients
+  Map<Ingredient, List<Ingredient>> getMissingIngredientsWithSubstitutes(
+    List<String> userIngredientIds,
+    List<Ingredient> allIngredients,
+  ) {
+    final missing = getMissingIngredients(userIngredientIds, allIngredients);
+    return IngredientSubstitutes.getSubstitutesForMissingIngredients(missing);
+  }
+
+  /// Checks if this recipe can be made with substitutions
+  /// 
+  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// 
+  /// Returns true if ALL missing ingredients have at least one substitute
+  bool canBeMadeWithSubstitutions(List<String> userIngredientIds) {
+    final missing = getMissingIngredients(userIngredientIds, SampleData.ingredients);
+    return IngredientSubstitutes.allMissingHaveSubstitutes(missing);
+  }
+
+  /// Calculates the match percentage including substitutions
+  /// 
+  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// 
+  /// Returns a double representing the effective match percentage (0.0 to 1.0)
+  /// considering that missing ingredients with substitutes count as partial matches
+  double calculateMatchPercentageWithSubstitutions(List<String> userIngredientIds) {
+    if (requiredIngredientIds.isEmpty) return 0.0;
+    
+    final missing = getMissingIngredients(userIngredientIds, SampleData.ingredients);
+    final missingCount = missing.length;
+    final totalCount = requiredIngredientIds.length;
+    
+    if (missingCount == 0) return 1.0;
+    
+    // Count how many missing ingredients have substitutes
+    final withSubstitutes = missing
+        .where((ingredient) => IngredientSubstitutes.hasSubstitutes(ingredient.id))
+        .length;
+    
+    // Calculate effective match:
+    // - Each ingredient with substitute counts as 0.75 (partial match)
+    // - Each ingredient without substitute counts as 0 (no match)
+    // - Each available ingredient counts as 1.0 (full match)
+    final availableCount = totalCount - missingCount;
+    final effectiveScore = availableCount + (withSubstitutes * 0.75);
+    
+    return effectiveScore / totalCount;
+  }
+
+  /// Gets the substitution status for this recipe
+  /// 
+  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// 
+  /// Returns a map with substitution information
+  Map<String, dynamic> getSubstitutionStatus(List<String> userIngredientIds) {
+    final missing = getMissingIngredients(userIngredientIds, SampleData.ingredients);
+    final missingCount = missing.length;
+    
+    if (missingCount == 0) {
+      return {
+        'status': 'perfect',
+        'missingCount': 0,
+        'withSubstitutes': 0,
+        'withoutSubstitutes': 0,
+        'canBeMade': true,
+        'canBeMadeWithSubstitutions': true,
+      };
+    }
+    
+    final withSubstitutes = IngredientSubstitutes.getMissingWithSubstitutesCount(missing);
+    final withoutSubstitutes = missingCount - withSubstitutes;
+    final canBeMade = missingCount == 0;
+    final canBeMadeWithSubs = withoutSubstitutes == 0;
+    
+    String status;
+    if (canBeMade) {
+      status = 'perfect';
+    } else if (canBeMadeWithSubs) {
+      status = 'makeable_with_substitutions';
+    } else if (withSubstitutes > 0) {
+      status = 'partial_with_substitutions';
+    } else {
+      status = 'not_makeable';
+    }
+    
+    return {
+      'status': status,
+      'missingCount': missingCount,
+      'withSubstitutes': withSubstitutes,
+      'withoutSubstitutes': withoutSubstitutes,
+      'canBeMade': canBeMade,
+      'canBeMadeWithSubstitutions': canBeMadeWithSubs,
+    };
   }
 
   @override

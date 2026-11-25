@@ -14,6 +14,14 @@ class SampleData {
     const Ingredient(id: 'butter', name: 'Butter', category: 'dairy'),
     const Ingredient(id: 'cheese', name: 'Cheese', category: 'dairy'),
     const Ingredient(id: 'yogurt', name: 'Yogurt', category: 'dairy'),
+    const Ingredient(id: 'margarine', name: 'Margarine', category: 'dairy'),
+    const Ingredient(id: 'ghee', name: 'Ghee', category: 'dairy'),
+    const Ingredient(id: 'cream', name: 'Heavy Cream', category: 'dairy'),
+    const Ingredient(id: 'evaporated_milk', name: 'Evaporated Milk', category: 'dairy'),
+    const Ingredient(id: 'feta', name: 'Feta Cheese', category: 'dairy'),
+    const Ingredient(id: 'mozzarella', name: 'Mozzarella', category: 'dairy'),
+    const Ingredient(id: 'cheddar', name: 'Cheddar Cheese', category: 'dairy'),
+    const Ingredient(id: 'sour_cream', name: 'Sour Cream', category: 'dairy'),
     
     // Vegetables
     const Ingredient(id: 'tomato', name: 'Tomato', category: 'vegetables'),
@@ -24,18 +32,32 @@ class SampleData {
     const Ingredient(id: 'potato', name: 'Potato', category: 'vegetables'),
     const Ingredient(id: 'bell_pepper', name: 'Bell Pepper', category: 'vegetables'),
     const Ingredient(id: 'spinach', name: 'Spinach', category: 'vegetables'),
+    const Ingredient(id: 'shallot', name: 'Shallot', category: 'vegetables'),
+    const Ingredient(id: 'leek', name: 'Leek', category: 'vegetables'),
+    const Ingredient(id: 'sweet_potato', name: 'Sweet Potato', category: 'vegetables'),
+    const Ingredient(id: 'parsnip', name: 'Parsnip', category: 'vegetables'),
+    const Ingredient(id: 'kale', name: 'Kale', category: 'vegetables'),
+    const Ingredient(id: 'swiss_chard', name: 'Swiss Chard', category: 'vegetables'),
+    const Ingredient(id: 'cabbage', name: 'Cabbage', category: 'vegetables'),
+    const Ingredient(id: 'zucchini', name: 'Zucchini', category: 'vegetables'),
     
     // Meat
     const Ingredient(id: 'chicken', name: 'Chicken Breast', category: 'meat'),
     const Ingredient(id: 'beef', name: 'Ground Beef', category: 'meat'),
     const Ingredient(id: 'pork', name: 'Pork Chop', category: 'meat'),
     const Ingredient(id: 'bacon', name: 'Bacon', category: 'meat'),
+    const Ingredient(id: 'turkey', name: 'Turkey Breast', category: 'meat'),
+    const Ingredient(id: 'lamb', name: 'Lamb', category: 'meat'),
+    const Ingredient(id: 'ham', name: 'Ham', category: 'meat'),
     
     // Grains
     const Ingredient(id: 'flour', name: 'All-Purpose Flour', category: 'grains'),
     const Ingredient(id: 'rice', name: 'White Rice', category: 'grains'),
     const Ingredient(id: 'pasta', name: 'Pasta', category: 'grains'),
     const Ingredient(id: 'bread', name: 'Bread', category: 'grains'),
+    const Ingredient(id: 'corn_starch', name: 'Corn Starch', category: 'grains'),
+    const Ingredient(id: 'quinoa', name: 'Quinoa', category: 'grains'),
+    const Ingredient(id: 'couscous', name: 'Couscous', category: 'grains'),
     
     // Oils & Condiments
     const Ingredient(id: 'olive_oil', name: 'Olive Oil', category: 'condiments'),
@@ -43,22 +65,41 @@ class SampleData {
     const Ingredient(id: 'pepper', name: 'Black Pepper', category: 'condiments'),
     const Ingredient(id: 'sugar', name: 'Sugar', category: 'condiments'),
     const Ingredient(id: 'honey', name: 'Honey', category: 'condiments'),
+    const Ingredient(id: 'vegetable_oil', name: 'Vegetable Oil', category: 'condiments'),
+    const Ingredient(id: 'sunflower_oil', name: 'Sunflower Oil', category: 'condiments'),
+    const Ingredient(id: 'maple_syrup', name: 'Maple Syrup', category: 'condiments'),
+    const Ingredient(id: 'soy_sauce', name: 'Soy Sauce', category: 'condiments'),
+    const Ingredient(id: 'tomato_paste', name: 'Tomato Paste', category: 'condiments'),
+    const Ingredient(id: 'tomato_sauce', name: 'Tomato Sauce', category: 'condiments'),
     
     // Fruits
     const Ingredient(id: 'apple', name: 'Apple', category: 'fruits'),
     const Ingredient(id: 'banana', name: 'Banana', category: 'fruits'),
     const Ingredient(id: 'lemon', name: 'Lemon', category: 'fruits'),
     const Ingredient(id: 'orange', name: 'Orange', category: 'fruits'),
+    const Ingredient(id: 'pear', name: 'Pear', category: 'fruits'),
+    const Ingredient(id: 'mango', name: 'Mango', category: 'fruits'),
+    const Ingredient(id: 'lime', name: 'Lime', category: 'fruits'),
+    const Ingredient(id: 'grapefruit', name: 'Grapefruit', category: 'fruits'),
     
     // Spices
     const Ingredient(id: 'paprika', name: 'Paprika', category: 'spices'),
     const Ingredient(id: 'cinnamon', name: 'Cinnamon', category: 'spices'),
     const Ingredient(id: 'oregano', name: 'Oregano', category: 'spices'),
+    const Ingredient(id: 'cayenne', name: 'Cayenne Pepper', category: 'spices'),
+    const Ingredient(id: 'chili_powder', name: 'Chili Powder', category: 'spices'),
+    const Ingredient(id: 'thyme', name: 'Thyme', category: 'spices'),
+    const Ingredient(id: 'basil', name: 'Basil', category: 'spices'),
+    const Ingredient(id: 'marjoram', name: 'Marjoram', category: 'spices'),
+    const Ingredient(id: 'nutmeg', name: 'Nutmeg', category: 'spices'),
+    const Ingredient(id: 'allspice', name: 'Allspice', category: 'spices'),
+    const Ingredient(id: 'garlic_powder', name: 'Garlic Powder', category: 'spices'),
     
     // Other
     const Ingredient(id: 'water', name: 'Water', category: 'other'),
     const Ingredient(id: 'vinegar', name: 'Vinegar', category: 'other'),
     const Ingredient(id: 'baking_powder', name: 'Baking Powder', category: 'other'),
+    const Ingredient(id: 'baking_soda', name: 'Baking Soda', category: 'other'),
   ];
 
   /// List of all available recipes

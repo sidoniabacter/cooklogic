@@ -85,6 +85,13 @@ class _IngredientsPageState extends State<IngredientsPage> {
                 // Recipes screen
                 RecipesScreen(
                   selectedIngredientIds: _selectedIngredientIds,
+                  onIngredientAdded: (ingredientId) {
+                    setState(() {
+                      if (!_selectedIngredientIds.contains(ingredientId)) {
+                        _selectedIngredientIds.add(ingredientId);
+                      }
+                    });
+                  },
                 ),
               ],
             ),

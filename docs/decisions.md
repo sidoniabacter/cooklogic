@@ -139,3 +139,11 @@ analyze` only reports zero deprecation notices with this import, not the
 - Rejected: Clamping textScaler to 1.0–1.3 now — it was offered and skipped in
   the same session; silently applying it — an accessibility-related setting
   should be an explicit decision, not agent-imposed.
+
+## 2026-11-26: Use stateful widget for real-time ingredient substitution
+
+- Decision: Implement ingredient substitution using a StatefulWidget that tracks selected substitutes in local state and updates the recipe display dynamically on the same page.
+
+- Why: Provides immediate visual feedback without page navigation; users can try multiple substitutes and see the impact instantly (match percentage, ingredient status, modified instructions); keeps the implementation simple using Flutter's built-in setState without external dependencies.
+
+- Rejected: Navigating back to ingredients after each substitution - breaks the discovery flow and forces extra clicks; using Provider/Riverpod for state - adds unnecessary complexity for this contained feature; server-side substitution - requires backend and network calls for a client-side feature. Not implemented though, its a good idea for future work.

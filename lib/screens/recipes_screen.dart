@@ -12,8 +12,13 @@ import 'recipe_detail_screen.dart';
 /// This version has a game-like appearance.
 class RecipesScreen extends StatefulWidget {
   final List<String> selectedIngredientIds;
+  final Function(String)? onIngredientAdded;
 
-  const RecipesScreen({super.key, required this.selectedIngredientIds});
+  const RecipesScreen({
+    super.key,
+    required this.selectedIngredientIds,
+    this.onIngredientAdded,
+  });
 
   @override
   State<RecipesScreen> createState() => _RecipesScreenState();
@@ -450,6 +455,11 @@ class _RecipesScreenState extends State<RecipesScreen> {
     // Determine if this is a new recipe for the user
     final isNew = !GameState.isRecipeCompleted(recipe.id);
 
+    // Check substitution status
+    final substitutionStatus = recipe.getSubstitutionStatus(widget.selectedIngredientIds);
+    final canBeMadeWithSubs = substitutionStatus['canBeMadeWithSubstitutions'] as bool;
+    final isMakeableWithSubs = canBeMadeWithSubs && matchPercentage < 1.0;
+
     return GestureDetector(
       onTap: () {
         // Mark recipe as completed when viewed
@@ -470,6 +480,12 @@ class _RecipesScreenState extends State<RecipesScreen> {
             builder: (context) => RecipeDetailScreen(
               recipe: recipe,
               userIngredientIds: widget.selectedIngredientIds,
+              onIngredientAdded: widget.onIngredientAdded != null
+                  ? (ingredientId) {
+                      widget.onIngredientAdded!(ingredientId);
+                      Navigator.pop(context);
+                    }
+                  : null,
             ),
           ),
         );
@@ -530,7 +546,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Header row with new badge
+                        // Header row with new badge and substitution badge
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -562,6 +578,26 @@ class _RecipesScreenState extends State<RecipesScreen> {
                                     color: Colors.white,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(width: 4),
+                            if (isMakeableWithSubs)
+                              Tooltip(
+                                message: 'All missing ingredients have substitutes',
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.green,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Icon(
+                                    Icons.auto_fix_high,
+                                    size: 14,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),

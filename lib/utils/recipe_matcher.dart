@@ -174,4 +174,152 @@ class RecipeMatcher {
           : 0.0,
     };
   }
+
+  /// Finds recipes that can be made with substitutions
+  /// 
+  /// [allRecipes] - Complete list of all available recipes
+  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [minMatchThreshold] - Minimum match percentage required (default: 0.0)
+  /// 
+  /// Returns a list of recipes where ALL missing ingredients have substitutes,
+  /// sorted by match percentage (descending)
+  static List<Recipe> findRecipesMakeableWithSubstitutions({
+    required List<Recipe> allRecipes,
+    required List<String> userIngredientIds,
+    double minMatchThreshold = 0.0,
+  }) {
+    final matchingRecipes = allRecipes.where((recipe) {
+      final matchPercentage = recipe.calculateMatchPercentage(userIngredientIds);
+      final canBeMadeWithSubs = recipe.canBeMadeWithSubstitutions(userIngredientIds);
+      return matchPercentage >= minMatchThreshold && canBeMadeWithSubs;
+    }).toList();
+
+    // Sort by match percentage (highest first)
+    matchingRecipes.sort((a, b) {
+      final matchA = a.calculateMatchPercentage(userIngredientIds);
+      final matchB = b.calculateMatchPercentage(userIngredientIds);
+      return matchB.compareTo(matchA);
+    });
+
+    return matchingRecipes;
+  }
+
+  /// Groups recipes by substitution status
+  /// 
+  /// [allRecipes] - Complete list of all available recipes
+  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// 
+  /// Returns a map with keys as status categories and values as lists of recipes
+  static Map<String, List<Recipe>> groupBySubstitutionStatus({
+    required List<Recipe> allRecipes,
+    required List<String> userIngredientIds,
+  }) {
+    final perfectMatches = findExactMatches(
+      allRecipes: allRecipes,
+      userIngredientIds: userIngredientIds,
+    );
+    
+    final makeableWithSubs = findRecipesMakeableWithSubstitutions(
+      allRecipes: allRecipes,
+      userIngredientIds: userIngredientIds,
+    ).where((recipe) => !perfectMatches.contains(recipe)).toList();
+    
+    final partialWithSubs = allRecipes.where((recipe) {
+      final status = recipe.getSubstitutionStatus(userIngredientIds);
+      return status['status'] == 'partial_with_substitutions' &&
+             !perfectMatches.contains(recipe) &&
+             !makeableWithSubs.contains(recipe);
+    }).toList();
+    
+    final notMakeable = allRecipes.where((recipe) {
+      final status = recipe.getSubstitutionStatus(userIngredientIds);
+      return status['status'] == 'not_makeable' &&
+             !perfectMatches.contains(recipe) &&
+             !makeableWithSubs.contains(recipe) &&
+             !partialWithSubs.contains(recipe);
+    }).toList();
+
+    return {
+      'Perfect Matches': perfectMatches,
+      'Makeable with Substitutions': makeableWithSubs,
+      'Partial with Substitutions': partialWithSubs,
+      'Not Makeable': notMakeable,
+    };
+  }
+
+  /// Finds the best matching recipe including substitutions
+  /// 
+  /// [allRecipes] - Complete list of all available recipes
+  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// 
+  /// Returns the best matching recipe (considering substitutions), or null if none
+  static Recipe? findBestMatchWithSubstitutions({
+    required List<Recipe> allRecipes,
+    required List<String> userIngredientIds,
+  }) {
+    // First try perfect matches
+    final perfectMatches = findExactMatches(
+      allRecipes: allRecipes,
+      userIngredientIds: userIngredientIds,
+    );
+    if (perfectMatches.isNotEmpty) {
+      return perfectMatches.first;
+    }
+    
+    // Then try makeable with substitutions
+    final makeableWithSubs = findRecipesMakeableWithSubstitutions(
+      allRecipes: allRecipes,
+      userIngredientIds: userIngredientIds,
+    );
+    if (makeableWithSubs.isNotEmpty) {
+      return makeableWithSubs.first;
+    }
+    
+    // Then try partial with substitutions
+    final partialWithSubs = allRecipes.where((recipe) {
+      final status = recipe.getSubstitutionStatus(userIngredientIds);
+      return status['status'] == 'partial_with_substitutions';
+    }).toList();
+    if (partialWithSubs.isNotEmpty) {
+      return partialWithSubs.first;
+    }
+    
+    // Finally, return any match
+    final anyMatches = findMatchingRecipes(
+      allRecipes: allRecipes,
+      userIngredientIds: userIngredientIds,
+      minMatchThreshold: 0.0,
+    );
+    return anyMatches.isNotEmpty ? anyMatches.first : null;
+  }
+
+  /// Calculates statistics including substitution information
+  /// 
+  /// [allRecipes] - Complete list of all available recipes
+  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// 
+  /// Returns a map with matching and substitution statistics
+  static Map<String, dynamic> getMatchingStatsWithSubstitutions({
+    required List<Recipe> allRecipes,
+    required List<String> userIngredientIds,
+  }) {
+    final stats = getMatchingStats(
+      allRecipes: allRecipes,
+      userIngredientIds: userIngredientIds,
+    );
+    
+    final groups = groupBySubstitutionStatus(
+      allRecipes: allRecipes,
+      userIngredientIds: userIngredientIds,
+    );
+    
+    stats.addAll({
+      'perfectMatchCount': groups['Perfect Matches']?.length ?? 0,
+      'makeableWithSubstitutionsCount': groups['Makeable with Substitutions']?.length ?? 0,
+      'partialWithSubstitutionsCount': groups['Partial with Substitutions']?.length ?? 0,
+      'notMakeableCount': groups['Not Makeable']?.length ?? 0,
+    });
+    
+    return stats;
+  }
 }

@@ -6,6 +6,8 @@ import '../data/sample_data.dart';
 ///
 /// Tracks points, level, achievements, and provides game-like rewards
 class GameState {
+  /// XP multiplier when using substitutions (75% of normal XP)
+  static const double substitutionXpMultiplier = 0.75;
   static int _points = 0;
   static int _level = 1;
   static List<String> _unlockedAchievements = [];
@@ -133,6 +135,7 @@ class GameState {
     required int prepTimeMinutes,
     required String category,
     required bool isPerfectMatch,
+    bool usedSubstitutions = false,
   }) {
     // Only award points once per recipe
     if (_completedRecipes.contains(recipeId)) {
@@ -153,6 +156,11 @@ class GameState {
     // Bonus points for quick recipes
     if (prepTimeMinutes <= 15) {
       points += 10;
+    }
+
+    // Apply substitution penalty if used
+    if (usedSubstitutions) {
+      points = (points * substitutionXpMultiplier).round();
     }
 
     addPoints(points);
