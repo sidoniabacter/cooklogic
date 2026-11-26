@@ -12,60 +12,54 @@ class IngredientSubstitutes {
     // Dairy - realistic swaps
     'butter': ['margarine', 'olive_oil', 'vegetable_oil', 'ghee'],
     'milk': ['yogurt', 'cream', 'evaporated_milk'],
-    'cheese': ['feta', 'mozzarella', 'cheddar'],
     'yogurt': ['milk', 'cream', 'sour_cream'],
-    'cream': ['milk', 'yogurt', 'evaporated_milk'],
-    
+    'cream': ['milk', 'evaporated_milk'],
+
     // Meat - realistic swaps
     'chicken': ['turkey'],
     'beef': ['lamb'],
     'pork': ['chicken'],
     'bacon': ['pork', 'ham'],
-    
+
     // Oils & fats
     'olive_oil': ['vegetable_oil', 'butter', 'sunflower_oil'],
     'vegetable_oil': ['olive_oil', 'sunflower_oil', 'butter'],
     'sunflower_oil': ['olive_oil', 'vegetable_oil'],
-    
+
     // Flour & grains
-    'flour': ['corn_starch'],
     'rice': ['quinoa', 'couscous'],
     'pasta': ['rice', 'quinoa'],
-    
+
     // Vegetables
-    'tomato': ['tomato_paste', 'tomato_sauce'],
-    'onion': ['shallot', 'leek', 'garlic'],
-    'garlic': ['onion', 'shallot', 'garlic_powder'],
+    'tomato': ['tomato_sauce'],
+    'onion': ['shallot', 'leek'],
+    'garlic': ['shallot', 'garlic_powder'],
     'potato': ['sweet_potato'],
     'carrot': ['parsnip'],
     'spinach': ['kale', 'swiss_chard'],
     'lettuce': ['spinach', 'cabbage'],
     'bell_pepper': ['tomato', 'zucchini'],
-    
+
     // Fruits
     'apple': ['pear'],
-    'banana': ['mango', 'apple'],
+    'banana': ['mango'],
     'lemon': ['lime'],
     'orange': ['lemon', 'grapefruit'],
-    
+
     // Sweeteners
     'sugar': ['honey', 'maple_syrup'],
     'honey': ['sugar', 'maple_syrup'],
     'maple_syrup': ['honey', 'sugar'],
-    
+
     // Spices & herbs
-    'paprika': ['cayenne', 'chili_powder'],
     'oregano': ['thyme', 'basil', 'marjoram'],
     'cinnamon': ['nutmeg', 'allspice'],
-    
+
     // Condiments
-    'salt': ['soy_sauce'],
-    'pepper': ['cayenne', 'chili_powder'],
     'vinegar': ['lemon', 'lime'],
-    
+
     // Other
     'water': [], // No substitutes for water
-    'baking_powder': ['baking_soda'],
   };
 
   /// Gets substitutes for a specific ingredient ID

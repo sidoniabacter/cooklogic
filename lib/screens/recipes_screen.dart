@@ -480,12 +480,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
             builder: (context) => RecipeDetailScreen(
               recipe: recipe,
               userIngredientIds: widget.selectedIngredientIds,
-              onIngredientAdded: widget.onIngredientAdded != null
-                  ? (ingredientId) {
-                      widget.onIngredientAdded!(ingredientId);
-                      Navigator.pop(context);
-                    }
-                  : null,
+              onIngredientAdded: widget.onIngredientAdded,
             ),
           ),
         );

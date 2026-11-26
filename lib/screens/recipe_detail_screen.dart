@@ -461,75 +461,80 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                               const SizedBox(height: 12),
                               ...missingIngredients.map((ingredient) {
                                 final substitutes = missingWithSubs[ingredient] ?? [];
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Chip(
-                                      label: Text(ingredient.name),
-                                      backgroundColor: Colors.red.shade50,
-                                      labelStyle: TextStyle(
-                                        color: Colors.red.shade700,
-                                      ),
-                                      avatar: Icon(
-                                        Icons.shopping_cart,
-                                        size: 16,
-                                        color: Colors.red.shade700,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                    ),
-                                    if (substitutes.isNotEmpty) ...[
-                                      const SizedBox(height: 8),
-                                      Padding(
-                                        padding: const EdgeInsets.only(left: 8),
-                                        child: Wrap(
-                                          spacing: 8,
-                                          runSpacing: 8,
-                                          children: [
-                                            Text(
-                                              'Can substitute: ',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.grey.shade600,
-                                              ),
-                                            ),
-                                            ...substitutes.map((sub) {
-                                              return FilterChip(
-                                                label: Text(
-                                                  sub.name,
-                                                  style: const TextStyle(fontSize: 12),
-                                                ),
-                                                backgroundColor: Colors.orange.shade50,
-                                                selectedColor: Colors.orange,
-                                                checkmarkColor: Colors.white,
-                                                labelStyle: const TextStyle(
-                                                  color: Colors.black87,
-                                                ),
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(16),
-                                                ),
-                                                selected: _selectedSubstitutes.contains(sub.id),
-                                                onSelected: (selected) {
-                                                  setState(() {
-                                                    if (selected) {
-                                                      _selectedSubstitutes.add(sub.id);
-                                                      // Also notify parent if needed
-                                                      if (widget.onIngredientAdded != null) {
-                                                        widget.onIngredientAdded!(sub.id);
-                                                      }
-                                                    } else {
-                                                      _selectedSubstitutes.remove(sub.id);
-                                                    }
-                                                  });
-                                                },
-                                              );
-                                            }),
-                                          ],
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Chip(
+                                        label: Text(ingredient.name),
+                                        backgroundColor: Colors.red.shade50,
+                                        labelStyle: TextStyle(
+                                          color: Colors.red.shade700,
+                                        ),
+                                        avatar: Icon(
+                                          Icons.shopping_cart,
+                                          size: 16,
+                                          color: Colors.red.shade700,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(16),
                                         ),
                                       ),
+                                      if (substitutes.isNotEmpty) ...[
+                                        const SizedBox(height: 10),
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 8),
+                                          child: Wrap(
+                                            spacing: 8,
+                                            runSpacing: 8,
+                                            children: [
+                                              Text(
+                                                'Can substitute: ',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.grey.shade600,
+                                                ),
+                                              ),
+                                              ...substitutes.map((sub) {
+                                                return FilterChip(
+                                                  label: Text(
+                                                    sub.name,
+                                                    style: const TextStyle(fontSize: 12),
+                                                  ),
+                                                  backgroundColor: Colors.orange.shade50,
+                                                  selectedColor: Colors.orange,
+                                                  checkmarkColor: Colors.white,
+                                                  labelStyle: const TextStyle(
+                                                    color: Colors.black87,
+                                                  ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(16),
+                                                  ),
+                                                  selected:
+                                                      _selectedSubstitutes.contains(sub.id),
+                                                  onSelected: (selected) {
+                                                    setState(() {
+                                                      if (selected) {
+                                                        _selectedSubstitutes.add(sub.id);
+                                                        // Also notify parent if needed
+                                                        if (widget.onIngredientAdded !=
+                                                            null) {
+                                                          widget.onIngredientAdded!(sub.id);
+                                                        }
+                                                      } else {
+                                                        _selectedSubstitutes.remove(sub.id);
+                                                      }
+                                                    });
+                                                  },
+                                                );
+                                              }),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                     ],
-                                  ],
+                                  ),
                                 );
                               }),
                             ],

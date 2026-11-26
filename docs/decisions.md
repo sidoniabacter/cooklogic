@@ -147,3 +147,42 @@ analyze` only reports zero deprecation notices with this import, not the
 - Why: Provides immediate visual feedback without page navigation; users can try multiple substitutes and see the impact instantly (match percentage, ingredient status, modified instructions); keeps the implementation simple using Flutter's built-in setState without external dependencies.
 
 - Rejected: Navigating back to ingredients after each substitution - breaks the discovery flow and forces extra clicks; using Provider/Riverpod for state - adds unnecessary complexity for this contained feature; server-side substitution - requires backend and network calls for a client-side feature. Not implemented though, its a good idea for future work.
+
+## 2026-11-26: Verify substitutes online and drop conditional-only swaps
+
+- Decision: All entries in IngredientSubstitutes.\_substitutionMap were
+  verified online (21 web searches against AllRecipes, The Spruce Eats, Taste
+  of Home, King Arthur Baking, Food Network), and only substitutes valid as
+  direct swaps remain; the six misleading entries and five misleading
+  individual substitutes were deleted.
+- Why: The app shows only substitute names, with no way to display ratio or
+  context caveats, so a substitute that works "only at 1/4 dose with acid"
+  (baking_powder→baking_soda) or "thickening only" (flour→corn_starch) would
+  mislead users into recipe-breaking swaps. Cost: some genuinely useful
+  substitution options were lost (e.g., cheese has no substitutes at all
+  now), and ingredients like baking powder, flour, cheese, paprika, pepper,
+  and salt no longer appear in the substitution feature.
+- Rejected: Keeping conditional entries and adding visible caveat notes in
+  the substitute chips UI — offered and declined for simplicity; it also
+  required map-to-UI changes well beyond a data fix. Keeping the map
+  unchanged — a direct 1:1 swap with baking soda or corn starch for flour
+  can ruin or fail a recipe, which is worse than offering no substitute.
+  Nothing was removed on the agent's judgment alone: every removal was in
+  the verification table shown to me before I picked option 1.
+
+## 2026-11-26: Space out shopping list ingredient groups
+
+- Decision: In the recipe detail screen's Shopping List, each missing
+  ingredient block (chip plus its "Can substitute:" substitute row) gets
+  12px of space below it, and the gap between a chip and its substitute row
+  is 10px instead of 8px.
+- Why: I sent a screenshot showing the ingredient groups sitting flush
+  against each other, which read as one cramped block; the spacing separates
+  each ingredient from the next while keeping the chip visually tied to its
+  substitute row. Cost: none beyond slightly more vertical space per
+  ingredient in a scrollable section.
+- Rejected: Larger spacing values — the agent proposed specific pixel values
+  (12px between groups, 10px chip-to-substitutes) up front, and I approved
+  them without requesting a change; a redesign of the section (e.g., cards or
+  caveat text per substitute) — out of scope, the request was spacing only
+  and the earlier decision to keep substitute-name-only chips stands.
