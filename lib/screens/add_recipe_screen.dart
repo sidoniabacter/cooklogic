@@ -1,0 +1,426 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
+
+import '../models/recipe.dart';
+import '../data/sample_data.dart';
+
+/// Screen for users to add a new recipe
+///
+/// Allows users to create custom recipes with their own ingredients
+class AddRecipeScreen extends StatefulWidget {
+  final String userId;
+
+  const AddRecipeScreen({super.key, required this.userId});
+
+  @override
+  State<AddRecipeScreen> createState() => _AddRecipeScreenState();
+}
+
+class _AddRecipeScreenState extends State<AddRecipeScreen> {
+  final _formKey = GlobalKey<FormState>();
+  
+  // Form controllers
+  final _titleController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _instructionsController = TextEditingController();
+  final _prepTimeController = TextEditingController();
+  final _servingsController = TextEditingController();
+  
+  // Ingredient selection
+  final List<IngredientItem> _ingredientItems = [];
+  
+  // Recipe metadata
+  String _selectedCategory = 'breakfast';
+  double _difficulty = 1.0;
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    _instructionsController.dispose();
+    _prepTimeController.dispose();
+    _servingsController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Add New Recipe'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.save),
+            onPressed: _submitRecipe,
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Title
+              TextFormField(
+                controller: _titleController,
+                decoration: const InputDecoration(
+                  labelText: 'Recipe Title',
+                  hintText: 'e.g., My Famous Pasta',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter a title';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // Description
+              TextFormField(
+                controller: _descriptionController,
+                decoration: const InputDecoration(
+                  labelText: 'Description',
+                  hintText: 'Brief description of your recipe',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 2,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter a description';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // Ingredients section
+              const Text(
+                'Ingredients',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              
+              // Add ingredient button
+              ElevatedButton.icon(
+                onPressed: _addIngredientItem,
+                icon: const Icon(Icons.add),
+                label: const Text('Add Ingredient'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 8),
+
+              // Ingredients list
+              ..._ingredientItems.asMap().entries.map((entry) {
+                final index = entry.key;
+                final item = entry.value;
+                return _buildIngredientItem(index, item);
+              }),
+              
+              if (_ingredientItems.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    'No ingredients added yet',
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ),
+              const SizedBox(height: 16),
+
+              // Instructions
+              TextFormField(
+                controller: _instructionsController,
+                decoration: const InputDecoration(
+                  labelText: 'Instructions',
+                  hintText: 'Step-by-step cooking instructions',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 4,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter instructions';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // Recipe metadata
+              const Text(
+                'Recipe Details',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+
+              // Row for prep time and servings
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _prepTimeController,
+                      decoration: const InputDecoration(
+                        labelText: 'Prep Time (minutes)',
+                        hintText: 'e.g., 30',
+                        border: OutlineInputBorder(),
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Please enter prep time';
+                        }
+                        final num = int.tryParse(value);
+                        if (num == null || num <= 0) {
+                          return 'Please enter a valid number';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _servingsController,
+                      decoration: const InputDecoration(
+                        labelText: 'Servings',
+                        hintText: 'e.g., 4',
+                        border: OutlineInputBorder(),
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Please enter servings';
+                        }
+                        final num = int.tryParse(value);
+                        if (num == null || num <= 0) {
+                          return 'Please enter a valid number';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Category
+              DropdownButtonFormField<String>(
+                initialValue: _selectedCategory,
+                decoration: const InputDecoration(
+                  labelText: 'Category',
+                  border: OutlineInputBorder(),
+                ),
+                items: SampleData.getRecipeCategories().map((category) {
+                  return DropdownMenuItem(
+                    value: category,
+                    child: Text(category),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  setState(() => _selectedCategory = value!);
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // Difficulty
+              Text(
+                'Difficulty: ${_difficulty.toStringAsFixed(1)}',
+                style: const TextStyle(fontSize: 16),
+              ),
+              Slider(
+                value: _difficulty,
+                min: 1.0,
+                max: 5.0,
+                divisions: 4,
+                label: _difficulty.toStringAsFixed(1),
+                onChanged: (value) {
+                  setState(() => _difficulty = value);
+                },
+              ),
+              const SizedBox(height: 24),
+
+              // Submit button
+              SizedBox(
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: _submitRecipe,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text(
+                    'Save Recipe',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Adds a new ingredient item to the list
+  void _addIngredientItem() {
+    setState(() {
+      _ingredientItems.add(IngredientItem());
+    });
+  }
+
+  /// Removes an ingredient item from the list
+  void _removeIngredientItem(int index) {
+    setState(() {
+      _ingredientItems.removeAt(index);
+    });
+  }
+
+  /// Updates an ingredient item
+  void _updateIngredientItem(int index, IngredientItem item) {
+    setState(() {
+      _ingredientItems[index] = item;
+    });
+  }
+
+  /// Builds a single ingredient item widget
+  Widget _buildIngredientItem(int index, IngredientItem item) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            // Remove button
+            IconButton(
+              icon: const Icon(Icons.delete, color: Colors.red),
+              onPressed: () => _removeIngredientItem(index),
+            ),
+            const SizedBox(width: 12),
+            
+            // Ingredient name
+            Expanded(
+              flex: 2,
+              child: TextFormField(
+                initialValue: item.name,
+                decoration: const InputDecoration(
+                  labelText: 'Ingredient',
+                  hintText: 'e.g., Tomato',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) {
+                  _updateIngredientItem(
+                    index,
+                    item.copyWith(name: value),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 12),
+            
+            // Category dropdown
+            Expanded(
+              flex: 1,
+              child: DropdownButtonFormField<String>(
+                initialValue: item.category,
+                decoration: const InputDecoration(
+                  labelText: 'Category',
+                  border: OutlineInputBorder(),
+                ),
+                items: SampleData.getIngredientCategories().map((category) {
+                  return DropdownMenuItem(
+                    value: category,
+                    child: Text(category),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  _updateIngredientItem(
+                    index,
+                    item.copyWith(category: value),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Submits the recipe
+  Future<void> _submitRecipe() async {
+    if (!_formKey.currentState!.validate()) return;
+    
+    if (_ingredientItems.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please add at least one ingredient'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    // Collect all ingredients
+    final ingredientIds = <String>[];
+    for (final item in _ingredientItems) {
+      if (item.name.trim().isEmpty) continue;
+      
+      // Add ingredient (automatically handles duplicates)
+      final ingredient = SampleData.addIngredient(
+        item.name.trim(),
+        item.category ?? 'other',
+      );
+      ingredientIds.add(ingredient.id);
+    }
+
+    // Create new recipe
+    final newRecipe = Recipe(
+      id: const Uuid().v4(),
+      title: _titleController.text.trim(),
+      description: _descriptionController.text.trim(),
+      requiredIngredientIds: ingredientIds,
+      instructions: _instructionsController.text.trim(),
+      prepTimeMinutes: int.parse(_prepTimeController.text.trim()),
+      servings: int.parse(_servingsController.text.trim()),
+      category: _selectedCategory,
+      difficulty: _difficulty,
+    );
+
+    // Add to SampleData
+    SampleData.addRecipe(newRecipe);
+
+    // Show success message
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('✅ Recipe "${newRecipe.title}" saved!'),
+          backgroundColor: Colors.green,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+
+      // Navigate back to profile
+      Navigator.pop(context, newRecipe);
+    }
+  }
+}
+
+/// Helper class for ingredient items in the form
+class IngredientItem {
+  String name;
+  String? category;
+
+  IngredientItem({this.name = '', this.category});
+
+  IngredientItem copyWith({String? name, String? category}) {
+    return IngredientItem(
+      name: name ?? this.name,
+      category: category ?? this.category,
+    );
+  }
+}

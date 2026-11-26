@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'models/user.dart';
 import 'screens/ingredients_screen.dart';
 import 'screens/recipes_screen.dart';
+import 'screens/login_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/add_recipe_screen.dart';
 import 'start_page.dart';
 import 'theme/game_theme.dart';
 import 'widgets/game_header.dart';
+import 'utils/user_storage.dart';
 
 /// Main entry point for the CookLogic application
 ///
@@ -27,7 +32,14 @@ class CookLogicApp extends StatelessWidget {
       // Define named routes
       routes: {
         '/': (context) => const StartPage(),
+        '/login': (context) => const LoginScreen(),
         '/ingredients': (context) => const IngredientsPage(),
+        '/profile': (context) => ProfileScreen(
+          user: ModalRoute.of(context)!.settings.arguments as User,
+        ),
+        '/add-recipe': (context) => AddRecipeScreen(
+          userId: ModalRoute.of(context)!.settings.arguments as String,
+        ),
       },
       initialRoute: '/',
     );
@@ -62,6 +74,14 @@ class _IngredientsPageState extends State<IngredientsPage> {
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
+        actions: [
+          // Add profile button
+          IconButton(
+            icon: const Icon(Icons.person),
+            onPressed: () => _navigateToLogin(context),
+            tooltip: 'Profile',
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -139,5 +159,22 @@ class _IngredientsPageState extends State<IngredientsPage> {
         ],
       ),
     );
+  }
+
+  /// Navigates to login screen, then to profile if user exists
+  Future<void> _navigateToLogin(BuildContext context) async {
+    final users = await UserStorage.getAllUsers();
+    
+    if (!mounted) return;
+    
+    final navContext = context;
+    if (users.isNotEmpty) {
+      // If user exists, go directly to profile
+      final user = users.first;
+      Navigator.pushNamed(navContext, '/profile', arguments: user);
+    } else {
+      // Otherwise, go to login screen
+      Navigator.pushNamed(navContext, '/login');
+    }
   }
 }

@@ -7,12 +7,14 @@ Update it at the end of a work session. Delete what is finished.
 
 ## In progress
 
-- None. (2026-11-23 session finished: button icons confirmed complete, nothing
-  to add; `material_ui` kept as the SDK-recommended import after the agent's
-  first reverse migration was reversed by `dart fix` — documented in
-  ai-log.md and decisions.md. Leftovers: the `dart fix` import/formatting
-  changes and pubspec `material_ui: ^1.11.1` are uncommitted; `android/build/`
-  is untracked and needs a `.gitignore` entry before committing.)
+- None. (2026-11-23 session: fixed Android build failure caused by the updated
+  Flutter SDK — raised AGP to 9.1.1 in `android/settings.gradle.kts` and Gradle
+  wrapper to 9.5.0 in `android/gradle/wrapper/gradle-wrapper.properties`;
+  `flutter build apk --debug` passes. Unverified: actual `flutter run` on the
+  CPH2625 phone was not started from here. Leftovers from the earlier session:
+  the `dart fix` import/formatting changes and pubspec `material_ui: ^1.11.1`
+  are uncommitted; `android/build/` is untracked and needs a `.gitignore`
+  entry before committing.)
 
 ## Open questions
 

@@ -186,3 +186,29 @@ analyze` only reports zero deprecation notices with this import, not the
   them without requesting a change; a redesign of the section (e.g., cards or
   caveat text per substitute) — out of scope, the request was spacing only
   and the earlier decision to keep substitute-name-only chips stands.
+
+## 2026-11-26: Upgrade AGP and Gradle to Flutter SDK's minimum versions
+
+- Decision: Bump the Android Gradle Plugin to 9.1.1
+  (`android/settings.gradle.kts`) and the Gradle wrapper to 9.5.0
+  (`android/gradle/wrapper/gradle-wrapper.properties`) so builds pass the
+  updated Flutter SDK's validation.
+- Why: The updated Flutter SDK requires AGP >= 9.1.1 and will drop support
+  for Gradle < 9.5.0, so `flutter build apk` failed before the change.
+  Cost: the first build after the bump downloads the new Gradle distribution
+  (~few extra minutes) and pulled in Android SDK Platform 35 and CMake 3.22.1;
+  the project is now coupled to the SDK's current minimums instead of old
+  known-good versions.
+- Rejected: Passing `--android-skip-build-dependency-validation` — only
+  bypasses the check and the Gradle warning still stands, so the failure
+  would come back; upgrading to newer-than-minimum versions — the minimums
+  already satisfy the SDK, and higher versions risk new incompatibilities
+  without a reason.
+
+## 2026-11-27: Implement username-only user authentication and recipe contribution
+
+- Decision: Implement a username-only authentication system where users can log in with just a username, add new recipes, and automatically expand the global ingredient list with any new ingredients they include.
+
+- Why: Provides a simple, low-friction way for users to contribute recipes to the app without requiring complex authentication; SharedPreferences offers local storage without backend dependencies; automatic ingredient addition with plural/singular matching (via `_normalizeIngredientName` and `_pluralMap`) ensures the ingredient database grows organically as users add recipes.
+
+- Rejected: Full authentication with passwords/email - adds unnecessary complexity for a local-first app; Firebase/backend storage - introduces server dependencies and network requirements; requiring users to manually add ingredients before using them in recipes - breaks the workflow and discourages contribution; server-side ingredient validation - requires backend infrastructure.

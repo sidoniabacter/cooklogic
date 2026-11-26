@@ -7,7 +7,8 @@ import '../models/recipe.dart';
 /// and development purposes.
 class SampleData {
   /// List of all available ingredients
-  static final List<Ingredient> ingredients = [
+  /// Note: This list is now mutable to support adding new ingredients from user recipes
+  static List<Ingredient> ingredients = [
     // Dairy
     const Ingredient(id: 'egg', name: 'Egg', category: 'dairy'),
     const Ingredient(id: 'milk', name: 'Milk', category: 'dairy'),
@@ -103,7 +104,8 @@ class SampleData {
   ];
 
   /// List of all available recipes
-  static final List<Recipe> recipes = [
+  /// Note: This list is now mutable to support adding new recipes from users
+  static List<Recipe> recipes = [
     // Breakfast recipes
     const Recipe(
       id: 'scrambled_eggs',
@@ -298,5 +300,111 @@ class SampleData {
     } catch (e) {
       return null;
     }
+  }
+
+  /// Plural/Singular mapping for ingredient matching
+  static final Map<String, String> _pluralMap = {
+    'tomato': 'tomatoes',
+    'potato': 'potatoes',
+    'pepper': 'peppers',
+    'carrot': 'carrots',
+    'onion': 'onions',
+    'garlic': 'garlics',
+    'apple': 'apples',
+    'banana': 'bananas',
+    'berry': 'berries',
+    'cherry': 'cherries',
+    'pea': 'peas',
+    'bean': 'beans',
+    'nut': 'nuts',
+    'egg': 'eggs',
+    'leaf': 'leaves',
+    'loaf': 'loaves',
+    'shrimp': 'shrimp',
+    'fish': 'fish',
+    'sheep': 'sheep',
+    'deer': 'deer',
+    'moose': 'moose',
+  };
+
+  /// Normalizes ingredient name by converting plural to singular
+  static String _normalizeIngredientName(String name) {
+    final lowerName = name.toLowerCase().trim();
+    // Check if it's a plural form
+    for (final entry in _pluralMap.entries) {
+      if (entry.value == lowerName) {
+        return entry.key; // Return singular form
+      }
+    }
+    return lowerName; // Return as-is if not found in map
+  }
+
+  /// Checks if an ingredient with a similar name already exists
+  /// Uses case-insensitive comparison and plural/singular matching
+  static Ingredient? findSimilarIngredient(String name) {
+    final normalizedName = _normalizeIngredientName(name);
+    
+    for (final ingredient in ingredients) {
+      final ingredientNormalized = _normalizeIngredientName(ingredient.name);
+      if (ingredientNormalized == normalizedName) {
+        return ingredient;
+      }
+    }
+    return null;
+  }
+
+  /// Adds a new ingredient if it doesn't already exist
+  /// Returns the existing ingredient if found, or the new one if added
+  static Ingredient addIngredient(String name, String category) {
+    // Check if ingredient already exists (case-insensitive, plural-aware)
+    final existing = findSimilarIngredient(name);
+    if (existing != null) {
+      return existing; // Return existing ingredient
+    }
+
+    // Create new ingredient with unique ID
+    final newIngredient = Ingredient(
+      id: 'ing_${DateTime.now().millisecondsSinceEpoch}',
+      name: name,
+      category: category,
+    );
+
+    ingredients.add(newIngredient);
+    return newIngredient;
+  }
+
+  /// Adds a new recipe
+  static Recipe addRecipe(Recipe recipe) {
+    // Check if recipe with same ID already exists
+    final existingIndex = recipes.indexWhere((r) => r.id == recipe.id);
+    if (existingIndex >= 0) {
+      // Update existing recipe
+      recipes[existingIndex] = recipe;
+      return recipes[existingIndex];
+    }
+
+    // Add new recipe
+    recipes.add(recipe);
+    return recipe;
+  }
+
+  /// Removes an ingredient by ID
+  static bool removeIngredient(String id) {
+    final index = ingredients.indexWhere((i) => i.id == id);
+    if (index >= 0) {
+      ingredients.removeAt(index);
+      return true;
+    }
+    return false;
+  }
+
+  /// Removes a recipe by ID
+  static bool removeRecipe(String id) {
+    final index = recipes.indexWhere((r) => r.id == id);
+    if (index >= 0) {
+      recipes.removeAt(index);
+      return true;
+    }
+    return false;
   }
 }
