@@ -7,17 +7,22 @@ Update it at the end of a work session. Delete what is finished.
 
 ## In progress
 
-- None. (2026-11-27 session, uncommitted: game mechanics integration —
-  GameState progress (points, level, achievements, completed recipes) now
-  persists per user via SharedPreferences (`game_progress_<id>`, saved after
-  every mutation, loaded at login and on app start); new
-  `lib/screens/achievements_screen.dart` on the `/achievements` route,
-  opened by tapping the "N Badges" stat on the Recipes screen; contributing
-  a recipe now awards XP via `GameState.completeRecipe` (once per recipe).
-  flutter analyze: only the 2 pre-existing info notices in main.dart
-  (_navigateToLogin async-gap). flutter test: 35/35. Not visually confirmed
-  on device yet: XP surviving restart, separate scores per username,
-  achievements screen.)
+- On-device verification of recipe persistence (committed): contributed
+  recipes and their auto-added ingredients now save to SharedPreferences via
+  `lib/utils/recipe_storage.dart` (`contributed_recipes` /
+  `contributed_ingredients`) and reload into SampleData at startup
+  (`_loadStartupData` in main.dart); `SampleData.restoreIngredient` keeps the
+  original ingredient IDs. Commit landed 2026-11-28. flutter analyze: only
+  the 2 pre-existing info notices in main.dart. flutter test: 42/42 (7 new
+  storage tests). Device test pending: add a recipe, fully close the app,
+  reopen, confirm it is still there. User must re-enter the 6 web recipes
+  (Vegetable Soup, Stuffed Bell Peppers, Zucchini Fritters, Shepherd's Pie,
+  Chicken Fried Rice, Greek Cucumber Salad) lost before the fix; all details
+  are in the 2026-11-28 chat session.
+- Game mechanics integration committed (166d8a6). Still not visually
+  confirmed on device: XP surviving restart with the new persistence, separate
+  scores per username, achievements screen, "New: <achievement>" banner
+  showing only after unlocking (fix deferred as out of scope).
 
 ## Open questions
 
