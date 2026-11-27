@@ -214,24 +214,25 @@ class _IngredientsPageState extends State<IngredientsPage> {
 
   /// Navigates to login screen, then to profile if user exists
   Future<void> _navigateToLogin(BuildContext context) async {
-    final users = await UserStorage.getAllUsers();
-    
-    if (!mounted) return;
-    
-    final navContext = context;
-    if (users.isNotEmpty) {
-      // If user exists, go directly to profile
-      final user = users.first;
-      final result = await Navigator.pushNamed(navContext, '/profile', arguments: user);
-      // Returning with `true` means "back to recipes", still logged in
-      if (result == true && mounted) {
-        setState(() {
-          _currentIndex = 1;
-        });
-      }
-    } else {
-      // Otherwise, go to login screen
-      Navigator.pushNamed(navContext, '/login');
+    final user = await UserStorage.loadCurrentUser();
+
+    if (!context.mounted) return;
+
+    if (user == null) {
+      Navigator.pushNamed(context, '/login');
+      return;
+    }
+
+    final result = await Navigator.pushNamed(
+      context,
+      '/profile',
+      arguments: user,
+    );
+    // Returning with `true` means "back to recipes", still logged in
+    if (result == true && mounted) {
+      setState(() {
+        _currentIndex = 1;
+      });
     }
   }
 }

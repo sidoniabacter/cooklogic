@@ -442,7 +442,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (confirmed == true) {
       // Clear current user and navigate back to login
-      await UserStorage.deleteUser(_currentUser.id);
+      await UserStorage.clearCurrentUser();
       if (mounted) {
         Navigator.pop(context);
       }

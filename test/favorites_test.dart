@@ -5,9 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter_application_cooklogic/data/sample_data.dart';
+import 'package:flutter_application_cooklogic/main.dart';
 import 'package:flutter_application_cooklogic/models/user.dart';
+import 'package:flutter_application_cooklogic/screens/login_screen.dart';
 import 'package:flutter_application_cooklogic/screens/recipe_detail_screen.dart';
 import 'package:flutter_application_cooklogic/utils/favorites_storage.dart';
+import 'package:flutter_application_cooklogic/utils/user_storage.dart';
 
 void main() {
   setUp(() async {
@@ -145,5 +148,45 @@ void main() {
         isFalse,
       );
     });
+  });
+
+  testWidgets('logging out and back in restores the same account favorites', (
+    tester,
+  ) async {
+    final user = User(id: 'u1', name: 'Tester');
+    final recipeId = SampleData.recipes.first.id;
+    await UserStorage.loginUser(user);
+    await FavoritesStorage.addFavorite(user.id, recipeId);
+
+    await tester.pumpWidget(const CookLogicApp());
+    await tester.ensureVisible(find.text('PLAY NOW'));
+    await tester.tap(find.text('PLAY NOW'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.person));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.logout));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Logout'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.person));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(await UserStorage.loadCurrentUserId(), isNull);
+    expect(await UserStorage.loadUser(user.id), isNotNull);
+    expect(
+      (await UserStorage.getAllUsers()).map((savedUser) => savedUser.id),
+      contains(user.id),
+    );
+
+    await tester.enterText(find.byType(TextFormField), user.name);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
+    await tester.pumpAndSettle();
+
+    expect(await UserStorage.loadCurrentUserId(), user.id);
+    expect(await FavoritesStorage.getFavorites(user.id), [recipeId]);
+    expect(find.text('Favorites (1)'), findsOneWidget);
+    expect(find.text(SampleData.recipes.first.title), findsOneWidget);
   });
 }
