@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../models/recipe.dart';
 import '../data/sample_data.dart';
 import '../theme/game_theme.dart';
+import '../utils/favorites_storage.dart';
+import '../utils/user_storage.dart';
 
 /// Screen for displaying detailed information about a single recipe
 ///
@@ -28,6 +30,70 @@ class RecipeDetailScreen extends StatefulWidget {
 class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   // Track which substitutes the user has selected on this page
   final Set<String> _selectedSubstitutes = {};
+
+  // Favorite state, loaded from the current user's saved favorites
+  bool _isFavorite = false;
+  String? _currentUserId;
+  bool _favoriteLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFavoriteState();
+  }
+
+  /// Loads whether the logged-in user has this recipe favorited
+  Future<void> _loadFavoriteState() async {
+    final user = await UserStorage.loadCurrentUser();
+    if (!mounted) return;
+    if (user == null) {
+      setState(() => _favoriteLoaded = true);
+      return;
+    }
+    final isFavorite = await FavoritesStorage.isFavorite(
+      user.id,
+      widget.recipe.id,
+    );
+    if (!mounted) return;
+    setState(() {
+      _currentUserId = user.id;
+      _isFavorite = isFavorite;
+      _favoriteLoaded = true;
+    });
+  }
+
+  /// Adds or removes the recipe from the current user's favorites
+  Future<void> _toggleFavorite() async {
+    final userId = _currentUserId;
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Log in to save favorites'),
+          backgroundColor: Colors.orange,
+          duration: Duration(seconds: 1),
+        ),
+      );
+      return;
+    }
+
+    final isFavorite = await FavoritesStorage.toggleFavorite(
+      userId,
+      widget.recipe.id,
+    );
+    if (!mounted) return;
+    setState(() => _isFavorite = isFavorite);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isFavorite
+              ? '⭐ Recipe added to favorites!'
+              : 'Recipe removed from favorites',
+        ),
+        backgroundColor: Colors.orange,
+        duration: const Duration(seconds: 1),
+      ),
+    );
+  }
 
   // Get effective user ingredients (original + selected substitutes)
   List<String> get _effectiveUserIngredients {
@@ -66,7 +132,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
-          // Bookmark button
+          // Bookmark button: saves/removes the recipe in the user's favorites
           IconButton(
             icon: Container(
               padding: const EdgeInsets.all(8),
@@ -74,21 +140,19 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 color: Colors.white.withValues(alpha: 0.9),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.bookmark_border,
-                color: Colors.orange.shade700,
-                size: 24,
-              ),
+              child: _favoriteLoaded
+                  ? Icon(
+                      _isFavorite ? Icons.bookmark : Icons.bookmark_border,
+                      color: Colors.orange.shade700,
+                      size: 24,
+                    )
+                  : const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
             ),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('⭐ Recipe saved to favorites!'),
-                  backgroundColor: Colors.orange,
-                  duration: Duration(seconds: 1),
-                ),
-              );
-            },
+            onPressed: _toggleFavorite,
           ),
         ],
       ),

@@ -7,6 +7,16 @@ Update it at the end of a work session. Delete what is finished.
 
 ## In progress
 
+- Real favorites feature (implemented, committed): the bookmark button on the
+  recipe detail screen now actually saves — per-user favorites stored under
+  `favorites_<userId>` via the new `lib/utils/favorites_storage.dart` (no cap,
+  per my recommendation; the 5-recipe contribution cap is unrelated). Icon
+  toggles filled/empty, SnackBar states the real action, no-current-user shows
+  "Log in to save favorites". Profile screen has a Favorites section listing
+  bookmarked recipes (tap opens the recipe; refreshes on return from detail).
+  flutter analyze: only the 2 pre-existing info notices in main.dart.
+  flutter test: 61/61 (9 new in test/favorites_test.dart). Device check
+  pending: favorite survives restart and appears on the profile screen.
 - Ingredient quantities feature (implemented, committed): `Recipe` now has
   `ingredientQuantities` (ingredient ID -> quantity string, e.g. "2 tbsp"),
   optional in JSON so previously saved contributed recipes still load. All 18

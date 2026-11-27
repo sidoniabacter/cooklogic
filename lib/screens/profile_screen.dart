@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/recipe.dart';
 import '../models/user.dart';
 import '../data/sample_data.dart';
+import '../utils/favorites_storage.dart';
 import '../utils/user_storage.dart';
 import 'add_recipe_screen.dart';
 import 'recipe_detail_screen.dart';
@@ -21,11 +22,24 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   late User _currentUser;
+  List<Recipe> _favoriteRecipes = [];
 
   @override
   void initState() {
     super.initState();
     _currentUser = widget.user;
+    _loadFavorites();
+  }
+
+  /// Loads the user's favorited recipes from their saved favorites list
+  Future<void> _loadFavorites() async {
+    final favoriteIds = await FavoritesStorage.getFavorites(_currentUser.id);
+    if (!mounted) return;
+    setState(() {
+      _favoriteRecipes = SampleData.recipes
+          .where((recipe) => favoriteIds.contains(recipe.id))
+          .toList();
+    });
   }
 
   @override
@@ -62,11 +76,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           // Profile header
           _buildProfileHeader(userRecipes.length),
           
-          // Recipes list
+          // Recipes and favorites list
           Expanded(
-            child: userRecipes.isEmpty
+            child: userRecipes.isEmpty && _favoriteRecipes.isEmpty
                 ? _buildEmptyState()
-                : _buildRecipesList(userRecipes),
+                : _buildContent(userRecipes),
           ),
         ],
       ),
@@ -141,15 +155,81 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Builds the list of user's recipes
-  Widget _buildRecipesList(List<Recipe> recipes) {
-    return ListView.builder(
+  /// Builds the combined list of the user's recipes and favorites
+  Widget _buildContent(List<Recipe> userRecipes) {
+    return ListView(
       padding: const EdgeInsets.all(16),
-      itemCount: recipes.length,
-      itemBuilder: (context, index) {
-        final recipe = recipes[index];
-        return _buildRecipeCard(recipe);
-      },
+      children: [
+        _buildSectionHeader('My Recipes', userRecipes.length),
+        if (userRecipes.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              'No contributed recipes yet',
+              style: TextStyle(color: Colors.grey.shade600),
+            ),
+          )
+        else
+          ...userRecipes.map(_buildRecipeCard),
+        const SizedBox(height: 8),
+        _buildSectionHeader('Favorites', _favoriteRecipes.length),
+        if (_favoriteRecipes.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              'Bookmark a recipe to save it here',
+              style: TextStyle(color: Colors.grey.shade600),
+            ),
+          )
+        else
+          ..._favoriteRecipes.map(_buildFavoriteCard),
+      ],
+    );
+  }
+
+  /// Builds a section heading with an item count
+  Widget _buildSectionHeader(String title, int count) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        '$title ($count)',
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+
+  /// Builds a compact card for a favorited recipe
+  Widget _buildFavoriteCard(Recipe recipe) {
+    return Card(
+      elevation: 3,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        onTap: () => _navigateToRecipeDetail(recipe),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Icon(Icons.bookmark, size: 20, color: Colors.orange.shade700),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  recipe.title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Chip(
+                label: Text(recipe.category),
+                backgroundColor: Colors.orange.shade100,
+                labelStyle: const TextStyle(color: Colors.orange),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -270,9 +350,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  /// Navigates to recipe detail screen
-  void _navigateToRecipeDetail(Recipe recipe) {
-    Navigator.push(
+  /// Navigates to recipe detail screen, refreshing favorites on return
+  /// (the user can add or remove the favorite there)
+  Future<void> _navigateToRecipeDetail(Recipe recipe) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => RecipeDetailScreen(
@@ -281,6 +362,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
     );
+    await _loadFavorites();
   }
 
   /// Navigates back to the recipes tab, staying logged in
