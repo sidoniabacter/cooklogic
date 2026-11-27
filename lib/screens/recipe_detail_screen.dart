@@ -363,6 +363,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                           final displayName = isSubstitute
                               ? '${ingredient?.name} (substituted)'
                               : ingredient?.name ?? 'Unknown';
+                          final quantity = ingredient == null
+                              ? null
+                              : widget.recipe.ingredientQuantities[ingredient.id];
 
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 8),
@@ -388,19 +391,45 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
-                                    child: Text(
-                                      displayName,
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        decoration: hasIngredient
-                                            ? TextDecoration.lineThrough
-                                            : null,
-                                        color: hasIngredient
-                                            ? Colors.green.shade700
-                                            : Colors.red.shade700,
-                                        fontWeight: hasIngredient ? FontWeight.bold : null,
-                                      ),
-                                    ),
+                                    child: quantity == null
+                                        ? Text(
+                                            displayName,
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              decoration: hasIngredient
+                                                  ? TextDecoration.lineThrough
+                                                  : null,
+                                              color: hasIngredient
+                                                  ? Colors.green.shade700
+                                                  : Colors.red.shade700,
+                                              fontWeight: hasIngredient ? FontWeight.bold : null,
+                                            ),
+                                          )
+                                        : Text.rich(
+                                            TextSpan(
+                                              text: '$displayName ',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                decoration: hasIngredient
+                                                    ? TextDecoration.lineThrough
+                                                    : null,
+                                                color: hasIngredient
+                                                    ? Colors.green.shade700
+                                                    : Colors.red.shade700,
+                                                fontWeight: hasIngredient ? FontWeight.bold : null,
+                                              ),
+                                              children: [
+                                                TextSpan(
+                                                  text: '— $quantity',
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.normal,
+                                                    color: Colors.grey.shade600,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                   ),
                                   if (ingredient?.category != null)
                                     Container(
@@ -467,7 +496,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Chip(
-                                        label: Text(ingredient.name),
+                                        label: Text(
+                                          widget.recipe.ingredientQuantities[ingredient.id] == null
+                                              ? ingredient.name
+                                              : '${ingredient.name} — ${widget.recipe.ingredientQuantities[ingredient.id]}',
+                                        ),
                                         backgroundColor: Colors.red.shade50,
                                         labelStyle: TextStyle(
                                           color: Colors.red.shade700,

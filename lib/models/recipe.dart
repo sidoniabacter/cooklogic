@@ -11,6 +11,8 @@ class Recipe {
   final String title;
   final String description;
   final List<String> requiredIngredientIds; // List of ingredient IDs needed
+  final Map<String, String>
+  ingredientQuantities; // Ingredient ID -> quantity, e.g. "2 tbsp", "6 pieces"
   final String instructions;
   final int prepTimeMinutes; // Preparation time in minutes
   final int servings; // Number of servings
@@ -35,6 +37,7 @@ class Recipe {
     required this.title,
     required this.description,
     required this.requiredIngredientIds,
+    this.ingredientQuantities = const {},
     required this.instructions,
     this.prepTimeMinutes = 0,
     this.servings = 1,
@@ -50,6 +53,11 @@ class Recipe {
       title: json['title'] as String,
       description: json['description'] as String,
       requiredIngredientIds: List<String>.from(json['requiredIngredientIds'] as List),
+      ingredientQuantities:
+          (json['ingredientQuantities'] as Map<String, dynamic>?)?.map(
+            (key, value) => MapEntry(key, value as String),
+          ) ??
+          const {},
       instructions: json['instructions'] as String,
       prepTimeMinutes: json['prepTimeMinutes'] as int? ?? 0,
       servings: json['servings'] as int? ?? 1,
@@ -65,6 +73,7 @@ class Recipe {
     'title': title,
     'description': description,
     'requiredIngredientIds': requiredIngredientIds,
+    'ingredientQuantities': ingredientQuantities,
     'instructions': instructions,
     'prepTimeMinutes': prepTimeMinutes,
     'servings': servings,
@@ -79,6 +88,7 @@ class Recipe {
     String? title,
     String? description,
     List<String>? requiredIngredientIds,
+    Map<String, String>? ingredientQuantities,
     String? instructions,
     int? prepTimeMinutes,
     int? servings,
@@ -91,6 +101,7 @@ class Recipe {
       title: title ?? this.title,
       description: description ?? this.description,
       requiredIngredientIds: requiredIngredientIds ?? this.requiredIngredientIds,
+      ingredientQuantities: ingredientQuantities ?? this.ingredientQuantities,
       instructions: instructions ?? this.instructions,
       prepTimeMinutes: prepTimeMinutes ?? this.prepTimeMinutes,
       servings: servings ?? this.servings,
@@ -272,7 +283,7 @@ class Recipe {
 
   @override
   String toString() {
-    return 'Recipe(id: $id, title: $title, requiredIngredients: $requiredIngredientIds)';
+    return 'Recipe(id: $id, title: $title, requiredIngredients: $requiredIngredientIds, quantities: $ingredientQuantities)';
   }
 
   @override
@@ -283,6 +294,7 @@ class Recipe {
         other.title == title &&
         other.description == description &&
         other.requiredIngredientIds == requiredIngredientIds &&
+        other.ingredientQuantities == ingredientQuantities &&
         other.instructions == instructions &&
         other.prepTimeMinutes == prepTimeMinutes &&
         other.servings == servings &&
@@ -297,6 +309,7 @@ class Recipe {
         title.hashCode ^
         description.hashCode ^
         requiredIngredientIds.hashCode ^
+        ingredientQuantities.hashCode ^
         instructions.hashCode ^
         prepTimeMinutes.hashCode ^
         servings.hashCode ^

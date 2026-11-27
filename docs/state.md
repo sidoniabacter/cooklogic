@@ -7,6 +7,16 @@ Update it at the end of a work session. Delete what is finished.
 
 ## In progress
 
+- Ingredient quantities feature (implemented, committed): `Recipe` now has
+  `ingredientQuantities` (ingredient ID -> quantity string, e.g. "2 tbsp"),
+  optional in JSON so previously saved contributed recipes still load. All 18
+  sample recipes have web-researched quantities scaled to their servings. The
+  Add Recipe form has an amount field + unit dropdown per ingredient ("to
+  taste" needs no amount); recipe detail shows "Name — quantity" and the
+  shopping list chips include quantities. flutter analyze: only the 2
+  pre-existing info notices in main.dart. flutter test: 52/52 (10 new in
+  test/recipe_quantities_test.dart). Device check pending: quantities visible
+  in recipe detail and a contributed recipe saving/loading with quantities.
 - On-device verification of recipe persistence (committed): contributed
   recipes and their auto-added ingredients now save to SharedPreferences via
   `lib/utils/recipe_storage.dart` (`contributed_recipes` /

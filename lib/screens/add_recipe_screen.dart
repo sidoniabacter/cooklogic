@@ -290,63 +290,131 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
     });
   }
 
+  /// Common quantity units offered in the ingredient form
+  static const _quantityUnits = [
+    'pieces',
+    'tsp',
+    'tbsp',
+    'cup',
+    'ml',
+    'l',
+    'g',
+    'kg',
+    'pinch',
+    'clove',
+    'slice',
+    'to taste',
+  ];
+
   /// Builds a single ingredient item widget
   Widget _buildIngredientItem(int index, IngredientItem item) {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Row(
+        child: Column(
           children: [
-            // Remove button
-            IconButton(
-              icon: const Icon(Icons.delete, color: Colors.red),
-              onPressed: () => _removeIngredientItem(index),
-            ),
-            const SizedBox(width: 12),
-            
-            // Ingredient name
-            Expanded(
-              flex: 2,
-              child: TextFormField(
-                initialValue: item.name,
-                decoration: const InputDecoration(
-                  labelText: 'Ingredient',
-                  hintText: 'e.g., Tomato',
-                  border: OutlineInputBorder(),
+            Row(
+              children: [
+                // Remove button
+                IconButton(
+                  icon: const Icon(Icons.delete, color: Colors.red),
+                  onPressed: () => _removeIngredientItem(index),
                 ),
-                onChanged: (value) {
-                  _updateIngredientItem(
-                    index,
-                    item.copyWith(name: value),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(width: 12),
-            
-            // Category dropdown
-            Expanded(
-              flex: 1,
-              child: DropdownButtonFormField<String>(
-                initialValue: item.category,
-                decoration: const InputDecoration(
-                  labelText: 'Category',
-                  border: OutlineInputBorder(),
+                const SizedBox(width: 12),
+
+                // Ingredient name
+                Expanded(
+                  flex: 2,
+                  child: TextFormField(
+                    initialValue: item.name,
+                    decoration: const InputDecoration(
+                      labelText: 'Ingredient',
+                      hintText: 'e.g., Tomato',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) {
+                      _updateIngredientItem(
+                        index,
+                        item.copyWith(name: value),
+                      );
+                    },
+                  ),
                 ),
-                items: SampleData.getIngredientCategories().map((category) {
-                  return DropdownMenuItem(
-                    value: category,
-                    child: Text(category),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  _updateIngredientItem(
-                    index,
-                    item.copyWith(category: value),
-                  );
-                },
-              ),
+                const SizedBox(width: 12),
+
+                // Category dropdown
+                Expanded(
+                  flex: 1,
+                  child: DropdownButtonFormField<String>(
+                    initialValue: item.category,
+                    decoration: const InputDecoration(
+                      labelText: 'Category',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: SampleData.getIngredientCategories().map((category) {
+                      return DropdownMenuItem(
+                        value: category,
+                        child: Text(category),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      _updateIngredientItem(
+                        index,
+                        item.copyWith(category: value),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const SizedBox(width: 48),
+                const SizedBox(width: 12),
+                // Quantity amount
+                Expanded(
+                  flex: 1,
+                  child: TextFormField(
+                    initialValue: item.amount,
+                    decoration: const InputDecoration(
+                      labelText: 'Amount',
+                      hintText: 'e.g., 2',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    onChanged: (value) {
+                      _updateIngredientItem(
+                        index,
+                        item.copyWith(amount: value),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Quantity unit
+                Expanded(
+                  flex: 1,
+                  child: DropdownButtonFormField<String>(
+                    initialValue: item.unit,
+                    decoration: const InputDecoration(
+                      labelText: 'Unit',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _quantityUnits.map((unit) {
+                      return DropdownMenuItem(value: unit, child: Text(unit));
+                    }).toList(),
+                    onChanged: (value) {
+                      _updateIngredientItem(
+                        index,
+                        item.copyWith(unit: value),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -370,6 +438,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
 
     // Collect all ingredients
     final ingredientIds = <String>[];
+    final ingredientQuantities = <String, String>{};
     final newIngredients = <Ingredient>[];
     for (final item in _ingredientItems) {
       if (item.name.trim().isEmpty) continue;
@@ -385,6 +454,8 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
         item.category ?? 'other',
       );
       ingredientIds.add(ingredient.id);
+      final quantity = item.quantity;
+      if (quantity != null) ingredientQuantities[ingredient.id] = quantity;
       if (existing == null) newIngredients.add(ingredient);
     }
 
@@ -394,6 +465,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
       requiredIngredientIds: ingredientIds,
+      ingredientQuantities: ingredientQuantities,
       instructions: _instructionsController.text.trim(),
       prepTimeMinutes: int.parse(_prepTimeController.text.trim()),
       servings: int.parse(_servingsController.text.trim()),
@@ -441,13 +513,25 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
 class IngredientItem {
   String name;
   String? category;
+  String amount; // Quantity amount as typed by the user, e.g. "2"
+  String unit; // Quantity unit, e.g. "tbsp"; "to taste" needs no amount
 
-  IngredientItem({this.name = '', this.category});
+  IngredientItem({this.name = '', this.category, this.amount = '', this.unit = 'pieces'});
 
-  IngredientItem copyWith({String? name, String? category}) {
+  /// Builds the quantity string for this item, or null when none was entered
+  String? get quantity {
+    if (unit == 'to taste') return 'to taste';
+    final trimmedAmount = amount.trim();
+    if (trimmedAmount.isEmpty) return null;
+    return '$trimmedAmount $unit';
+  }
+
+  IngredientItem copyWith({String? name, String? category, String? amount, String? unit}) {
     return IngredientItem(
       name: name ?? this.name,
       category: category ?? this.category,
+      amount: amount ?? this.amount,
+      unit: unit ?? this.unit,
     );
   }
 }
