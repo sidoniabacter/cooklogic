@@ -41,6 +41,7 @@ class SampleData {
     const Ingredient(id: 'swiss_chard', name: 'Swiss Chard', category: 'vegetables'),
     const Ingredient(id: 'cabbage', name: 'Cabbage', category: 'vegetables'),
     const Ingredient(id: 'zucchini', name: 'Zucchini', category: 'vegetables'),
+    const Ingredient(id: 'cucumber', name: 'Cucumber', category: 'vegetables'),
     
     // Meat
     const Ingredient(id: 'chicken', name: 'Chicken Breast', category: 'meat'),
@@ -143,6 +144,18 @@ class SampleData {
       difficulty: 2.0,
     ),
     
+    const Recipe(
+      id: 'zucchini_fritters',
+      title: 'Zucchini Fritters',
+      description: 'Crispy golden zucchini pancakes - a quick way to use up zucchini',
+      requiredIngredientIds: ['zucchini', 'flour', 'egg', 'salt', 'pepper', 'vegetable_oil'],
+      instructions: '1. Grate zucchini, salt it, and let sit 10 minutes, then squeeze out the water. 2. Mix with eggs, flour, salt, and pepper into a thick batter. 3. Heat a thin layer of oil in a skillet. 4. Drop spoonfuls of batter and flatten slightly. 5. Fry 2-3 minutes per side until golden. 6. Drain on paper towels and serve warm.',
+      prepTimeMinutes: 25,
+      servings: 4,
+      category: 'breakfast',
+      difficulty: 2.0,
+    ),
+
     // Lunch recipes
     const Recipe(
       id: 'grilled_cheese',
@@ -180,6 +193,30 @@ class SampleData {
       difficulty: 3.0,
     ),
     
+    const Recipe(
+      id: 'vegetable_soup',
+      title: 'Homemade Vegetable Soup',
+      description: 'A hearty one-pot vegetable soup, great for using up veggies on hand',
+      requiredIngredientIds: ['tomato', 'onion', 'garlic', 'carrot', 'potato', 'cabbage', 'tomato_paste', 'olive_oil', 'salt', 'pepper'],
+      instructions: '1. Heat olive oil in a large pot and cook the chopped onion about 5 minutes until soft. 2. Add garlic, carrots, and tomato paste; cook 1-2 minutes until fragrant. 3. Stir in diced tomatoes, potatoes, and cabbage, then pour in about 6 cups of water or broth. 4. Season with salt and pepper, bring to a boil, then cover and simmer 25-30 minutes until tender. 5. Taste, adjust seasoning, and serve hot.',
+      prepTimeMinutes: 40,
+      servings: 6,
+      category: 'lunch',
+      difficulty: 2.0,
+    ),
+
+    const Recipe(
+      id: 'cucumber_salad',
+      title: 'Greek Cucumber Salad',
+      description: 'A fresh Greek-style salad with crisp cucumber, feta, and lemon-olive oil dressing',
+      requiredIngredientIds: ['cucumber', 'tomato', 'onion', 'feta', 'lemon', 'olive_oil', 'salt', 'pepper'],
+      instructions: '1. Slice the cucumber and tomatoes thinly and thinly slice the onion. 2. Crumble the feta over the vegetables in a bowl. 3. Whisk lemon juice with olive oil, salt, and pepper. 4. Pour the dressing over the salad, toss gently, and serve cold.',
+      prepTimeMinutes: 15,
+      servings: 4,
+      category: 'lunch',
+      difficulty: 1.0,
+    ),
+
     // Dinner recipes
     const Recipe(
       id: 'spaghetti_bolognese',
@@ -217,6 +254,42 @@ class SampleData {
       difficulty: 3.5,
     ),
     
+    const Recipe(
+      id: 'stuffed_bell_peppers',
+      title: 'Stuffed Bell Peppers with Ground Beef',
+      description: 'Bell peppers filled with savory beef and rice, baked in tomato sauce under melted mozzarella',
+      requiredIngredientIds: ['bell_pepper', 'beef', 'rice', 'tomato_sauce', 'onion', 'garlic', 'mozzarella', 'salt', 'pepper'],
+      instructions: '1. Cook the rice until almost done and heat the oven to 190°C. 2. Brown the beef with chopped onion and garlic; drain the fat. 3. Stir in half the tomato sauce and the cooked rice; season with salt and pepper. 4. Cut the tops off the peppers, remove the seeds, and fill them with the beef mixture. 5. Place in a baking dish, pour the remaining sauce around, cover with foil, and bake 35 minutes. 6. Uncover, top with mozzarella, and bake 10 more minutes until melted.',
+      prepTimeMinutes: 60,
+      servings: 4,
+      category: 'dinner',
+      difficulty: 3.0,
+    ),
+
+    const Recipe(
+      id: 'shepherds_pie',
+      title: "Easy Shepherd's Pie",
+      description: 'Classic comfort food - seasoned beef and vegetables under a golden mashed-potato crust',
+      requiredIngredientIds: ['beef', 'potato', 'carrot', 'onion', 'butter', 'milk', 'salt', 'pepper'],
+      instructions: '1. Boil the potatoes until tender, then mash with butter and warm milk; season with salt. 2. Brown the beef with chopped onion and sliced carrot; drain the fat. 3. Add about a cup of water, season, and simmer 10 minutes until slightly thickened. 4. Heat the oven to 200°C and spread the beef mixture in a baking dish. 5. Spread the mashed potatoes on top and rough them up with a fork. 6. Bake 20-25 minutes until golden; rest 5 minutes before serving.',
+      prepTimeMinutes: 50,
+      servings: 6,
+      category: 'dinner',
+      difficulty: 3.0,
+    ),
+
+    const Recipe(
+      id: 'chicken_fried_rice',
+      title: 'One-Pan Chicken Fried Rice',
+      description: 'A fast weeknight fried rice with chicken and vegetables, all done in one pan',
+      requiredIngredientIds: ['chicken', 'rice', 'egg', 'butter', 'soy_sauce', 'garlic', 'carrot', 'salt', 'pepper'],
+      instructions: '1. Cook the rice ahead and let it cool - day-old rice works best. 2. Melt butter in a large pan, scramble the eggs, and set aside. 3. Cook the diced chicken with garlic and carrot until done, about 6-8 minutes. 4. Add the rice and soy sauce, stirring and pressing until hot and slightly crispy, about 5 minutes. 5. Return the eggs, season with salt and pepper, toss together, and serve.',
+      prepTimeMinutes: 25,
+      servings: 4,
+      category: 'dinner',
+      difficulty: 2.0,
+    ),
+
     // Dessert recipes
     const Recipe(
       id: 'apple_pie',
