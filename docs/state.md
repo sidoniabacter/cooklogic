@@ -7,14 +7,17 @@ Update it at the end of a work session. Delete what is finished.
 
 ## In progress
 
-- None. (2026-11-27 session, committed as `b0791b8`: profile back arrow to the
-  Recipes tab including right after login and via the Android back button;
-  `UserStorage.loginUser` fixing the repeated name prompt; 5-recipe
-  contribution cap and profile-only deletion. Arrow and no-name-prompt
-  confirmed on device by the user; the 5-recipe cap and delete not yet
-  visually confirmed. The 2026-11-23 leftovers (dart fix changes, pubspec
-  `material_ui` pin, `android/build/` gitignore entry) are included in this
-  commit.)
+- None. (2026-11-27 session, uncommitted: game mechanics integration —
+  GameState progress (points, level, achievements, completed recipes) now
+  persists per user via SharedPreferences (`game_progress_<id>`, saved after
+  every mutation, loaded at login and on app start); new
+  `lib/screens/achievements_screen.dart` on the `/achievements` route,
+  opened by tapping the "N Badges" stat on the Recipes screen; contributing
+  a recipe now awards XP via `GameState.completeRecipe` (once per recipe).
+  flutter analyze: only the 2 pre-existing info notices in main.dart
+  (_navigateToLogin async-gap). flutter test: 35/35. Not visually confirmed
+  on device yet: XP surviving restart, separate scores per username,
+  achievements screen.)
 
 ## Open questions
 

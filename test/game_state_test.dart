@@ -1,0 +1,153 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:flutter_application_cooklogic/screens/achievements_screen.dart';
+import 'package:flutter_application_cooklogic/utils/game_state.dart';
+
+void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    GameState.reset();
+  });
+
+  group('GameState per-user persistence', () {
+    test('loadProgress with no saved data starts fresh', () async {
+      await GameState.loadProgress('user-a');
+
+      expect(GameState.points, 0);
+      expect(GameState.level, 1);
+      expect(GameState.unlockedAchievements, isEmpty);
+      expect(GameState.completedRecipesCount, 0);
+    });
+
+    test('completeRecipe awards points and persists them', () async {
+      await GameState.loadProgress('user-a');
+      final pointsBefore = GameState.points;
+
+      GameState.completeRecipe(
+        recipeId: 'r1',
+        difficulty: 1.0,
+        ingredientCount: 4,
+        prepTimeMinutes: 30,
+        category: 'breakfast',
+        isPerfectMatch: true,
+      );
+
+      expect(GameState.points, greaterThan(pointsBefore));
+      expect(GameState.isRecipeCompleted('r1'), isTrue);
+      expect(
+        GameState.unlockedAchievements.any((a) => a.id == 'first_recipe'),
+        isTrue,
+      );
+
+      // Give the fire-and-forget save time to land
+      await GameState.saveProgress();
+
+      // A reload restores the saved state
+      await GameState.loadProgress('user-a');
+      // 50 base + 20 difficulty (1.0) + 20 ingredients (4x5) + first_recipe
+      // (50) + perfect_match (100); prep time 30 is not quick, so no bonus
+      expect(GameState.points, pointsBefore + 240);
+      expect(GameState.isRecipeCompleted('r1'), isTrue);
+    });
+
+    test('progress is separate per user', () async {
+      await GameState.loadProgress('user-a');
+      GameState.addPoints(300);
+      await GameState.saveProgress();
+
+      await GameState.loadProgress('user-b');
+      expect(GameState.points, 0);
+      expect(GameState.level, 1);
+
+      // User A's progress is untouched
+      await GameState.loadProgress('user-a');
+      expect(GameState.points, 300);
+    });
+
+    test('addPoints levels up when passing the XP threshold', () async {
+      await GameState.loadProgress('user-a');
+
+      GameState.addPoints(GameState.xpForNextLevel + 100);
+
+      expect(GameState.level, 2);
+      expect(GameState.points, 100);
+
+      await GameState.saveProgress();
+      await GameState.loadProgress('user-a');
+      expect(GameState.level, 2);
+      expect(GameState.points, 100);
+    });
+
+    test('completeRecipe does not award points twice for one recipe',
+        () async {
+      await GameState.loadProgress('user-a');
+
+      GameState.completeRecipe(
+        recipeId: 'r1',
+        difficulty: 2.0,
+        ingredientCount: 3,
+        prepTimeMinutes: 20,
+        category: 'lunch',
+        isPerfectMatch: false,
+      );
+      final pointsAfterFirst = GameState.points;
+
+      GameState.completeRecipe(
+        recipeId: 'r1',
+        difficulty: 2.0,
+        ingredientCount: 3,
+        prepTimeMinutes: 20,
+        category: 'lunch',
+        isPerfectMatch: false,
+      );
+
+      expect(GameState.points, pointsAfterFirst);
+    });
+  });
+
+  group('AchievementsScreen', () {
+    testWidgets('renders all achievements with locked state by default',
+        (WidgetTester tester) async {
+      await GameState.loadProgress('user-a');
+
+      await tester.pumpWidget(
+        const MaterialApp(home: AchievementsScreen()),
+      );
+
+      // All 7 achievement names are visible
+      for (final achievement in GameState.achievements.values) {
+        expect(find.text(achievement.name), findsOneWidget);
+      }
+
+      // Counter shows 0 unlocked out of 7
+      expect(find.text('Achievements (0/7)'), findsOneWidget);
+
+      // Locked label on every card
+      expect(find.text('Locked'), findsNWidgets(7));
+      expect(find.text('Unlocked'), findsNothing);
+    });
+
+    testWidgets('unlocked achievements show as Unlocked and update the counter',
+        (WidgetTester tester) async {
+      await GameState.loadProgress('user-a');
+      GameState.completeRecipe(
+        recipeId: 'r1',
+        difficulty: 1.0,
+        ingredientCount: 4,
+        prepTimeMinutes: 30,
+        category: 'breakfast',
+        isPerfectMatch: true,
+      );
+
+      await tester.pumpWidget(
+        const MaterialApp(home: AchievementsScreen()),
+      );
+
+      expect(find.text('Achievements (2/7)'), findsOneWidget);
+      expect(find.text('Unlocked'), findsNWidgets(2));
+      expect(find.text('Locked'), findsNWidgets(5));
+    });
+  });
+}

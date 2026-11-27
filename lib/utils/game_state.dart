@@ -1,17 +1,30 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/sample_data.dart';
 
 /// Game state manager for CookLogic
 ///
-/// Tracks points, level, achievements, and provides game-like rewards
+/// Tracks points, level, achievements, and provides game-like rewards.
+/// Progress is persisted to SharedPreferences per logged-in user, so each
+/// username keeps its own XP, level and badges.
 class GameState {
   /// XP multiplier when using substitutions (75% of normal XP)
   static const double substitutionXpMultiplier = 0.75;
+
+  /// SharedPreferences key prefix for per-user game progress
+  static const String _progressKeyPrefix = 'game_progress_';
+
   static int _points = 0;
   static int _level = 1;
   static List<String> _unlockedAchievements = [];
   static List<String> _completedRecipes = [];
+
+  /// The user whose progress is currently loaded (null = no save target)
+  static String? _currentUserId;
 
   // Achievement definitions
   static final Map<String, Achievement> achievements = {
@@ -79,6 +92,56 @@ class GameState {
     _level = 1;
     _unlockedAchievements = [];
     _completedRecipes = [];
+    _scheduleSave();
+  }
+
+  /// Loads the saved progress for [userId], replacing everything in memory.
+  ///
+  /// If the user has no saved progress yet, the state starts fresh
+  /// (0 points, level 1, no achievements).
+  static Future<void> loadProgress(String userId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final json = prefs.getString('$_progressKeyPrefix$userId');
+
+    _currentUserId = userId;
+    _points = 0;
+    _level = 1;
+    _unlockedAchievements = [];
+    _completedRecipes = [];
+
+    if (json == null) return;
+    final data = jsonDecode(json) as Map<String, dynamic>;
+    _points = data['points'] as int? ?? 0;
+    _level = data['level'] as int? ?? 1;
+    _unlockedAchievements = List<String>.from(
+      data['unlockedAchievements'] as List? ?? [],
+    );
+    _completedRecipes = List<String>.from(
+      data['completedRecipes'] as List? ?? [],
+    );
+  }
+
+  /// Saves the current progress under the loaded user's ID.
+  ///
+  /// Does nothing when no user progress is loaded.
+  static Future<void> saveProgress() async {
+    if (_currentUserId == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    final data = {
+      'points': _points,
+      'level': _level,
+      'unlockedAchievements': _unlockedAchievements,
+      'completedRecipes': _completedRecipes,
+    };
+    await prefs.setString(
+      '$_progressKeyPrefix$_currentUserId',
+      jsonEncode(data),
+    );
+  }
+
+  /// Fire-and-forget save after every state mutation
+  static void _scheduleSave() {
+    unawaited(saveProgress());
   }
 
   /// Get current points
@@ -117,6 +180,8 @@ class GameState {
       _points -= xpForNextLevel;
       _level++;
     }
+
+    _scheduleSave();
   }
 
   /// Check if a recipe has been completed before

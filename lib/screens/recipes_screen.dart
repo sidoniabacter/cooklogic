@@ -153,6 +153,12 @@ class _RecipesScreenState extends State<RecipesScreen> {
                                   Icons.emoji_events,
                                   '${GameState.unlockedAchievements.length} Badges',
                                   Colors.red,
+                                  onTap: () {
+                                    Navigator.pushNamed(
+                                      context,
+                                      '/achievements',
+                                    );
+                                  },
                                 ),
                               ],
                             ),
@@ -413,8 +419,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
   }
 
   /// Builds a stat item for the banner
-  Widget _buildStatItem(IconData icon, String text, Color color) {
-    return Container(
+  Widget _buildStatItem(IconData icon, String text, Color color,
+      {VoidCallback? onTap}) {
+    final item = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
@@ -437,6 +444,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
         ],
       ),
     );
+
+    if (onTap == null) return item;
+    return GestureDetector(onTap: onTap, child: item);
   }
 
   /// Builds a recipe card widget with game style

@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../models/recipe.dart';
 import '../data/sample_data.dart';
+import '../utils/game_state.dart';
 
 /// Screen for users to add a new recipe
 ///
@@ -393,6 +394,17 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
 
     // Add to SampleData
     SampleData.addRecipe(newRecipe);
+
+    // Award XP for contributing (same once-per-recipe rule as finding one;
+    // counts toward achievements like First Recipe Found)
+    GameState.completeRecipe(
+      recipeId: newRecipe.id,
+      difficulty: newRecipe.difficulty,
+      ingredientCount: newRecipe.requiredIngredientIds.length,
+      prepTimeMinutes: newRecipe.prepTimeMinutes,
+      category: newRecipe.category,
+      isPerfectMatch: false,
+    );
 
     // Show success message
     if (mounted) {

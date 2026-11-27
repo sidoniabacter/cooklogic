@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/user.dart';
+import '../utils/game_state.dart';
 import '../utils/user_storage.dart';
 
 /// Simple login screen that only requires a username
@@ -145,6 +146,8 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
     await UserStorage.loginUser(user);
+    // Load this user's saved XP, level and achievements (fresh if new)
+    await GameState.loadProgress(user.id);
 
     if (mounted) {
       // Navigate to profile screen

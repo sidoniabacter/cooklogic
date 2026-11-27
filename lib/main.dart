@@ -6,9 +6,11 @@ import 'screens/recipes_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/add_recipe_screen.dart';
+import 'screens/achievements_screen.dart';
 import 'start_page.dart';
 import 'theme/game_theme.dart';
 import 'widgets/game_header.dart';
+import 'utils/game_state.dart';
 import 'utils/user_storage.dart';
 
 /// Main entry point for the CookLogic application
@@ -40,6 +42,7 @@ class CookLogicApp extends StatelessWidget {
         '/add-recipe': (context) => AddRecipeScreen(
           userId: ModalRoute.of(context)!.settings.arguments as String,
         ),
+        '/achievements': (context) => const AchievementsScreen(),
       },
       initialRoute: '/',
     );
@@ -64,6 +67,21 @@ class _IngredientsPageState extends State<IngredientsPage> {
 
   // Ensures the route-argument tab index is applied only once
   bool _initialTabApplied = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadGameProgress();
+  }
+
+  /// Loads the logged-in user's saved game progress so XP and level
+  /// survive an app restart
+  Future<void> _loadGameProgress() async {
+    final user = await UserStorage.loadCurrentUser();
+    if (user == null) return;
+    await GameState.loadProgress(user.id);
+    if (mounted) setState(() {});
+  }
 
   @override
   void didChangeDependencies() {
