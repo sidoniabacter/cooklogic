@@ -121,7 +121,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                                 _buildStatItem(
                                   Icons.kitchen,
                                   '${widget.selectedIngredientIds.length} Ingredients',
-                                  Colors.orange,
+                                  Colors.red,
                                 ),
                                 _buildStatItem(
                                   Icons.restaurant_menu,
@@ -131,7 +131,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                                 _buildStatItem(
                                   Icons.star,
                                   '${stats['exactMatches']} Perfect',
-                                  Colors.yellow,
+                                  Colors.deepOrange,
                                 ),
                               ],
                             ),
@@ -147,7 +147,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                                 _buildStatItem(
                                   Icons.monetization_on,
                                   '${GameState.points} XP',
-                                  Colors.amber,
+                                  Colors.deepOrange,
                                 ),
                                 _buildStatItem(
                                   Icons.emoji_events,
@@ -419,8 +419,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
   }
 
   /// Builds a stat item for the banner
-  Widget _buildStatItem(IconData icon, String text, Color color,
-      {VoidCallback? onTap}) {
+  Widget _buildStatItem(IconData icon, String text, Color color, {VoidCallback? onTap}) {
     final item = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(

@@ -263,3 +263,68 @@ analyze` only reports zero deprecation notices with this import, not the
   deleting without confirmation — offered and declined in favor of a dialog;
   enforcing the cap inside AddRecipeScreen instead of the + button — blocking
   before opening the form gives a simpler, earlier message.
+
+## 2026-11-28: Ingredient quantities as per-recipe strings; structured input in the contribution form
+
+- Decision: Every recipe can carry an `ingredientQuantities` map on the
+  `Recipe` model (ingredient ID -> quantity string like "2 tbsp", "6 pieces",
+  "1/2 cup"), all 18 sample recipes got web-researched quantities scaled to
+  their serving count, the Add Recipe form collects quantities as an amount
+  box plus a unit dropdown (pieces, tsp, tbsp, cup, ml, l, g, kg, pinch,
+  clove, slice, to taste), and the recipe detail screen shows "Name —
+  quantity" on each ingredient and in the shopping list chips.
+- Why: A recipe that only lists ingredient names cannot be actually cooked,
+  which was the user's request ("2 spoons or 6 pieces or 4 cups"). Strings
+  keep the model and the UI simple, serialize straight into the existing
+  SharedPreferences JSON, and the key is optional in `fromJson`, so recipes
+  saved before the feature still load unchanged. Cost: quantities cannot be
+  converted or scaled between units or serving counts (the app displays the
+  stored string as-is); the 18 sample recipes' amounts are standard cookbook
+  quantities found online, not taste-checked; the Add Recipe ingredient card
+  grew a second row, making the form taller.
+- Rejected: One free-text quantity field per ingredient — the user was
+  offered both and picked "number box + unit list" for clean, typo-free
+  input; a structured numeric amount with a unit enum and conversion math —
+  overkill for a recipe app with no scaling feature, and it would complicate
+  JSON storage for no current benefit; asking the user to add quantities to
+  the existing recipes by hand — the user explicitly asked the agent to look
+  them up on the internet instead; blocking the save when an amount is
+  empty — an ingredient without a quantity ("to taste", or simply omitted)
+  is still valid, so the map just skips it.
+
+## 2026-11-28: Real per-user favorites with no cap
+
+- Decision: The bookmark button on the recipe detail screen actually saves:
+  the logged-in user's favorite recipe IDs are stored in SharedPreferences
+  under `favorites_<userId>` (new `FavoritesStorage`), tapping toggles
+  favorite on/off with the icon switching filled/empty, the profile screen
+  gains a Favorites section listing the saved recipes, and there is no limit
+  on how many recipes can be favorited.
+- Why: The button previously only showed a SnackBar claiming the recipe was
+  saved while writing nothing anywhere — a lying interface worse than no
+  button, since the user trusts it and later finds no favorites list. A
+  per-user keyed list matches the existing `game_progress_<userId>` /
+  `contributed_recipes` pattern, so each username keeps its own bookmarks
+  and they survive restarts. Cost: one more SharedPreferences key per user;
+  a favorite of a recipe that later disappears from the catalog would dangle
+  (mitigated: contributed recipes are never deleted from the shared list, so
+  no current path creates a dangling favorite).
+- Rejected: Keeping the placeholder button with an honest "coming soon"
+  label — the user preferred making it real, and the storage pattern already
+  existed, so the feature was cheap; a limit on favorites like the
+  5-recipe contribution cap — offered as the question, and rejected by the
+  user: the cap exists because contributions add shared content (recipes and
+  ingredients for everyone), while a favorite is a personal bookmark that
+  adds nothing shared, so a full-favorites blocker would be arbitrary;
+  storing favorites inside the User model (`favoriteRecipeIds`) — user data
+  is written in several places (`loginUser`, profile saves), so coupling the
+  bookmark list to it risks profile or logout writes wiping favorites;
+  separate add/remove buttons with a confirmation dialog for un-favoriting —
+  a single reversible toggle is simpler and un-deleting is one tap away,
+  unlike deleting a contributed recipe.
+
+## 2026-11-27: Preserve accounts and favorites on logout
+
+- Decision: Logging out ends the active session but preserves the saved account; logging in again with the same username restores that account and its favorites.
+- Why: Deleting the account on logout changed its ID and made ID-keyed favorites inaccessible. The trade-off is that account data remains on the device, and username-only login does not protect it with a password.
+- Rejected: Deleting the account on logout, which was the previous decision but lost access to saved data; automatically reopening the first saved profile after logout, which bypassed login and did not restore the active session.
