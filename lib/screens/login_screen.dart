@@ -143,8 +143,8 @@ class _LoginScreenState extends State<LoginScreen> {
         id: const Uuid().v4(),
         name: username,
       );
-      await UserStorage.saveUser(user);
     }
+    await UserStorage.loginUser(user);
 
     if (mounted) {
       // Navigate to profile screen

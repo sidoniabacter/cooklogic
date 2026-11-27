@@ -7,14 +7,14 @@ Update it at the end of a work session. Delete what is finished.
 
 ## In progress
 
-- None. (2026-11-23 session: fixed Android build failure caused by the updated
-  Flutter SDK — raised AGP to 9.1.1 in `android/settings.gradle.kts` and Gradle
-  wrapper to 9.5.0 in `android/gradle/wrapper/gradle-wrapper.properties`;
-  `flutter build apk --debug` passes. Unverified: actual `flutter run` on the
-  CPH2625 phone was not started from here. Leftovers from the earlier session:
-  the `dart fix` import/formatting changes and pubspec `material_ui: ^1.11.1`
-  are uncommitted; `android/build/` is untracked and needs a `.gitignore`
-  entry before committing.)
+- None. (2026-11-27 session, committed as `b0791b8`: profile back arrow to the
+  Recipes tab including right after login and via the Android back button;
+  `UserStorage.loginUser` fixing the repeated name prompt; 5-recipe
+  contribution cap and profile-only deletion. Arrow and no-name-prompt
+  confirmed on device by the user; the 5-recipe cap and delete not yet
+  visually confirmed. The 2026-11-23 leftovers (dart fix changes, pubspec
+  `material_ui` pin, `android/build/` gitignore entry) are included in this
+  commit.)
 
 ## Open questions
 

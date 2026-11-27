@@ -212,3 +212,54 @@ analyze` only reports zero deprecation notices with this import, not the
 - Why: Provides a simple, low-friction way for users to contribute recipes to the app without requiring complex authentication; SharedPreferences offers local storage without backend dependencies; automatic ingredient addition with plural/singular matching (via `_normalizeIngredientName` and `_pluralMap`) ensures the ingredient database grows organically as users add recipes.
 
 - Rejected: Full authentication with passwords/email - adds unnecessary complexity for a local-first app; Firebase/backend storage - introduces server dependencies and network requirements; requiring users to manually add ingredients before using them in recipes - breaks the workflow and discourages contribution; server-side ingredient validation - requires backend infrastructure.
+
+## 2026-11-27: Profile back arrow always lands on the Recipes tab
+
+- Decision: The profile screen gets a leading back-arrow button that pops
+  back to the main screens and switches them to the Recipes tab; when the
+  profile was opened straight after login (empty navigation stack below), it
+  rebuilds the main screens on the Recipes tab instead of popping, and the
+  Android system back button goes through the same logic (PopScope).
+- Why: The user wanted a way back to the recipes while staying logged in, and
+  LoginScreen clears the whole route stack after login, so a plain pop there
+  showed a blank white screen. Cost: main.dart's IngredientsPage now reads an
+  optional int route argument for the starting tab, which is one more thing
+  to know about when touching navigation.
+- Rejected: Just popping back without a tab switch (loses the Recipes-tab
+  requirement when the profile was opened from the Ingredients tab); making
+  LoginScreen keep the main screens in the stack instead of clearing them —
+  a wider navigation change beyond the reported bug.
+
+## 2026-11-27: Login registers the user in all_users and as current user
+
+- Decision: Add `UserStorage.loginUser`, which saves the user, upserts them
+  into the `all_users` list, and stores their ID as the current user;
+  LoginScreen calls it instead of the bare `saveUser`, and profile-screen
+  saves use it too so the stored list stays in sync.
+- Why: The person icon checks `getAllUsers()` to skip the login screen, but
+  `saveUser` never wrote to `all_users`, so every profile press re-asked for
+  the username and created a duplicate user (losing the recipe list). Cost:
+  user data is now written in two places (single key and list) that
+  `loginUser` must keep consistent.
+- Rejected: Relying on `current_user_id` alone — `getAllUsers()` would still
+  be empty and other flows could not find users; changing logout to keep the
+  account (offered by the agent) — declined, logout still deletes the
+  account, so a logged-out user signs up fresh.
+
+## 2026-11-27: Cap contributed recipes at 5 per user; profile delete is profile-only
+
+- Decision: A user can contribute at most 5 recipes (the + button blocks with
+  a SnackBar at the cap, so there is no path above 5), and each profile
+  recipe card has a delete icon with a confirmation dialog that removes the
+  recipe only from the user's `recipeIds`.
+- Why: The user wanted a clear contribution limit, and deletion had to free
+  profile slots without touching shared data: the recipe stays in
+  `SampleData.recipes` (still on the Recipes screen) and its ingredients stay
+  on the Ingredients screen. Cost: a deleted recipe remains visible to
+  everyone on the Recipes screen even though its author removed it from
+  their profile, which may look inconsistent.
+- Rejected: Deleting the recipe from `SampleData.recipes` too — explicitly
+  against the requirement that recipes and ingredients stay on their screens;
+  deleting without confirmation — offered and declined in favor of a dialog;
+  enforcing the cap inside AddRecipeScreen instead of the + button — blocking
+  before opening the form gives a simpler, earlier message.

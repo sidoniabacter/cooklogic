@@ -35,9 +35,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         .where((recipe) => _currentUser.recipeIds.contains(recipe.id))
         .toList();
 
-    return Scaffold(
+    return PopScope(
+      canPop: Navigator.of(context).canPop(),
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          _backToRecipes();
+        }
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text('${_currentUser.name} - Profile'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _backToRecipes,
+          tooltip: 'Back to recipes',
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -63,6 +75,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Colors.green,
         foregroundColor: Colors.white,
         child: const Icon(Icons.add),
+      ),
       ),
     );
   }
@@ -170,6 +183,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     backgroundColor: Colors.orange.shade100,
                     labelStyle: const TextStyle(color: Colors.orange),
                   ),
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline, size: 20),
+                    color: Colors.red,
+                    tooltip: 'Remove from my profile',
+                    onPressed: () => _deleteRecipe(recipe),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -215,6 +234,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   /// Navigates to add recipe screen
   Future<void> _navigateToAddRecipe() async {
+    // Hard cap: a user can contribute at most 5 recipes
+    if (_currentUser.recipeIds.length >= 5) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'You can contribute up to 5 recipes. Delete one from your profile first.',
+          ),
+          duration: Duration(seconds: 2),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
     final newRecipe = await Navigator.push<Recipe>(
       context,
       MaterialPageRoute(
@@ -229,7 +262,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
       
       // Save updated user
-      await UserStorage.saveUser(_currentUser);
+      await UserStorage.loginUser(_currentUser);
       
       if (mounted) {
         setState(() {}); // Refresh the screen
@@ -248,6 +281,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
     );
+  }
+
+  /// Navigates back to the recipes tab, staying logged in
+  void _backToRecipes() {
+    if (Navigator.of(context).canPop()) {
+      // Normal flow: the main screens are underneath, pop back to them
+      Navigator.pop(context, true);
+    } else {
+      // Opened straight after login: nothing is underneath, so rebuild
+      // the main screens directly on the recipes tab
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        '/ingredients',
+        (route) => false,
+        arguments: 1,
+      );
+    }
+  }
+
+  /// Removes a recipe from the user's profile only
+  ///
+  /// The recipe itself stays in the global recipe list, so it still appears
+  /// on the recipes screen, and its ingredients stay untouched; only the
+  /// user's reference to it is removed, freeing a contribution slot
+  Future<void> _deleteRecipe(Recipe recipe) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove recipe'),
+        content: Text(
+          'Remove "${recipe.title}" from your profile? '
+          'It will still be visible on the recipes screen.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      _currentUser = _currentUser.copyWith(
+        recipeIds: _currentUser.recipeIds.where((id) => id != recipe.id).toList(),
+      );
+      await UserStorage.loginUser(_currentUser);
+      if (mounted) {
+        setState(() {}); // Refresh the screen
+      }
+    }
   }
 
   /// Logs out the user

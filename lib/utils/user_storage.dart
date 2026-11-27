@@ -18,6 +18,24 @@ class UserStorage {
     await prefs.setString('$_usersKeyPrefix${user.id}', userJson);
   }
 
+  /// Saves a user and marks them as logged in
+  ///
+  /// Registers the user in the all-users list (so the profile button finds
+  /// them) and stores their ID as the current user
+  static Future<void> loginUser(User user) async {
+    await saveUser(user);
+
+    final users = await loadAllUsers();
+    final index = users.indexWhere((u) => u.id == user.id);
+    if (index >= 0) {
+      users[index] = user;
+    } else {
+      users.add(user);
+    }
+    await saveAllUsers(users);
+    await saveCurrentUserId(user.id);
+  }
+
   /// Loads a user by ID
   static Future<User?> loadUser(String userId) async {
     final prefs = await SharedPreferences.getInstance();

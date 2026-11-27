@@ -62,6 +62,23 @@ class _IngredientsPageState extends State<IngredientsPage> {
   // Current screen index (0 = ingredients, 1 = recipes)
   int _currentIndex = 0;
 
+  // Ensures the route-argument tab index is applied only once
+  bool _initialTabApplied = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialTabApplied) {
+      _initialTabApplied = true;
+      // Optional int argument = tab to start on (used when reopening the
+      // main screens from the profile screen after login)
+      final arg = ModalRoute.of(context)?.settings.arguments;
+      if (arg is int && arg == 1) {
+        _currentIndex = arg;
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -171,7 +188,13 @@ class _IngredientsPageState extends State<IngredientsPage> {
     if (users.isNotEmpty) {
       // If user exists, go directly to profile
       final user = users.first;
-      Navigator.pushNamed(navContext, '/profile', arguments: user);
+      final result = await Navigator.pushNamed(navContext, '/profile', arguments: user);
+      // Returning with `true` means "back to recipes", still logged in
+      if (result == true && mounted) {
+        setState(() {
+          _currentIndex = 1;
+        });
+      }
     } else {
       // Otherwise, go to login screen
       Navigator.pushNamed(navContext, '/login');
