@@ -373,6 +373,20 @@ class SampleData {
     return newIngredient;
   }
 
+  /// Restores a previously contributed ingredient with its original ID,
+  /// used when loading saved contributions at startup so recipes keep
+  /// pointing at the same ingredient. Does nothing if an ingredient with
+  /// the same ID or a similar name already exists.
+  static void restoreIngredient(Ingredient ingredient) {
+    final existsById = ingredients.any((i) => i.id == ingredient.id);
+    if (existsById) return;
+
+    final similar = findSimilarIngredient(ingredient.name);
+    if (similar != null) return;
+
+    ingredients.add(ingredient);
+  }
+
   /// Adds a new recipe
   static Recipe addRecipe(Recipe recipe) {
     // Check if recipe with same ID already exists

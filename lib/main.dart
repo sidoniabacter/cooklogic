@@ -12,6 +12,8 @@ import 'theme/game_theme.dart';
 import 'widgets/game_header.dart';
 import 'utils/game_state.dart';
 import 'utils/user_storage.dart';
+import 'utils/recipe_storage.dart';
+import 'data/sample_data.dart';
 
 /// Main entry point for the CookLogic application
 ///
@@ -71,14 +73,28 @@ class _IngredientsPageState extends State<IngredientsPage> {
   @override
   void initState() {
     super.initState();
-    _loadGameProgress();
+    _loadStartupData();
   }
 
-  /// Loads the logged-in user's saved game progress so XP and level
-  /// survive an app restart
-  Future<void> _loadGameProgress() async {
+  /// Restores contributed recipes and ingredients, then loads the
+  /// logged-in user's saved game progress so both survive an app restart
+  Future<void> _loadStartupData() async {
+    // Put saved contributions back into SampleData before the recipe and
+    // ingredient lists are read by the UI
+    final savedIngredients = await RecipeStorage.loadIngredients();
+    for (final ingredient in savedIngredients) {
+      SampleData.restoreIngredient(ingredient);
+    }
+    final savedRecipes = await RecipeStorage.loadRecipes();
+    for (final recipe in savedRecipes) {
+      SampleData.addRecipe(recipe);
+    }
+
     final user = await UserStorage.loadCurrentUser();
-    if (user == null) return;
+    if (user == null) {
+      if (mounted) setState(() {});
+      return;
+    }
     await GameState.loadProgress(user.id);
     if (mounted) setState(() {});
   }

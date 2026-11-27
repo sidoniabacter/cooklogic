@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/recipe.dart';
+import '../models/ingredient.dart';
 import '../data/sample_data.dart';
 import '../utils/game_state.dart';
+import '../utils/recipe_storage.dart';
 
 /// Screen for users to add a new recipe
 ///
@@ -368,15 +370,22 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
 
     // Collect all ingredients
     final ingredientIds = <String>[];
+    final newIngredients = <Ingredient>[];
     for (final item in _ingredientItems) {
       if (item.name.trim().isEmpty) continue;
-      
+
+      // Check whether this will be a brand-new ingredient so it can be
+      // persisted along with the recipe
+      final existing =
+          SampleData.findSimilarIngredient(item.name.trim());
+
       // Add ingredient (automatically handles duplicates)
       final ingredient = SampleData.addIngredient(
         item.name.trim(),
         item.category ?? 'other',
       );
       ingredientIds.add(ingredient.id);
+      if (existing == null) newIngredients.add(ingredient);
     }
 
     // Create new recipe
@@ -394,6 +403,12 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
 
     // Add to SampleData
     SampleData.addRecipe(newRecipe);
+
+    // Persist the contribution so it survives an app restart
+    await RecipeStorage.saveRecipe(newRecipe);
+    for (final ingredient in newIngredients) {
+      await RecipeStorage.saveIngredient(ingredient);
+    }
 
     // Award XP for contributing (same once-per-recipe rule as finding one;
     // counts toward achievements like First Recipe Found)
