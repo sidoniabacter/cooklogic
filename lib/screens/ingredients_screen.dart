@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/sample_data.dart';
@@ -29,6 +31,8 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
   String _searchQuery = '';
   String? _selectedCategory;
   final ScrollController _scrollController = ScrollController();
+  final ScrollController _categoryScrollController = ScrollController();
+  final FocusNode _categoryFocusNode = FocusNode();
 
   // Animation controllers
   final Map<String, bool> _animateIngredient = {};
@@ -52,7 +56,52 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
   @override
   void dispose() {
     _scrollController.dispose();
+    _categoryScrollController.dispose();
+    _categoryFocusNode.dispose();
     super.dispose();
+  }
+
+  /// Scrolls the category chip bar horizontally for mouse wheel input
+  ///
+  /// Vertical wheel movement over the bar is converted into horizontal
+  /// scrolling so the bar can be reached without dragging sideways.
+  void _handleCategoryPointerSignal(PointerSignalEvent event) {
+    if (event is PointerScrollEvent && event.scrollDelta.dy != 0) {
+      _scrollCategoryBar(event.scrollDelta.dy);
+    }
+  }
+
+  /// Scrolls the category chip bar horizontally for arrow key input
+  ///
+  /// Up/Down mirror Left/Right so both axis conventions work.
+  void _handleCategoryKeyEvent(KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) return;
+    final key = event.logicalKey;
+    double? delta;
+    if (key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.arrowDown) {
+      delta = 120;
+    } else if (key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowUp) {
+      delta = -120;
+    }
+    if (delta != null) {
+      _scrollCategoryBar(delta);
+    }
+  }
+
+  void _scrollCategoryBar(double delta) {
+    final controller = _categoryScrollController;
+    if (!controller.hasClients) return;
+    final target = (controller.offset + delta).clamp(
+      0.0,
+      controller.position.maxScrollExtent,
+    );
+    controller.animateTo(
+      target,
+      duration: const Duration(milliseconds: 150),
+      curve: Curves.easeOut,
+    );
   }
 
   /// Toggles an ingredient in the selection
@@ -197,9 +246,20 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                     if (categories.isNotEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
+                        child: GestureDetector(
+                          // Tapping the bar (even between chips) focuses it
+                          // so the arrow keys can scroll it.
+                          onTap: _categoryFocusNode.requestFocus,
+                          behavior: HitTestBehavior.translucent,
+                          child: KeyboardListener(
+                            focusNode: _categoryFocusNode,
+                            onKeyEvent: _handleCategoryKeyEvent,
+                            child: Listener(
+                              onPointerSignal: _handleCategoryPointerSignal,
+                              child: SingleChildScrollView(
+                                controller: _categoryScrollController,
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
                             children: [
                               // All category
                               Padding(
@@ -255,9 +315,12 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                                 ),
                               ),
                             ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
+                    ),
                     ],
 
                     // Selected count with game style

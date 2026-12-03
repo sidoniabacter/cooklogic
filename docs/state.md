@@ -7,6 +7,13 @@ Update it at the end of a work session. Delete what is finished.
 
 ## In progress
 
+- Category chip bar input (implemented, uncommitted): the category FilterChip
+  bar on the ingredients screen now has a ScrollController and responds to the
+  mouse wheel (vertical delta converted to horizontal scroll via a Listener)
+  and to Left/Right/Up/Down arrow keys via a FocusNode + KeyboardListener
+  (tap the bar to focus it). Ingredient list wheel-scrolling is unaffected.
+  flutter analyze: no issues. flutter test: 62/62. Device check pending:
+  narrow the window, wheel/arrow over the bar, tap a chip then use arrows.
 - Real favorites feature (implemented, committed): the bookmark button on the
   recipe detail screen now actually saves — per-user favorites stored under
   `favorites_<userId>` via the new `lib/utils/favorites_storage.dart` (no cap,
