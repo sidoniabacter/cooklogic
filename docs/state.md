@@ -7,13 +7,17 @@ Update it at the end of a work session. Delete what is finished.
 
 ## In progress
 
-- Category chip bar input (implemented, uncommitted): the category FilterChip
-  bar on the ingredients screen now has a ScrollController and responds to the
-  mouse wheel (vertical delta converted to horizontal scroll via a Listener)
-  and to Left/Right/Up/Down arrow keys via a FocusNode + KeyboardListener
-  (tap the bar to focus it). Ingredient list wheel-scrolling is unaffected.
-  flutter analyze: no issues. flutter test: 62/62. Device check pending:
-  narrow the window, wheel/arrow over the bar, tap a chip then use arrows.
+- Category chip bar input v2 (implemented, uncommitted): after the device
+  report that arrow keys did nothing (v1 required tapping the bar first, and
+  tapping a chip never focused it), key handling moved to the screen level:
+  one KeyboardListener wraps the whole IngredientsScreen body, a screen
+  FocusNode requests focus on load, Up/Down/Left/Right scroll the chip bar
+  with no click needed, and arrows are left to the text cursor while the
+  search box is focused. Tap-to-focus GestureDetector removed; wheel Listener
+  unchanged. New test/category_bar_keyboard_test.dart (4 tests: down/up keys,
+  search-box exemption, wheel). flutter analyze: no issues. flutter test:
+  66/66. Device check pending: open Ingredients and press Up/Down without
+  clicking, confirm the bar moves; search box still uses arrows for cursor.
 - Real favorites feature (implemented, committed): the bookmark button on the
   recipe detail screen now actually saves — per-user favorites stored under
   `favorites_<userId>` via the new `lib/utils/favorites_storage.dart` (no cap,
