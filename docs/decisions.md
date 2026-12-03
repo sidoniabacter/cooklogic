@@ -358,3 +358,33 @@ analyze` only reports zero deprecation notices with this import, not the
   glitch, not a workflow problem — all steps including the upload reported
   success — and was handled by re-running the failed job rather than
   changing the workflow.
+
+## 2026-12-03: Arrow keys scroll every screen through one shared mixin
+
+- Decision: All arrow-key scrolling lives in one shared mixin,
+  `lib/widgets/arrow_key_scrolling.dart` (`ArrowKeyScrolling`), applied to
+  every screen in the app — including the Add Recipe and Login forms — with
+  a global HardwareKeyboard handler, per-key controller mapping, and
+  guards that decide which arrows go where.
+- Why: The handler had been proven on the ingredients screen (screen-level
+  focus approaches silently lost focus to other widgets, so global
+  handling is the only reliable path); copying it into seven screens would
+  have meant seven copies to keep in sync. The mixin centralizes the
+  guards: hidden IndexedStack tabs (`isActive`), covered pushed routes
+  (`ModalRoute.isCurrent`), a flag-based typing guard for screens that bind
+  their search field, and an automatic check for unbound forms that hands
+  the arrows to the text cursor whenever the primary focus sits inside an
+  EditableText. Cost: every screen must remember to register/unregister in
+  initState/dispose and map its scrollable's controller; two
+  StatelessWidget screens (Achievements, StartPage) had to be converted to
+  StatefulWidget to use the mixin; a key event consumed by a bound screen
+  suppresses Flutter's default arrow-key focus traversal.
+- Rejected: Leaving the forms (Add Recipe, Login) out — my first plan, but
+  I asked to put the mixin everywhere; done instead via the automatic
+  EditableText check so typing is never disturbed. Applying that same
+  blanket focus check to screens with a bound field (Ingredients, Recipes
+  search) — one existing test caught the regression: their field can
+  retain primary focus after tapping elsewhere (e.g. onto a chip) and the
+  arrows must scroll again then, so those screens keep the more precise
+  flag guard. Copying the handler into each screen instead of a mixin —
+  duplication of the guard logic across seven screens with drift risk.
