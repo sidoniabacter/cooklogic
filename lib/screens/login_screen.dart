@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/user.dart';
 import '../utils/game_state.dart';
 import '../utils/user_storage.dart';
+import '../widgets/arrow_key_scrolling.dart';
 
 /// Simple login screen that only requires a username
 ///
@@ -15,12 +17,32 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
 
+  // Scroll controller so the arrow keys can move the form when the
+  // username field does not hold the cursor
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    registerArrowKeyScrolling();
+    mapArrowKeyToScrollable(
+      LogicalKeyboardKey.arrowDown,
+      _scrollController,
+    );
+    mapArrowKeyToScrollable(
+      LogicalKeyboardKey.arrowUp,
+      _scrollController,
+    );
+  }
+
   @override
   void dispose() {
+    unregisterArrowKeyScrolling();
+    _scrollController.dispose();
     _usernameController.dispose();
     super.dispose();
   }
@@ -33,6 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       body: Center(
         child: SingleChildScrollView(
+          controller: _scrollController,
           padding: const EdgeInsets.all(24.0),
           child: Card(
             elevation: 8,
@@ -129,7 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final username = _usernameController.text.trim();
-    
+
     // Check if user already exists
     final existingUsers = await UserStorage.getAllUsers();
     final existingUser = existingUsers.where((user) => user.name == username).firstOrNull;

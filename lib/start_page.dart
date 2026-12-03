@@ -1,11 +1,42 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'theme/game_theme.dart';
+import 'widgets/arrow_key_scrolling.dart';
 
 /// Start page for CookLogic - an app that creates recipes from available ingredients
 /// This version has a game-like theme!
-class StartPage extends StatelessWidget {
+class StartPage extends StatefulWidget {
   const StartPage({super.key});
+
+  @override
+  State<StartPage> createState() => _StartPageState();
+}
+
+class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage> {
+  // Scroll controller so the arrow keys can move the page content
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    registerArrowKeyScrolling();
+    mapArrowKeyToScrollable(
+      LogicalKeyboardKey.arrowDown,
+      _scrollController,
+    );
+    mapArrowKeyToScrollable(
+      LogicalKeyboardKey.arrowUp,
+      _scrollController,
+    );
+  }
+
+  @override
+  void dispose() {
+    unregisterArrowKeyScrolling();
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +59,7 @@ class StartPage extends StatelessWidget {
           thumbVisibility: false,
           trackVisibility: false,
           child: SingleChildScrollView(
+            controller: _scrollController,
             child: Padding(
               padding: const EdgeInsets.all(24.0),
               child: Column(

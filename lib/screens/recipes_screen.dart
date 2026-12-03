@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/sample_data.dart';
 import '../models/recipe.dart';
 import '../utils/recipe_matcher.dart';
 import '../utils/game_state.dart';
+import '../widgets/arrow_key_scrolling.dart';
 import 'recipe_detail_screen.dart';
 
 /// Screen for displaying recipes that match the user's selected ingredients
@@ -14,24 +16,56 @@ class RecipesScreen extends StatefulWidget {
   final List<String> selectedIngredientIds;
   final Function(String)? onIngredientAdded;
 
+  /// Whether this tab is the selected one. Screens in the IndexedStack stay
+  /// alive while hidden and must not react to arrow keys then.
+  final bool isActive;
+
   const RecipesScreen({
     super.key,
     required this.selectedIngredientIds,
     this.onIngredientAdded,
+    this.isActive = true,
   });
 
   @override
   State<RecipesScreen> createState() => _RecipesScreenState();
 }
 
-class _RecipesScreenState extends State<RecipesScreen> {
+class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<RecipesScreen> {
   double _minMatchThreshold = 0.5; // Default: show recipes with at least 50% match
   SortOption _sortOption = SortOption.bestMatch;
   String _searchQuery = '';
   final ScrollController _scrollController = ScrollController();
+  final FocusNode _searchFocusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    registerArrowKeyScrolling();
+    bindInputFocusNode(_searchFocusNode);
+    mapArrowKeyToScrollable(
+      LogicalKeyboardKey.arrowDown,
+      _scrollController,
+      step: 150,
+    );
+    mapArrowKeyToScrollable(
+      LogicalKeyboardKey.arrowUp,
+      _scrollController,
+      step: 150,
+    );
+  }
+
+  @override
+  void didUpdateWidget(RecipesScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    arrowKeysActive = widget.isActive;
+  }
 
   @override
   void dispose() {
+    unregisterArrowKeyScrolling();
+    unbindInputFocusNode();
+    _searchFocusNode.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -183,6 +217,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
                           ),
                         ),
                         child: TextField(
+                          focusNode: _searchFocusNode,
+                          onTap: onInputFieldTapped,
+                          onTapOutside: onInputFieldTapOutside,
                           decoration: InputDecoration(
                             labelText: '🔍 Search recipes',
                             hintText: 'e.g., Pancakes, Chicken Stir Fry',

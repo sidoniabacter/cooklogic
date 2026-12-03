@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
@@ -6,6 +7,7 @@ import '../models/ingredient.dart';
 import '../data/sample_data.dart';
 import '../utils/game_state.dart';
 import '../utils/recipe_storage.dart';
+import '../widgets/arrow_key_scrolling.dart';
 
 /// Screen for users to add a new recipe
 ///
@@ -19,25 +21,45 @@ class AddRecipeScreen extends StatefulWidget {
   State<AddRecipeScreen> createState() => _AddRecipeScreenState();
 }
 
-class _AddRecipeScreenState extends State<AddRecipeScreen> {
+class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrolling<AddRecipeScreen> {
   final _formKey = GlobalKey<FormState>();
-  
+
+  // Scroll controller so the arrow keys can move the form when no text
+  // field holds the cursor
+  final ScrollController _scrollController = ScrollController();
+
   // Form controllers
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _instructionsController = TextEditingController();
   final _prepTimeController = TextEditingController();
   final _servingsController = TextEditingController();
-  
+
   // Ingredient selection
   final List<IngredientItem> _ingredientItems = [];
-  
+
   // Recipe metadata
   String _selectedCategory = 'breakfast';
   double _difficulty = 1.0;
 
   @override
+  void initState() {
+    super.initState();
+    registerArrowKeyScrolling();
+    mapArrowKeyToScrollable(
+      LogicalKeyboardKey.arrowDown,
+      _scrollController,
+    );
+    mapArrowKeyToScrollable(
+      LogicalKeyboardKey.arrowUp,
+      _scrollController,
+    );
+  }
+
+  @override
   void dispose() {
+    unregisterArrowKeyScrolling();
+    _scrollController.dispose();
     _titleController.dispose();
     _descriptionController.dispose();
     _instructionsController.dispose();
@@ -59,6 +81,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
         ],
       ),
       body: SingleChildScrollView(
+        controller: _scrollController,
         padding: const EdgeInsets.all(16.0),
         child: Form(
           key: _formKey,
@@ -106,7 +129,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              
+
               // Add ingredient button
               ElevatedButton.icon(
                 onPressed: _addIngredientItem,
@@ -125,7 +148,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
                 final item = entry.value;
                 return _buildIngredientItem(index, item);
               }),
-              
+
               if (_ingredientItems.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
@@ -383,8 +406,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
                       hintText: 'e.g., 2',
                       border: OutlineInputBorder(),
                     ),
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     onChanged: (value) {
                       _updateIngredientItem(
                         index,
@@ -425,7 +447,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
   /// Submits the recipe
   Future<void> _submitRecipe() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     if (_ingredientItems.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -445,8 +467,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
 
       // Check whether this will be a brand-new ingredient so it can be
       // persisted along with the recipe
-      final existing =
-          SampleData.findSimilarIngredient(item.name.trim());
+      final existing = SampleData.findSimilarIngredient(item.name.trim());
 
       // Add ingredient (automatically handles duplicates)
       final ingredient = SampleData.addIngredient(

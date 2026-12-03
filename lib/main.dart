@@ -147,6 +147,7 @@ class _IngredientsPageState extends State<IngredientsPage> {
                 // Ingredients screen
                 IngredientsScreen(
                   selectedIngredientIds: _selectedIngredientIds,
+                  isActive: _currentIndex == 0,
                   onIngredientsChanged: (selectedIds) {
                     setState(() {
                       _selectedIngredientIds = selectedIds;
@@ -156,6 +157,7 @@ class _IngredientsPageState extends State<IngredientsPage> {
                 // Recipes screen
                 RecipesScreen(
                   selectedIngredientIds: _selectedIngredientIds,
+                  isActive: _currentIndex == 1,
                   onIngredientAdded: (ingredientId) {
                     setState(() {
                       if (!_selectedIngredientIds.contains(ingredientId)) {

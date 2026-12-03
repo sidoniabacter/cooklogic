@@ -328,3 +328,33 @@ analyze` only reports zero deprecation notices with this import, not the
 - Decision: Logging out ends the active session but preserves the saved account; logging in again with the same username restores that account and its favorites.
 - Why: Deleting the account on logout changed its ID and made ID-keyed favorites inaccessible. The trade-off is that account data remains on the device, and username-only login does not protect it with a password.
 - Rejected: Deleting the account on logout, which was the previous decision but lost access to saved data; automatically reopening the first saved profile after logout, which bypassed login and did not restore the active session.
+
+## 2026-12-03: Deploy to GitHub Pages with a full build workflow and a repo-name base-href
+
+- Decision: Replace the upload-only `static.yml` with a complete pipeline in
+  `.github/workflows/build_flutter_web.yml` (checkout, Flutter setup, pub
+  get, analyze, test, `flutter build web --base-href /cooklogic/`, upload,
+  deploy), so every push to main builds the app and deploys it to
+  `https://sidoniabacter.github.io/cooklogic/`.
+- Why: The old workflow uploaded `./build/web` without ever building it, so
+  nothing deployable existed, and the first working build used the default
+  base href `/`, so the browser looked for `flutter_bootstrap.js` and
+  `manifest.json` at the site root and got 404s — the blank-page symptom.
+  Project repositories are served under `/<repo-name>/`, and the repository
+  is named `cooklogic` (not `flutter_application_cooklogic`, the local
+  folder name, which the first fix wrongly used). Cost: the repo name is
+  hardcoded in the workflow, so renaming the repository breaks the site
+  silently until the href is updated; and analyze/test now gate every
+  deployment, so a failing test stops the site from updating.
+- Rejected: Keeping `static.yml` alongside the new workflow — both deploy to
+  Pages and the last one to finish wins, making failures impossible to
+  attribute; moving the project to a `username.github.io` repository so the
+  default base href works — that requires a special repo rename we do not
+  control and serves only one site per account; patching the built
+  `index.html` by hand instead of using `--base-href` — the flag is the
+  supported way and survives rebuilds, while a hand edit would be lost on
+  every build. A "No artifacts named github-pages were found" failure in one
+  deploy step (run #6) was diagnosed as a transient GitHub artifact-service
+  glitch, not a workflow problem — all steps including the upload reported
+  success — and was handled by re-running the failed job rather than
+  changing the workflow.

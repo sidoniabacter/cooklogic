@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/recipe.dart';
@@ -5,6 +6,7 @@ import '../models/user.dart';
 import '../data/sample_data.dart';
 import '../utils/favorites_storage.dart';
 import '../utils/user_storage.dart';
+import '../widgets/arrow_key_scrolling.dart';
 import 'add_recipe_screen.dart';
 import 'recipe_detail_screen.dart';
 
@@ -20,15 +22,34 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<ProfileScreen> {
   late User _currentUser;
   List<Recipe> _favoriteRecipes = [];
+
+  // Scroll controller so the arrow keys can move the content list
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
+    registerArrowKeyScrolling();
+    mapArrowKeyToScrollable(
+      LogicalKeyboardKey.arrowDown,
+      _scrollController,
+    );
+    mapArrowKeyToScrollable(
+      LogicalKeyboardKey.arrowUp,
+      _scrollController,
+    );
     _currentUser = widget.user;
     _loadFavorites();
+  }
+
+  @override
+  void dispose() {
+    unregisterArrowKeyScrolling();
+    _scrollController.dispose();
+    super.dispose();
   }
 
   /// Loads the user's favorited recipes from their saved favorites list
@@ -57,39 +78,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
         }
       },
       child: Scaffold(
-      appBar: AppBar(
-        title: Text('${_currentUser.name} - Profile'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: _backToRecipes,
-          tooltip: 'Back to recipes',
+        appBar: AppBar(
+          title: Text('${_currentUser.name} - Profile'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: _backToRecipes,
+            tooltip: 'Back to recipes',
+          ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.logout),
+              onPressed: _logout,
+            ),
+          ],
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: _logout,
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Profile header
-          _buildProfileHeader(userRecipes.length),
-          
-          // Recipes and favorites list
-          Expanded(
-            child: userRecipes.isEmpty && _favoriteRecipes.isEmpty
-                ? _buildEmptyState()
-                : _buildContent(userRecipes),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _navigateToAddRecipe(),
-        backgroundColor: Colors.green,
-        foregroundColor: Colors.white,
-        child: const Icon(Icons.add),
-      ),
+        body: Column(
+          children: [
+            // Profile header
+            _buildProfileHeader(userRecipes.length),
+
+            // Recipes and favorites list
+            Expanded(
+              child: userRecipes.isEmpty && _favoriteRecipes.isEmpty
+                  ? _buildEmptyState()
+                  : _buildContent(userRecipes),
+            ),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () => _navigateToAddRecipe(),
+          backgroundColor: Colors.green,
+          foregroundColor: Colors.white,
+          child: const Icon(Icons.add),
+        ),
       ),
     );
   }
@@ -158,6 +179,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Builds the combined list of the user's recipes and favorites
   Widget _buildContent(List<Recipe> userRecipes) {
     return ListView(
+      controller: _scrollController,
       padding: const EdgeInsets.all(16),
       children: [
         _buildSectionHeader('My Recipes', userRecipes.length),
@@ -291,10 +313,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 8),
               Text(
                 'Ingredients: ${recipe.requiredIngredientIds.length}',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade500),
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+              ),
             ],
           ),
         ),
@@ -340,10 +360,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _currentUser = _currentUser.copyWith(
         recipeIds: [..._currentUser.recipeIds, newRecipe.id],
       );
-      
+
       // Save updated user
       await UserStorage.loginUser(_currentUser);
-      
+
       if (mounted) {
         setState(() {}); // Refresh the screen
       }

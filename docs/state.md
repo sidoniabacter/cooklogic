@@ -7,17 +7,52 @@ Update it at the end of a work session. Delete what is finished.
 
 ## In progress
 
-- Category chip bar input v2 (implemented, uncommitted): after the device
-  report that arrow keys did nothing (v1 required tapping the bar first, and
-  tapping a chip never focused it), key handling moved to the screen level:
-  one KeyboardListener wraps the whole IngredientsScreen body, a screen
-  FocusNode requests focus on load, Up/Down/Left/Right scroll the chip bar
-  with no click needed, and arrows are left to the text cursor while the
-  search box is focused. Tap-to-focus GestureDetector removed; wheel Listener
-  unchanged. New test/category_bar_keyboard_test.dart (4 tests: down/up keys,
-  search-box exemption, wheel). flutter analyze: no issues. flutter test:
-  66/66. Device check pending: open Ingredients and press Up/Down without
-  clicking, confirm the bar moves; search box still uses arrows for cursor.
+- Arrow-key scrolling on ALL screens (implemented, uncommitted): the proven
+  chip-bar/list arrow handling moved into the shared mixin
+  `lib/widgets/arrow_key_scrolling.dart` (`ArrowKeyScrolling`): global
+  HardwareKeyboard handler, per-key controller mapping
+  (`mapArrowKeyToScrollable`, Left/Up scroll backwards), flag-based typing
+  guard (`bindInputFocusNode` + TextField onTap/onTapOutside), and guards for
+  hidden IndexedStack tabs (`arrowKeysActive` from an `isActive` widget param)
+  and covered pushed routes (`ModalRoute.isCurrent`). Wired up on:
+  IngredientsScreen (with wheel-over-bar handling) and RecipesScreen (tabs,
+  `isActive` passed from main.dart), RecipeDetailScreen, ProfileScreen (the
+  favorites section lives here, so it is covered), AchievementsScreen,
+  StartPage (converted to StatefulWidget for the mixin; their scrollables got
+  controllers), and the two forms AddRecipeScreen and LoginScreen — the mixin
+  gained an automatic guard for unbound forms: if no field is bound via
+  bindInputFocusNode and the primary focus sits inside an EditableText
+  (found via findAncestorStateOfType — the node's own context is a Focus
+  widget, not the EditableText), arrows go to the text cursor. Screens with
+  a bound field keep the flag guard only, because the field can retain
+  primary focus after tapping elsewhere and the arrows must scroll again
+  then. New tests in test/arrow_key_scroll_pages_test.dart (7 tests: recipes
+  down-scroll + typing guard, recipe detail down-scroll, add recipe +
+  login down-scroll and typing guard; form tests use a 480px surface
+  because both forms fit at full height and would have nothing to scroll,
+  and the add-recipe typing test brings the field back into view before
+  tapping since the pre-scroll hides it). flutter analyze: no issues.
+  flutter test: 76/76. Device check pending (full restart, not hot reload):
+  arrows on every screen; covered screens must not steal them; forms still
+  type with arrows.
+- Category chip bar input v4 (implemented, committed): arrow keys work with
+  no click needed via a HardwareKeyboard.addHandler global handler in
+  IngredientsScreen — screen-level KeyboardListener (v2) lost focus silently
+  to other widgets (observed in tests), so global handling is the only
+  reliable path. Key assignments (user decision 2026-12-03): Left/Right
+  scroll the chip bar horizontally, Up/Down scroll the ingredient list
+  vertically (new `_scrollIngredientList`, returns unconsumed when the list
+  cannot scroll). Typing guard is a tracked flag, not focus inspection: a
+  `_searchIntentionalFocus` flag set by the search TextField's onTap, cleared
+  by its onTapOutside and on focus loss; arrows are skipped only while that
+  flag and the field focus are both true. Wheel over the bar is claimed via
+  PointerSignalResolver so the list no longer double-scrolls; when all chips
+  fit the wheel passes through to the list. Agent verified in a live Chrome
+  session (screenshots before/after arrow presses) before the key re-assign;
+  hot reload does NOT register the initState handler — a full restart is
+  required. test/category_bar_keyboard_test.dart has 7 tests. flutter
+  analyze: no issues. flutter test: 69/69. Device check pending: Up/Down
+  scroll the list on the phone.
 - Real favorites feature (implemented, committed): the bookmark button on the
   recipe detail screen now actually saves — per-user favorites stored under
   `favorites_<userId>` via the new `lib/utils/favorites_storage.dart` (no cap,

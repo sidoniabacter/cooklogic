@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/recipe.dart';
@@ -5,6 +6,7 @@ import '../data/sample_data.dart';
 import '../theme/game_theme.dart';
 import '../utils/favorites_storage.dart';
 import '../utils/user_storage.dart';
+import '../widgets/arrow_key_scrolling.dart';
 
 /// Screen for displaying detailed information about a single recipe
 ///
@@ -27,7 +29,11 @@ class RecipeDetailScreen extends StatefulWidget {
   State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
 }
 
-class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
+class _RecipeDetailScreenState extends State<RecipeDetailScreen>
+    with ArrowKeyScrolling<RecipeDetailScreen> {
+  // Scroll controller so the arrow keys can move the recipe content
+  final ScrollController _scrollController = ScrollController();
+
   // Track which substitutes the user has selected on this page
   final Set<String> _selectedSubstitutes = {};
 
@@ -39,7 +45,23 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   @override
   void initState() {
     super.initState();
+    registerArrowKeyScrolling();
+    mapArrowKeyToScrollable(
+      LogicalKeyboardKey.arrowDown,
+      _scrollController,
+    );
+    mapArrowKeyToScrollable(
+      LogicalKeyboardKey.arrowUp,
+      _scrollController,
+    );
     _loadFavoriteState();
+  }
+
+  @override
+  void dispose() {
+    unregisterArrowKeyScrolling();
+    _scrollController.dispose();
+    super.dispose();
   }
 
   /// Loads whether the logged-in user has this recipe favorited
@@ -85,9 +107,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          isFavorite
-              ? '⭐ Recipe added to favorites!'
-              : 'Recipe removed from favorites',
+          isFavorite ? '⭐ Recipe added to favorites!' : 'Recipe removed from favorites',
         ),
         backgroundColor: Colors.orange,
         duration: const Duration(seconds: 1),
@@ -157,6 +177,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         ],
       ),
       body: SingleChildScrollView(
+        controller: _scrollController,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -608,15 +629,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius: BorderRadius.circular(16),
                                                   ),
-                                                  selected:
-                                                      _selectedSubstitutes.contains(sub.id),
+                                                  selected: _selectedSubstitutes.contains(sub.id),
                                                   onSelected: (selected) {
                                                     setState(() {
                                                       if (selected) {
                                                         _selectedSubstitutes.add(sub.id);
                                                         // Also notify parent if needed
-                                                        if (widget.onIngredientAdded !=
-                                                            null) {
+                                                        if (widget.onIngredientAdded != null) {
                                                           widget.onIngredientAdded!(sub.id);
                                                         }
                                                       } else {
