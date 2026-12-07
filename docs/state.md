@@ -7,6 +7,22 @@ Update it at the end of a work session. Delete what is finished.
 
 ## In progress
 
+- Fraction quantities in the Add Recipe form (implemented, uncommitted): the
+  Amount box now uses the full keyboard (the numeric keyboard has no "/" key,
+  so fractions were untypeable on phones), a validator accepts plain numbers
+  (2, 0.5, 0,5), fractions (1/3) and mixed numbers (1 1/3),
+  rejects anything else including a 0 denominator, and shows a friendly error;
+  hint text is "e.g., 2 or 1/3". Amount is still saved as typed (string-based
+  quantities decision stands). Validator is the public top-level
+  `validateQuantityAmount` in add_recipe_screen.dart, unit-tested in
+  test/recipe_quantities_test.dart (8 new tests). flutter analyze: no issues.
+  flutter test: 84/84. Device check complete on an Android API 37 phone
+  emulator (1080x2400): entered and saved "1/2 cup" and "1 1/3 pieces",
+  then confirmed both on the recipe detail screen. The emulator showed a
+  handwriting side panel instead of the usual keyboard, so values were
+  entered through emulator text injection. Ingredient rows also display a
+  47px overflow warning at this phone width; quantity entry and saving still
+  worked.
 - Arrow-key scrolling on ALL screens (implemented, uncommitted): the proven
   chip-bar/list arrow handling moved into the shared mixin
   `lib/widgets/arrow_key_scrolling.dart` (`ArrowKeyScrolling`): global

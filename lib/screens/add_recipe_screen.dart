@@ -403,10 +403,13 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                     initialValue: item.amount,
                     decoration: const InputDecoration(
                       labelText: 'Amount',
-                      hintText: 'e.g., 2',
+                      hintText: 'e.g., 2 or 1/3',
                       border: OutlineInputBorder(),
                     ),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    // Full keyboard so a phone user can type the "/" in
+                    // fractions like 1/3 or 1 1/3
+                    keyboardType: TextInputType.text,
+                    validator: validateQuantityAmount,
                     onChanged: (value) {
                       _updateIngredientItem(
                         index,
@@ -528,6 +531,26 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
       Navigator.pop(context, newRecipe);
     }
   }
+}
+
+/// Formats accepted in the amount box: a plain number (2, 0.5, 0,5),
+/// a fraction (1/3), or a mixed number (1 1/3)
+final RegExp _amountPattern = RegExp(r'^(\d+([.,]\d+)?|\d+/\d+|\d+ \d+/\d+)$');
+
+/// Validator for the recipe form's amount box. Empty is allowed (an
+/// ingredient may have no quantity); anything typed must be a number,
+/// a fraction, or a mixed number, and a fraction's denominator cannot be 0.
+String? validateQuantityAmount(String? value) {
+  final text = (value ?? '').trim();
+  if (text.isEmpty) return null;
+  if (_amountPattern.firstMatch(text) == null) {
+    return 'Use a number like 2, a fraction like 1/3, or a mixed amount like 1 1/3';
+  }
+  final fraction = RegExp(r'(\d+)/(\d+)').firstMatch(text);
+  if (fraction != null && int.parse(fraction.group(2)!) == 0) {
+    return 'A fraction cannot have 0 below the line (like 1/0)';
+  }
+  return null;
 }
 
 /// Helper class for ingredient items in the form

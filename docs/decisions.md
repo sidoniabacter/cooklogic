@@ -416,3 +416,16 @@ analyze` only reports zero deprecation notices with this import, not the
   undo it; raising or removing the 5-recipe contribution cap as part of
   this — left unchanged, it caps shared content creation, not page
   capacity, and is already a settled decision from 2026-11-27.
+
+## 2026-12-08: Fraction quantities accepted in the Add Recipe form
+
+- Decision: The Amount box accepts plain numbers (2, 0.5, 0,5), fractions
+  (1/3) and mixed numbers (1 1/3), validated with a friendly error message,
+  and uses the full keyboard so "/" is typeable on phones; amounts are still
+  saved as typed strings.
+- Why: Cooks write quantities as fractions, and the numeric keyboard had no
+  "/" key, so fractions were impossible to enter on phones. Cost: typing a
+  plain number takes one extra tap to reach the digit row.
+- Rejected: Keeping the numeric keyboard — blocks fractions on phones;
+  converting fractions to decimals on save — loses the familiar cooking
+  format and adds math the display doesn't need.

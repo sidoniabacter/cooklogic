@@ -115,4 +115,49 @@ void main() {
       expect(item.copyWith(unit: 'tbsp').quantity, '3 tbsp');
     });
   });
+
+  group('validateQuantityAmount', () {
+    test('accepts a plain number', () {
+      expect(validateQuantityAmount('2'), isNull);
+      expect(validateQuantityAmount('0.5'), isNull);
+      expect(validateQuantityAmount('0,5'), isNull);
+    });
+
+    test('accepts a fraction', () {
+      expect(validateQuantityAmount('1/3'), isNull);
+      expect(validateQuantityAmount('3/4'), isNull);
+    });
+
+    test('accepts a mixed number', () {
+      expect(validateQuantityAmount('1 1/3'), isNull);
+      expect(validateQuantityAmount('2 3/4'), isNull);
+    });
+
+    test('allows empty amount (no quantity is valid)', () {
+      expect(validateQuantityAmount(''), isNull);
+      expect(validateQuantityAmount('   '), isNull);
+      expect(validateQuantityAmount(null), isNull);
+    });
+
+    test('trims whitespace around a valid amount', () {
+      expect(validateQuantityAmount(' 1/3 '), isNull);
+    });
+
+    test('rejects letters and other text', () {
+      expect(validateQuantityAmount('abc'), isNotNull);
+      expect(validateQuantityAmount('two'), isNotNull);
+    });
+
+    test('rejects malformed fractions', () {
+      expect(validateQuantityAmount('1/'), isNotNull);
+      expect(validateQuantityAmount('/3'), isNotNull);
+      expect(validateQuantityAmount('1 2 3'), isNotNull);
+      expect(validateQuantityAmount('1//3'), isNotNull);
+    });
+
+    test('rejects a fraction with 0 in the denominator', () {
+      expect(validateQuantityAmount('1/0'), isNotNull);
+      expect(validateQuantityAmount('1 1/0'), isNotNull);
+    });
+  });
 }
