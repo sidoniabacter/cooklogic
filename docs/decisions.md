@@ -388,3 +388,31 @@ analyze` only reports zero deprecation notices with this import, not the
   arrows must scroll again then, so those screens keep the more precise
   flag guard. Copying the handler into each screen instead of a mixin —
   duplication of the guard logic across seven screens with drift risk.
+
+## 2026-12-07: No admin account or bulk-delete mechanism for stored recipes and ingredients
+
+- Decision: The app gets no admin account, no moderation role, and no
+  bulk-delete/cleanup mechanism for the stored recipes and ingredients —
+  all three list pages (recipes, ingredients, favorites) are left without
+  any capacity management beyond what already exists (the 5-recipe
+  contribution cap per user and user-initiated deletes of their own
+  contributed recipes).
+- Why: I asked how "full" the pages can get and whether space must be
+  freed. The code check showed the pages render with lazy builder lists
+  (SliverChildBuilderDelegate / ListView), so they never fill up — they
+  just scroll — and storage is SharedPreferences, where thousands of small
+  text records use only a few MB, far below any practical limit. Cost:
+  contributed content persists forever by design (contributed recipes and
+  ingredients reload at startup), so there is no automatic expiry and no
+  way for anyone to remove other people's items; a real cleanup, if ever
+  wanted, means clearing app data or reinstalling, which wipes everything
+  for all users on the device.
+- Rejected: An admin account with rights to delete ingredients or other
+  users' recipes — unnecessary for the current single-device scale and it
+  would add a new account type, permissions logic, and UI for a problem
+  that storage-wise cannot occur; a periodic auto-cleanup of old or
+  orphaned items — contributed content surviving restarts is intentional
+  (the 2026-11-28 persistence fix exists for that), so auto-deletion would
+  undo it; raising or removing the 5-recipe contribution cap as part of
+  this — left unchanged, it caps shared content creation, not page
+  capacity, and is already a settled decision from 2026-11-27.
