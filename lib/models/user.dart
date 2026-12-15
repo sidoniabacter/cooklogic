@@ -8,7 +8,7 @@ class User {
   final DateTime createdAt;
 
   /// Creates a new User
-  /// 
+  ///
   /// [id] - Unique identifier for the user
   /// [name] - Display name of the user
   /// [recipeIds] - List of recipe IDs created by this user
@@ -18,8 +18,8 @@ class User {
     required this.name,
     List<String>? recipeIds,
     DateTime? createdAt,
-  })  : recipeIds = recipeIds ?? [],
-        createdAt = createdAt ?? DateTime.now();
+  }) : recipeIds = recipeIds ?? [],
+       createdAt = createdAt ?? DateTime.now();
 
   /// Creates a User from JSON data
   factory User.fromJson(Map<String, dynamic> json) {
@@ -27,9 +27,7 @@ class User {
       id: json['id'] as String,
       name: json['name'] as String,
       recipeIds: List<String>.from(json['recipeIds'] as List? ?? []),
-      createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'] as String)
-          : null,
+      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt'] as String) : null,
     );
   }
 
@@ -60,6 +58,7 @@ class User {
   User addRecipeId(String recipeId) {
     if (!recipeIds.contains(recipeId)) {
       final newRecipeIds = List<String>.from(recipeIds)..add(recipeId);
+
       return copyWith(recipeIds: newRecipeIds);
     }
     return this;
@@ -67,12 +66,13 @@ class User {
 
   /// Removes a recipe ID from this user's created recipes
   User removeRecipeId(String recipeId) {
-    final newRecipeIds = List<String>.from(recipeIds)
-      ..removeWhere((id) => id == recipeId);
+    final newRecipeIds = List<String>.from(recipeIds)..removeWhere((id) => id == recipeId);
+
     return copyWith(recipeIds: newRecipeIds);
   }
 
   @override
+  /// Întoarce o reprezentare textuală a obiectului.
   String toString() {
     return 'User(id: $id, name: $name, recipeIds: $recipeIds)';
   }
@@ -80,10 +80,7 @@ class User {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is User &&
-        other.id == id &&
-        other.name == name &&
-        other.recipeIds == recipeIds;
+    return other is User && other.id == id && other.name == name && other.recipeIds == recipeIds;
   }
 
   @override

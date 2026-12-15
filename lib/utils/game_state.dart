@@ -92,6 +92,7 @@ class GameState {
     _level = 1;
     _unlockedAchievements = [];
     _completedRecipes = [];
+
     _scheduleSave();
   }
 
@@ -135,6 +136,7 @@ class GameState {
     };
     await prefs.setString(
       '$_progressKeyPrefix$_currentUserId',
+
       jsonEncode(data),
     );
   }
@@ -303,6 +305,7 @@ class GameState {
   static void _unlockAchievement(String achievementId) {
     if (!_unlockedAchievements.contains(achievementId)) {
       _unlockedAchievements.add(achievementId);
+
       addPoints(achievements[achievementId]!.points);
     }
   }

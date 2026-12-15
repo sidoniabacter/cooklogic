@@ -57,6 +57,7 @@ mixin ArrowKeyScrolling<T extends StatefulWidget> on State<T> {
   void bindInputFocusNode(FocusNode node) {
     _inputFocusNode?.removeListener(_onInputFocusChanged);
     _inputFocusNode = node;
+
     node.addListener(_onInputFocusChanged);
   }
 
@@ -119,6 +120,7 @@ mixin ArrowKeyScrolling<T extends StatefulWidget> on State<T> {
       0.0,
       controller.position.maxScrollExtent,
     );
+
     controller.animateTo(
       target,
       duration: const Duration(milliseconds: 150),

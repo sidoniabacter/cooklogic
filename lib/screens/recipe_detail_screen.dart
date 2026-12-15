@@ -16,6 +16,7 @@ import '../widgets/arrow_key_scrolling.dart';
 class RecipeDetailScreen extends StatefulWidget {
   final Recipe recipe;
   final List<String> userIngredientIds;
+
   final Function(String)? onIngredientAdded;
 
   const RecipeDetailScreen({
@@ -26,9 +27,11 @@ class RecipeDetailScreen extends StatefulWidget {
   });
 
   @override
+  /// Creează obiectul de stare asociat acestui widget.
   State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
 }
 
+/// Clasa _RecipeDetailScreenState encapsulează datele sau comportamentul asociate acestei entități.
 class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     with ArrowKeyScrolling<RecipeDetailScreen> {
   // Scroll controller so the arrow keys can move the recipe content
@@ -43,24 +46,32 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
   bool _favoriteLoaded = false;
 
   @override
+  /// Inițializează starea widget-ului și resursele necesare.
   void initState() {
     super.initState();
+
     registerArrowKeyScrolling();
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowDown,
       _scrollController,
     );
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowUp,
       _scrollController,
     );
+
     _loadFavoriteState();
   }
 
   @override
+  /// Eliberează resursele și ascultătorii folosiți de widget.
   void dispose() {
     unregisterArrowKeyScrolling();
+
     _scrollController.dispose();
+
     super.dispose();
   }
 
@@ -77,6 +88,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
       widget.recipe.id,
     );
     if (!mounted) return;
+
     setState(() {
       _currentUserId = user.id;
       _isFavorite = isFavorite;
@@ -103,7 +115,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
       widget.recipe.id,
     );
     if (!mounted) return;
+
     setState(() => _isFavorite = isFavorite);
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -118,11 +132,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
   // Get effective user ingredients (original + selected substitutes)
   List<String> get _effectiveUserIngredients {
     final result = List<String>.from(widget.userIngredientIds);
+
     result.addAll(_selectedSubstitutes);
     return result;
   }
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     // Calculate match percentage with current effective ingredients
     final matchPercentage = widget.recipe.calculateMatchPercentage(_effectiveUserIngredients);
@@ -234,6 +250,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                       ),
                     ),
                   ),
+
                   const SizedBox(height: 20),
                   // Recipe title and category
                   Text(
@@ -251,6 +268,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                       ],
                     ),
                   ),
+
                   const SizedBox(height: 8),
                   // Category badge
                   Container(
@@ -270,7 +288,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                           size: 16,
                           color: Colors.orange,
                         ),
+
                         const SizedBox(width: 6),
+
                         Text(
                           widget.recipe.category,
                           style: TextStyle(
@@ -281,6 +301,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                       ],
                     ),
                   ),
+
                   const SizedBox(height: 16),
                   // Stats row
                   Container(
@@ -303,6 +324,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                               ? Colors.orange
                               : Colors.red,
                         ),
+
                         _buildStatItem(
                           context,
                           Icons.timer,
@@ -310,6 +332,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                           'Time',
                           Colors.blue,
                         ),
+
                         _buildStatItem(
                           context,
                           Icons.restaurant,
@@ -317,6 +340,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                           'Serves',
                           Colors.purple,
                         ),
+
                         _buildStatItem(
                           context,
                           Icons.star,
@@ -341,7 +365,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                 children: [
                   // Description
                   _buildSectionHeader('📝 Description'),
+
                   const SizedBox(height: 8),
+
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -370,7 +396,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
 
                   // Ingredients section
                   _buildSectionHeader('🛒 Ingredients'),
+
                   const SizedBox(height: 8),
+
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -412,6 +440,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                 ),
                               ),
                             ),
+
                             const SizedBox(width: 8),
                             if (missingIngredients.isNotEmpty)
                               Container(
@@ -437,6 +466,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                               ),
                           ],
                         ),
+
                         const SizedBox(height: 12),
                         // Ingredients list
                         ...allRecipeIngredients.map((item) {
@@ -474,7 +504,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                     color: hasIngredient ? Colors.green : Colors.red,
                                     size: 20,
                                   ),
+
                                   const SizedBox(width: 12),
+
                                   Expanded(
                                     child: quantity == null
                                         ? Text(
@@ -546,14 +578,18 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                   // Missing ingredients section (if any)
                   if (missingIngredients.isNotEmpty) ...[
                     const SizedBox(height: 20),
+
                     _buildSectionHeader('🛍️ Shopping List'),
+
                     const SizedBox(height: 8),
+
                     Builder(
                       builder: (context) {
                         final missingWithSubs = widget.recipe.getMissingIngredientsWithSubstitutes(
                           _effectiveUserIngredients,
                           SampleData.ingredients,
                         );
+
                         return Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -572,9 +608,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                   color: Colors.red.shade700,
                                 ),
                               ),
+
                               const SizedBox(height: 12),
                               ...missingIngredients.map((ingredient) {
                                 final substitutes = missingWithSubs[ingredient] ?? [];
+
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
                                   child: Column(
@@ -601,6 +639,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                       ),
                                       if (substitutes.isNotEmpty) ...[
                                         const SizedBox(height: 10),
+
                                         Padding(
                                           padding: const EdgeInsets.only(left: 8),
                                           child: Wrap(
@@ -664,7 +703,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
 
                   // Instructions section
                   _buildSectionHeader('👨‍🍳 Instructions'),
+
                   const SizedBox(height: 8),
+
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -769,7 +810,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     return Column(
       children: [
         Icon(icon, size: 24, color: color),
+
         const SizedBox(height: 4),
+
         Text(
           value,
           style: TextStyle(
@@ -778,6 +821,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
             color: Colors.black87,
           ),
         ),
+
         Text(
           label,
           style: TextStyle(fontSize: 10, color: Colors.grey.shade600),

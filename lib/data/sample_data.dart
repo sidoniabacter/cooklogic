@@ -2,7 +2,7 @@ import '../models/ingredient.dart';
 import '../models/recipe.dart';
 
 /// Sample data for the CookLogic app
-/// 
+///
 /// This file contains hardcoded ingredients and recipes for testing
 /// and development purposes.
 class SampleData {
@@ -11,96 +11,166 @@ class SampleData {
   static List<Ingredient> ingredients = [
     // Dairy
     const Ingredient(id: 'egg', name: 'Egg', category: 'dairy'),
+
     const Ingredient(id: 'milk', name: 'Milk', category: 'dairy'),
+
     const Ingredient(id: 'butter', name: 'Butter', category: 'dairy'),
+
     const Ingredient(id: 'cheese', name: 'Cheese', category: 'dairy'),
+
     const Ingredient(id: 'yogurt', name: 'Yogurt', category: 'dairy'),
+
     const Ingredient(id: 'margarine', name: 'Margarine', category: 'dairy'),
+
     const Ingredient(id: 'ghee', name: 'Ghee', category: 'dairy'),
+
     const Ingredient(id: 'cream', name: 'Heavy Cream', category: 'dairy'),
+
     const Ingredient(id: 'evaporated_milk', name: 'Evaporated Milk', category: 'dairy'),
+
     const Ingredient(id: 'feta', name: 'Feta Cheese', category: 'dairy'),
+
     const Ingredient(id: 'mozzarella', name: 'Mozzarella', category: 'dairy'),
+
     const Ingredient(id: 'cheddar', name: 'Cheddar Cheese', category: 'dairy'),
+
     const Ingredient(id: 'sour_cream', name: 'Sour Cream', category: 'dairy'),
-    
+
     // Vegetables
     const Ingredient(id: 'tomato', name: 'Tomato', category: 'vegetables'),
+
     const Ingredient(id: 'onion', name: 'Onion', category: 'vegetables'),
+
     const Ingredient(id: 'garlic', name: 'Garlic', category: 'vegetables'),
+
     const Ingredient(id: 'lettuce', name: 'Lettuce', category: 'vegetables'),
+
     const Ingredient(id: 'carrot', name: 'Carrot', category: 'vegetables'),
+
     const Ingredient(id: 'potato', name: 'Potato', category: 'vegetables'),
+
     const Ingredient(id: 'bell_pepper', name: 'Bell Pepper', category: 'vegetables'),
+
     const Ingredient(id: 'spinach', name: 'Spinach', category: 'vegetables'),
+
     const Ingredient(id: 'shallot', name: 'Shallot', category: 'vegetables'),
+
     const Ingredient(id: 'leek', name: 'Leek', category: 'vegetables'),
+
     const Ingredient(id: 'sweet_potato', name: 'Sweet Potato', category: 'vegetables'),
+
     const Ingredient(id: 'parsnip', name: 'Parsnip', category: 'vegetables'),
+
     const Ingredient(id: 'kale', name: 'Kale', category: 'vegetables'),
+
     const Ingredient(id: 'swiss_chard', name: 'Swiss Chard', category: 'vegetables'),
+
     const Ingredient(id: 'cabbage', name: 'Cabbage', category: 'vegetables'),
+
     const Ingredient(id: 'zucchini', name: 'Zucchini', category: 'vegetables'),
+
     const Ingredient(id: 'cucumber', name: 'Cucumber', category: 'vegetables'),
-    
+
     // Meat
     const Ingredient(id: 'chicken', name: 'Chicken Breast', category: 'meat'),
+
     const Ingredient(id: 'beef', name: 'Ground Beef', category: 'meat'),
+
     const Ingredient(id: 'pork', name: 'Pork Chop', category: 'meat'),
+
     const Ingredient(id: 'bacon', name: 'Bacon', category: 'meat'),
+
     const Ingredient(id: 'turkey', name: 'Turkey Breast', category: 'meat'),
+
     const Ingredient(id: 'lamb', name: 'Lamb', category: 'meat'),
+
     const Ingredient(id: 'ham', name: 'Ham', category: 'meat'),
-    
+
     // Grains
     const Ingredient(id: 'flour', name: 'All-Purpose Flour', category: 'grains'),
+
     const Ingredient(id: 'rice', name: 'White Rice', category: 'grains'),
+
     const Ingredient(id: 'pasta', name: 'Pasta', category: 'grains'),
+
     const Ingredient(id: 'bread', name: 'Bread', category: 'grains'),
+
     const Ingredient(id: 'corn_starch', name: 'Corn Starch', category: 'grains'),
+
     const Ingredient(id: 'quinoa', name: 'Quinoa', category: 'grains'),
+
     const Ingredient(id: 'couscous', name: 'Couscous', category: 'grains'),
-    
+
     // Oils & Condiments
     const Ingredient(id: 'olive_oil', name: 'Olive Oil', category: 'condiments'),
+
     const Ingredient(id: 'salt', name: 'Salt', category: 'condiments'),
+
     const Ingredient(id: 'pepper', name: 'Black Pepper', category: 'condiments'),
+
     const Ingredient(id: 'sugar', name: 'Sugar', category: 'condiments'),
+
     const Ingredient(id: 'honey', name: 'Honey', category: 'condiments'),
+
     const Ingredient(id: 'vegetable_oil', name: 'Vegetable Oil', category: 'condiments'),
+
     const Ingredient(id: 'sunflower_oil', name: 'Sunflower Oil', category: 'condiments'),
+
     const Ingredient(id: 'maple_syrup', name: 'Maple Syrup', category: 'condiments'),
+
     const Ingredient(id: 'soy_sauce', name: 'Soy Sauce', category: 'condiments'),
+
     const Ingredient(id: 'tomato_paste', name: 'Tomato Paste', category: 'condiments'),
+
     const Ingredient(id: 'tomato_sauce', name: 'Tomato Sauce', category: 'condiments'),
-    
+
     // Fruits
     const Ingredient(id: 'apple', name: 'Apple', category: 'fruits'),
+
     const Ingredient(id: 'banana', name: 'Banana', category: 'fruits'),
+
     const Ingredient(id: 'lemon', name: 'Lemon', category: 'fruits'),
+
     const Ingredient(id: 'orange', name: 'Orange', category: 'fruits'),
+
     const Ingredient(id: 'pear', name: 'Pear', category: 'fruits'),
+
     const Ingredient(id: 'mango', name: 'Mango', category: 'fruits'),
+
     const Ingredient(id: 'lime', name: 'Lime', category: 'fruits'),
+
     const Ingredient(id: 'grapefruit', name: 'Grapefruit', category: 'fruits'),
-    
+
     // Spices
     const Ingredient(id: 'paprika', name: 'Paprika', category: 'spices'),
+
     const Ingredient(id: 'cinnamon', name: 'Cinnamon', category: 'spices'),
+
     const Ingredient(id: 'oregano', name: 'Oregano', category: 'spices'),
+
     const Ingredient(id: 'cayenne', name: 'Cayenne Pepper', category: 'spices'),
+
     const Ingredient(id: 'chili_powder', name: 'Chili Powder', category: 'spices'),
+
     const Ingredient(id: 'thyme', name: 'Thyme', category: 'spices'),
+
     const Ingredient(id: 'basil', name: 'Basil', category: 'spices'),
+
     const Ingredient(id: 'marjoram', name: 'Marjoram', category: 'spices'),
+
     const Ingredient(id: 'nutmeg', name: 'Nutmeg', category: 'spices'),
+
     const Ingredient(id: 'allspice', name: 'Allspice', category: 'spices'),
+
     const Ingredient(id: 'garlic_powder', name: 'Garlic Powder', category: 'spices'),
-    
+
     // Other
     const Ingredient(id: 'water', name: 'Water', category: 'other'),
+
     const Ingredient(id: 'vinegar', name: 'Vinegar', category: 'other'),
+
     const Ingredient(id: 'baking_powder', name: 'Baking Powder', category: 'other'),
+
     const Ingredient(id: 'baking_soda', name: 'Baking Soda', category: 'other'),
   ];
 
@@ -125,7 +195,7 @@ class SampleData {
       category: 'breakfast',
       difficulty: 1.0,
     ),
-    
+
     const Recipe(
       id: 'omelette',
       title: 'French Omelette',
@@ -143,7 +213,7 @@ class SampleData {
       category: 'breakfast',
       difficulty: 2.0,
     ),
-    
+
     const Recipe(
       id: 'pancakes',
       title: 'Fluffy Pancakes',
@@ -163,7 +233,7 @@ class SampleData {
       category: 'breakfast',
       difficulty: 2.0,
     ),
-    
+
     const Recipe(
       id: 'zucchini_fritters',
       title: 'Zucchini Fritters',
@@ -201,7 +271,7 @@ class SampleData {
       category: 'lunch',
       difficulty: 1.0,
     ),
-    
+
     const Recipe(
       id: 'caesar_salad',
       title: 'Caesar Salad',
@@ -221,12 +291,20 @@ class SampleData {
       category: 'lunch',
       difficulty: 2.0,
     ),
-    
+
     const Recipe(
       id: 'chicken_stir_fry',
       title: 'Chicken Stir Fry',
       description: 'Quick and healthy chicken stir fry with vegetables',
-      requiredIngredientIds: ['chicken', 'onion', 'bell_pepper', 'garlic', 'olive_oil', 'salt', 'pepper'],
+      requiredIngredientIds: [
+        'chicken',
+        'onion',
+        'bell_pepper',
+        'garlic',
+        'olive_oil',
+        'salt',
+        'pepper',
+      ],
       ingredientQuantities: {
         'chicken': '350 g',
         'onion': '1 piece',
@@ -242,12 +320,23 @@ class SampleData {
       category: 'lunch',
       difficulty: 3.0,
     ),
-    
+
     const Recipe(
       id: 'vegetable_soup',
       title: 'Homemade Vegetable Soup',
       description: 'A hearty one-pot vegetable soup, great for using up veggies on hand',
-      requiredIngredientIds: ['tomato', 'onion', 'garlic', 'carrot', 'potato', 'cabbage', 'tomato_paste', 'olive_oil', 'salt', 'pepper'],
+      requiredIngredientIds: [
+        'tomato',
+        'onion',
+        'garlic',
+        'carrot',
+        'potato',
+        'cabbage',
+        'tomato_paste',
+        'olive_oil',
+        'salt',
+        'pepper',
+      ],
       ingredientQuantities: {
         'tomato': '1 can (400 g)',
         'onion': '1 piece',
@@ -270,8 +359,18 @@ class SampleData {
     const Recipe(
       id: 'cucumber_salad',
       title: 'Greek Cucumber Salad',
-      description: 'A fresh Greek-style salad with crisp cucumber, feta, and lemon-olive oil dressing',
-      requiredIngredientIds: ['cucumber', 'tomato', 'onion', 'feta', 'lemon', 'olive_oil', 'salt', 'pepper'],
+      description:
+          'A fresh Greek-style salad with crisp cucumber, feta, and lemon-olive oil dressing',
+      requiredIngredientIds: [
+        'cucumber',
+        'tomato',
+        'onion',
+        'feta',
+        'lemon',
+        'olive_oil',
+        'salt',
+        'pepper',
+      ],
       ingredientQuantities: {
         'cucumber': '1 piece',
         'tomato': '3 pieces',
@@ -294,7 +393,16 @@ class SampleData {
       id: 'spaghetti_bolognese',
       title: 'Spaghetti Bolognese',
       description: 'Classic Italian pasta with rich meat sauce',
-      requiredIngredientIds: ['pasta', 'beef', 'onion', 'garlic', 'tomato', 'olive_oil', 'salt', 'pepper'],
+      requiredIngredientIds: [
+        'pasta',
+        'beef',
+        'onion',
+        'garlic',
+        'tomato',
+        'olive_oil',
+        'salt',
+        'pepper',
+      ],
       ingredientQuantities: {
         'pasta': '300 g',
         'beef': '300 g',
@@ -311,7 +419,7 @@ class SampleData {
       category: 'dinner',
       difficulty: 3.0,
     ),
-    
+
     const Recipe(
       id: 'roast_chicken',
       title: 'Roast Chicken',
@@ -331,12 +439,21 @@ class SampleData {
       category: 'dinner',
       difficulty: 4.0,
     ),
-    
+
     const Recipe(
       id: 'beef_stew',
       title: 'Beef Stew',
       description: 'Hearty beef stew with vegetables',
-      requiredIngredientIds: ['beef', 'onion', 'carrot', 'potato', 'garlic', 'olive_oil', 'salt', 'pepper'],
+      requiredIngredientIds: [
+        'beef',
+        'onion',
+        'carrot',
+        'potato',
+        'garlic',
+        'olive_oil',
+        'salt',
+        'pepper',
+      ],
       ingredientQuantities: {
         'beef': '900 g',
         'onion': '1 piece',
@@ -353,12 +470,22 @@ class SampleData {
       category: 'dinner',
       difficulty: 3.5,
     ),
-    
+
     const Recipe(
       id: 'stuffed_bell_peppers',
       title: 'Stuffed Bell Peppers with Ground Beef',
       description: 'Bell peppers filled with savory beef and rice, baked in tomato sauce under melted mozzarella',
-      requiredIngredientIds: ['bell_pepper', 'beef', 'rice', 'tomato_sauce', 'onion', 'garlic', 'mozzarella', 'salt', 'pepper'],
+      requiredIngredientIds: [
+        'bell_pepper',
+        'beef',
+        'rice',
+        'tomato_sauce',
+        'onion',
+        'garlic',
+        'mozzarella',
+        'salt',
+        'pepper',
+      ],
       ingredientQuantities: {
         'bell_pepper': '4 pieces',
         'beef': '450 g',
@@ -380,8 +507,18 @@ class SampleData {
     const Recipe(
       id: 'shepherds_pie',
       title: "Easy Shepherd's Pie",
-      description: 'Classic comfort food - seasoned beef and vegetables under a golden mashed-potato crust',
-      requiredIngredientIds: ['beef', 'potato', 'carrot', 'onion', 'butter', 'milk', 'salt', 'pepper'],
+      description:
+          'Classic comfort food - seasoned beef and vegetables under a golden mashed-potato crust',
+      requiredIngredientIds: [
+        'beef',
+        'potato',
+        'carrot',
+        'onion',
+        'butter',
+        'milk',
+        'salt',
+        'pepper',
+      ],
       ingredientQuantities: {
         'beef': '450 g',
         'potato': '900 g',
@@ -403,7 +540,17 @@ class SampleData {
       id: 'chicken_fried_rice',
       title: 'One-Pan Chicken Fried Rice',
       description: 'A fast weeknight fried rice with chicken and vegetables, all done in one pan',
-      requiredIngredientIds: ['chicken', 'rice', 'egg', 'butter', 'soy_sauce', 'garlic', 'carrot', 'salt', 'pepper'],
+      requiredIngredientIds: [
+        'chicken',
+        'rice',
+        'egg',
+        'butter',
+        'soy_sauce',
+        'garlic',
+        'carrot',
+        'salt',
+        'pepper',
+      ],
       ingredientQuantities: {
         'chicken': '400 g',
         'rice': '4 cups',
@@ -441,7 +588,7 @@ class SampleData {
       category: 'dessert',
       difficulty: 4.0,
     ),
-    
+
     const Recipe(
       id: 'banana_bread',
       title: 'Banana Bread',
@@ -455,13 +602,14 @@ class SampleData {
         'butter': '1/2 cup',
         'baking_powder': '1 tsp',
       },
-      instructions: '1. Mash bananas. 2. Mix with other ingredients. 3. Pour into pan. 4. Bake for 1 hour.',
+      instructions:
+          '1. Mash bananas. 2. Mix with other ingredients. 3. Pour into pan. 4. Bake for 1 hour.',
       prepTimeMinutes: 70,
       servings: 8,
       category: 'dessert',
       difficulty: 2.5,
     ),
-    
+
     // Drinks
     const Recipe(
       id: 'lemonade',
@@ -503,10 +651,7 @@ class SampleData {
 
   /// Gets all available categories for recipes
   static List<String> getRecipeCategories() {
-    return recipes
-        .map((recipe) => recipe.category)
-        .toSet()
-        .toList();
+    return recipes.map((recipe) => recipe.category).toSet().toList();
   }
 
   /// Finds an ingredient by ID
@@ -568,7 +713,7 @@ class SampleData {
   /// Uses case-insensitive comparison and plural/singular matching
   static Ingredient? findSimilarIngredient(String name) {
     final normalizedName = _normalizeIngredientName(name);
-    
+
     for (final ingredient in ingredients) {
       final ingredientNormalized = _normalizeIngredientName(ingredient.name);
       if (ingredientNormalized == normalizedName) {

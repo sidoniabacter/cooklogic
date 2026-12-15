@@ -19,9 +19,11 @@ class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.user});
 
   @override
+  /// Creează obiectul de stare asociat acestui widget.
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
+/// Clasa _ProfileScreenState encapsulează datele sau comportamentul asociate acestei entități.
 class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<ProfileScreen> {
   late User _currentUser;
   List<Recipe> _favoriteRecipes = [];
@@ -30,24 +32,31 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
   final ScrollController _scrollController = ScrollController();
 
   @override
+  /// Inițializează starea widget-ului și resursele necesare.
   void initState() {
     super.initState();
+
     registerArrowKeyScrolling();
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowDown,
       _scrollController,
     );
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowUp,
       _scrollController,
     );
     _currentUser = widget.user;
+
     _loadFavorites();
   }
 
   @override
+  /// Eliberează resursele și ascultătorii folosiți de widget.
   void dispose() {
     unregisterArrowKeyScrolling();
+
     _scrollController.dispose();
     super.dispose();
   }
@@ -56,6 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
   Future<void> _loadFavorites() async {
     final favoriteIds = await FavoritesStorage.getFavorites(_currentUser.id);
     if (!mounted) return;
+
     setState(() {
       _favoriteRecipes = SampleData.recipes
           .where((recipe) => favoriteIds.contains(recipe.id))
@@ -64,6 +74,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
   }
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     // Get user's recipes
     final userRecipes = SampleData.recipes
@@ -129,7 +140,9 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
       child: Column(
         children: [
           const Icon(Icons.person, size: 60, color: Colors.white),
+
           const SizedBox(height: 10),
+
           Text(
             _currentUser.name,
             style: const TextStyle(
@@ -138,7 +151,9 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
               color: Colors.white,
             ),
           ),
+
           const SizedBox(height: 5),
+
           Text(
             'Recipes contributed: $recipeCount',
             style: const TextStyle(
@@ -158,12 +173,16 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.restaurant_menu, size: 80, color: Colors.grey),
+
           const SizedBox(height: 20),
+
           const Text(
             'You haven\'t added any recipes yet',
             style: TextStyle(fontSize: 18, color: Colors.grey),
           ),
+
           const SizedBox(height: 10),
+
           Text(
             'Tap the + button to add your first recipe!',
             style: TextStyle(
@@ -193,7 +212,9 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
           )
         else
           ...userRecipes.map(_buildRecipeCard),
+
         const SizedBox(height: 8),
+
         _buildSectionHeader('Favorites', _favoriteRecipes.length),
         if (_favoriteRecipes.isEmpty)
           Padding(
@@ -232,7 +253,9 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
           child: Row(
             children: [
               Icon(Icons.bookmark, size: 20, color: Colors.orange.shade700),
+
               const SizedBox(width: 12),
+
               Expanded(
                 child: Text(
                   recipe.title,
@@ -243,6 +266,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+
               Chip(
                 label: Text(recipe.category),
                 backgroundColor: Colors.orange.shade100,
@@ -280,11 +304,13 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+
                   Chip(
                     label: Text(recipe.category),
                     backgroundColor: Colors.orange.shade100,
                     labelStyle: const TextStyle(color: Colors.orange),
                   ),
+
                   IconButton(
                     icon: const Icon(Icons.delete_outline, size: 20),
                     color: Colors.red,
@@ -293,24 +319,34 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
                   ),
                 ],
               ),
+
               const SizedBox(height: 8),
+
               Text(
                 recipe.description,
                 style: TextStyle(color: Colors.grey.shade600),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
+
               const SizedBox(height: 12),
+
               Row(
                 children: [
                   _buildInfoChip(Icons.access_time, '${recipe.prepTimeMinutes} min'),
+
                   const SizedBox(width: 8),
+
                   _buildInfoChip(Icons.restaurant, '${recipe.servings} servings'),
+
                   const SizedBox(width: 8),
+
                   _buildInfoChip(Icons.star, 'Difficulty: ${recipe.difficulty.toStringAsFixed(1)}'),
                 ],
               ),
+
               const SizedBox(height: 8),
+
               Text(
                 'Ingredients: ${recipe.requiredIngredientIds.length}',
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
@@ -350,6 +386,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
 
     final newRecipe = await Navigator.push<Recipe>(
       context,
+
       MaterialPageRoute(
         builder: (context) => AddRecipeScreen(userId: _currentUser.id),
       ),
@@ -375,6 +412,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
   Future<void> _navigateToRecipeDetail(Recipe recipe) async {
     await Navigator.push(
       context,
+
       MaterialPageRoute(
         builder: (context) => RecipeDetailScreen(
           recipe: recipe,
@@ -382,6 +420,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
         ),
       ),
     );
+
     await _loadFavorites();
   }
 
@@ -421,6 +460,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Cancel'),
           ),
+
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Remove'),
@@ -452,6 +492,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Cancel'),
           ),
+
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Logout'),

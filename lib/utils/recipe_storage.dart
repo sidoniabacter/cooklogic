@@ -53,8 +53,7 @@ class RecipeStorage {
   /// Loads all contributed ingredients from storage
   static Future<List<Ingredient>> loadIngredients() async {
     final prefs = await SharedPreferences.getInstance();
-    final ingredientsJson =
-        prefs.getStringList(_contributedIngredientsKey) ?? [];
+    final ingredientsJson = prefs.getStringList(_contributedIngredientsKey) ?? [];
     return ingredientsJson
         .map(
           (json) => Ingredient.fromJson(

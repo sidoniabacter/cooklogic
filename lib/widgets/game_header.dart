@@ -12,6 +12,7 @@ class GameHeader extends StatelessWidget {
   const GameHeader({super.key, required this.selectedIngredientCount});
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     // Update game state with ingredient count
     GameState.checkIngredientCount(selectedIngredientCount);
@@ -51,6 +52,7 @@ class GameHeader extends StatelessWidget {
               _buildPointsDisplay(),
             ],
           ),
+
           const SizedBox(height: 16),
 
           // XP progress bar
@@ -64,6 +66,7 @@ class GameHeader extends StatelessWidget {
           // New achievements banner
           if (GameState.unlockedAchievements.isNotEmpty) ...[
             const SizedBox(height: 8),
+
             _buildAchievementBanner(),
           ],
         ],
@@ -90,7 +93,9 @@ class GameHeader extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.star, color: GameTheme.starColor, size: 24),
+
           const SizedBox(width: 8),
+
           Text(
             'Level ${GameState.level}',
             style: const TextStyle(
@@ -123,7 +128,9 @@ class GameHeader extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.monetization_on, color: GameTheme.coinColor, size: 24),
+
           const SizedBox(width: 8),
+
           Text(
             '${GameState.points}',
             style: const TextStyle(
@@ -132,7 +139,9 @@ class GameHeader extends StatelessWidget {
               color: Colors.black87,
             ),
           ),
+
           const SizedBox(width: 4),
+
           const Text(
             'XP',
             style: TextStyle(
@@ -162,7 +171,9 @@ class GameHeader extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
+
         const SizedBox(height: 4),
+
         Stack(
           children: [
             // Background bar
@@ -186,7 +197,9 @@ class GameHeader extends StatelessWidget {
             ),
           ],
         ),
+
         const SizedBox(height: 4),
+
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -197,6 +210,7 @@ class GameHeader extends StatelessWidget {
                 fontSize: 10,
               ),
             ),
+
             Text(
               '$nextLevelXP XP',
               style: const TextStyle(
@@ -229,7 +243,9 @@ class GameHeader extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.kitchen, color: Colors.orange, size: 20),
+
           const SizedBox(width: 8),
+
           Text(
             '$selectedIngredientCount Ingredients Selected',
             style: const TextStyle(
@@ -258,7 +274,9 @@ class GameHeader extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(latestAchievement.icon, color: latestAchievement.color, size: 20),
+
           const SizedBox(width: 8),
+
           Text(
             'New: ${latestAchievement.name}',
             style: TextStyle(
@@ -267,7 +285,9 @@ class GameHeader extends StatelessWidget {
               color: latestAchievement.color,
             ),
           ),
+
           const SizedBox(width: 8),
+
           Text(
             '+${latestAchievement.points} XP',
             style: TextStyle(

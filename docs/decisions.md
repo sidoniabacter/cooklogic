@@ -429,3 +429,33 @@ analyze` only reports zero deprecation notices with this import, not the
 - Rejected: Keeping the numeric keyboard — blocks fractions on phones;
   converting fractions to decimals on save — loses the familiar cooking
   format and adds math the display doesn't need.
+
+## 2026-12-15: Compute recipe match scores once per rebuild with Set lookups
+
+- Decision: The recipes screen computes every recipe's match percentage in
+  one pass per rebuild (RecipeMatcher.calculateMatchPercentages, with the
+  user's ingredient IDs converted to a Set once and looked up via
+  Recipe.calculateMatchPercentageFromSet), and filtering, sorting, the stats
+  banner and the visible cards all reuse those precomputed scores instead of
+  recalculating them.
+- Why: The old build path recomputed each recipe's score 3-4 times per
+  rebuild (once for filtering, twice per sort comparison, again in
+  getMatchingStats, again on each card) and each calculation scanned the
+  selected-ingredients List per required ingredient — invisible at 18
+  recipes, but tens of millions of string comparisons per keystroke at the
+  10,000-recipe target set on 2026-12-07, causing visible typing lag. Cost:
+  one Map<Recipe, double> held per rebuild, and new RecipeMatcher/Recipe
+  methods alongside the old list-based ones, which stay for single-shot
+  callers like the recipe detail screen.
+- Rejected: Debouncing the search field — hides the lag instead of removing
+  it and adds input delay; caching scores between rebuilds keyed on the
+  selected ingredients — saves little since one pass is already cheap, and
+  cache invalidation adds a real bug risk when SampleData changes; replacing
+  calculateMatchPercentage's List signature with a Set everywhere — would
+  ripple through every caller for no behavior change, so the Set path was
+  added alongside and the List version now delegates to it.
+
+2026-12-15: Use Romanian comments throughout lib/
+Decision: Write comments for functions and widgets in lib/ in Romanian, despite the existing English convention in docs/conventions.md.
+Why: This makes the code documentation clearer for Romanian-speaking maintainers. The cost is temporarily overriding the project's documented English convention and increasing the amount of bilingual documentation in the repository.
+Rejected: Keeping comments entirely in English — it was not the preference explicitly chosen for this task. Leaving the comments unchanged — the existing request to document every function and widget would remain unresolved.

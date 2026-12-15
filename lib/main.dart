@@ -28,6 +28,7 @@ class CookLogicApp extends StatelessWidget {
   const CookLogicApp({super.key});
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'CookLogic - The Recipe Game',
@@ -57,9 +58,11 @@ class IngredientsPage extends StatefulWidget {
   const IngredientsPage({super.key});
 
   @override
+  /// Creează obiectul de stare asociat acestui widget.
   State<IngredientsPage> createState() => _IngredientsPageState();
 }
 
+/// Clasa _IngredientsPageState encapsulează datele sau comportamentul asociate acestei entități.
 class _IngredientsPageState extends State<IngredientsPage> {
   // State for selected ingredient IDs
   List<String> _selectedIngredientIds = [];
@@ -71,8 +74,10 @@ class _IngredientsPageState extends State<IngredientsPage> {
   bool _initialTabApplied = false;
 
   @override
+  /// Inițializează starea widget-ului și resursele necesare.
   void initState() {
     super.initState();
+
     _loadStartupData();
   }
 
@@ -100,6 +105,7 @@ class _IngredientsPageState extends State<IngredientsPage> {
   }
 
   @override
+  /// Reactualizează starea când dependențele widget-ului se schimbă.
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_initialTabApplied) {
@@ -114,6 +120,7 @@ class _IngredientsPageState extends State<IngredientsPage> {
   }
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -196,6 +203,7 @@ class _IngredientsPageState extends State<IngredientsPage> {
             );
             return;
           }
+
           setState(() {
             _currentIndex = index;
           });
@@ -205,6 +213,7 @@ class _IngredientsPageState extends State<IngredientsPage> {
             icon: Icon(Icons.kitchen),
             label: 'Ingredients',
           ),
+
           BottomNavigationBarItem(
             icon: Icon(Icons.restaurant_menu),
             label: 'Recipes',

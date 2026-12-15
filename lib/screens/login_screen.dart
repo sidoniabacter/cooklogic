@@ -14,9 +14,11 @@ class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
+  /// Creează obiectul de stare asociat acestui widget.
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
+/// Clasa _LoginScreenState encapsulează datele sau comportamentul asociate acestei entități.
 class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
@@ -26,13 +28,17 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
   final ScrollController _scrollController = ScrollController();
 
   @override
+  /// Inițializează starea widget-ului și resursele necesare.
   void initState() {
     super.initState();
+
     registerArrowKeyScrolling();
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowDown,
       _scrollController,
     );
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowUp,
       _scrollController,
@@ -40,14 +46,18 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
   }
 
   @override
+  /// Eliberează resursele și ascultătorii folosiți de widget.
   void dispose() {
     unregisterArrowKeyScrolling();
+
     _scrollController.dispose();
+
     _usernameController.dispose();
     super.dispose();
   }
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -72,6 +82,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
                       size: 80,
                       color: Colors.orange,
                     ),
+
                     const SizedBox(height: 20),
 
                     // Title
@@ -83,12 +94,15 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
                         color: Colors.orange,
                       ),
                     ),
+
                     const SizedBox(height: 8),
+
                     const Text(
                       'Add your own recipes and share with the community',
                       style: TextStyle(color: Colors.grey),
                       textAlign: TextAlign.center,
                     ),
+
                     const SizedBox(height: 24),
 
                     // Username field
@@ -113,6 +127,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
                         return null;
                       },
                     ),
+
                     const SizedBox(height: 24),
 
                     // Login button

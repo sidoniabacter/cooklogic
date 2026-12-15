@@ -10,21 +10,27 @@ class StartPage extends StatefulWidget {
   const StartPage({super.key});
 
   @override
+  /// Creează obiectul de stare asociat acestui widget.
   State<StartPage> createState() => _StartPageState();
 }
 
+/// Clasa _StartPageState encapsulează datele sau comportamentul asociate acestei entități.
 class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage> {
   // Scroll controller so the arrow keys can move the page content
   final ScrollController _scrollController = ScrollController();
 
   @override
+  /// Inițializează starea widget-ului și resursele necesare.
   void initState() {
     super.initState();
+
     registerArrowKeyScrolling();
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowDown,
       _scrollController,
     );
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowUp,
       _scrollController,
@@ -32,13 +38,16 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
   }
 
   @override
+  /// Eliberează resursele și ascultătorii folosiți de widget.
   void dispose() {
     unregisterArrowKeyScrolling();
+
     _scrollController.dispose();
     super.dispose();
   }
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -178,7 +187,9 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       FeatureChip(text: '⭐ Earn XP', icon: Icons.star),
+
                       const SizedBox(width: 16),
+
                       FeatureChip(text: '🏆 Achievements', icon: Icons.emoji_events),
                     ],
                   ),
@@ -189,7 +200,9 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       FeatureChip(text: '🎮 Game Mode', icon: Icons.games),
+
                       const SizedBox(width: 16),
+
                       FeatureChip(text: '👨‍🍳 Level Up', icon: Icons.emoji_food_beverage),
                     ],
                   ),
@@ -272,6 +285,7 @@ class FeatureChip extends StatelessWidget {
   const FeatureChip({super.key, required this.text, required this.icon});
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -290,7 +304,9 @@ class FeatureChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, color: Colors.orange, size: 18),
+
           const SizedBox(width: 6),
+
           Text(
             text,
             style: const TextStyle(

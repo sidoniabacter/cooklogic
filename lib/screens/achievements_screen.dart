@@ -11,22 +11,28 @@ class AchievementsScreen extends StatefulWidget {
   const AchievementsScreen({super.key});
 
   @override
+  /// Creează obiectul de stare asociat acestui widget.
   State<AchievementsScreen> createState() => _AchievementsScreenState();
 }
 
+/// Clasa _AchievementsScreenState encapsulează datele sau comportamentul asociate acestei entități.
 class _AchievementsScreenState extends State<AchievementsScreen>
     with ArrowKeyScrolling<AchievementsScreen> {
   // Scroll controller so the arrow keys can move the achievement list
   final ScrollController _scrollController = ScrollController();
 
   @override
+  /// Inițializează starea widget-ului și resursele necesare.
   void initState() {
     super.initState();
+
     registerArrowKeyScrolling();
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowDown,
       _scrollController,
     );
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowUp,
       _scrollController,
@@ -34,13 +40,17 @@ class _AchievementsScreenState extends State<AchievementsScreen>
   }
 
   @override
+  /// Eliberează resursele și ascultătorii folosiți de widget.
   void dispose() {
     unregisterArrowKeyScrolling();
+
     _scrollController.dispose();
+
     super.dispose();
   }
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     final unlockedIds = GameState.unlockedAchievements.map((a) => a.id).toSet();
     final allAchievements = GameState.achievements.values.toList();
@@ -58,6 +68,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
         itemBuilder: (context, index) {
           final achievement = allAchievements[index];
           final isUnlocked = unlockedIds.contains(achievement.id);
+
           return _buildAchievementCard(achievement, isUnlocked);
         },
       ),
@@ -94,6 +105,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                 color: color,
               ),
             ),
+
             Text(
               isUnlocked ? 'Unlocked' : 'Locked',
               style: TextStyle(

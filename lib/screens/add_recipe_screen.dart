@@ -18,9 +18,11 @@ class AddRecipeScreen extends StatefulWidget {
   const AddRecipeScreen({super.key, required this.userId});
 
   @override
+  /// Creează obiectul de stare asociat acestui widget.
   State<AddRecipeScreen> createState() => _AddRecipeScreenState();
 }
 
+/// Clasa _AddRecipeScreenState encapsulează datele sau comportamentul asociate acestei entități.
 class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrolling<AddRecipeScreen> {
   final _formKey = GlobalKey<FormState>();
 
@@ -43,13 +45,17 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
   double _difficulty = 1.0;
 
   @override
+  /// Inițializează starea widget-ului și resursele necesare.
   void initState() {
     super.initState();
+
     registerArrowKeyScrolling();
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowDown,
       _scrollController,
     );
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowUp,
       _scrollController,
@@ -57,18 +63,26 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
   }
 
   @override
+  /// Eliberează resursele și ascultătorii folosiți de widget.
   void dispose() {
     unregisterArrowKeyScrolling();
+
     _scrollController.dispose();
+
     _titleController.dispose();
+
     _descriptionController.dispose();
+
     _instructionsController.dispose();
+
     _prepTimeController.dispose();
+
     _servingsController.dispose();
     super.dispose();
   }
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -103,6 +117,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   return null;
                 },
               ),
+
               const SizedBox(height: 16),
 
               // Description
@@ -121,6 +136,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   return null;
                 },
               ),
+
               const SizedBox(height: 16),
 
               // Ingredients section
@@ -128,6 +144,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                 'Ingredients',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
+
               const SizedBox(height: 8),
 
               // Add ingredient button
@@ -140,12 +157,14 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   foregroundColor: Colors.white,
                 ),
               ),
+
               const SizedBox(height: 8),
 
               // Ingredients list
               ..._ingredientItems.asMap().entries.map((entry) {
                 final index = entry.key;
                 final item = entry.value;
+
                 return _buildIngredientItem(index, item);
               }),
 
@@ -157,6 +176,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                     style: TextStyle(color: Colors.grey),
                   ),
                 ),
+
               const SizedBox(height: 16),
 
               // Instructions
@@ -175,6 +195,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   return null;
                 },
               ),
+
               const SizedBox(height: 16),
 
               // Recipe metadata
@@ -182,6 +203,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                 'Recipe Details',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
+
               const SizedBox(height: 8),
 
               // Row for prep time and servings
@@ -208,7 +230,9 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                       },
                     ),
                   ),
+
                   const SizedBox(width: 16),
+
                   Expanded(
                     child: TextFormField(
                       controller: _servingsController,
@@ -232,6 +256,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   ),
                 ],
               ),
+
               const SizedBox(height: 16),
 
               // Category
@@ -251,6 +276,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   setState(() => _selectedCategory = value!);
                 },
               ),
+
               const SizedBox(height: 16),
 
               // Difficulty
@@ -258,6 +284,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                 'Difficulty: ${_difficulty.toStringAsFixed(1)}',
                 style: const TextStyle(fontSize: 16),
               ),
+
               Slider(
                 value: _difficulty,
                 min: 1.0,
@@ -268,6 +295,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   setState(() => _difficulty = value);
                 },
               ),
+
               const SizedBox(height: 24),
 
               // Submit button
@@ -344,6 +372,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   icon: const Icon(Icons.delete, color: Colors.red),
                   onPressed: () => _removeIngredientItem(index),
                 ),
+
                 const SizedBox(width: 12),
 
                 // Ingredient name
@@ -364,6 +393,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                     },
                   ),
                 ),
+
                 const SizedBox(width: 12),
 
                 // Category dropdown
@@ -391,10 +421,13 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                 ),
               ],
             ),
+
             const SizedBox(height: 12),
+
             Row(
               children: [
                 const SizedBox(width: 48),
+
                 const SizedBox(width: 12),
                 // Quantity amount
                 Expanded(
@@ -418,6 +451,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                     },
                   ),
                 ),
+
                 const SizedBox(width: 12),
                 // Quantity unit
                 Expanded(

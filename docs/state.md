@@ -7,6 +7,24 @@ Update it at the end of a work session. Delete what is finished.
 
 ## In progress
 
+- Recipe matching performance fix (implemented, uncommitted): the recipes
+  screen used to recompute every recipe's match percentage 3-4 times per
+  rebuild (filter, sort comparator per comparison, stats banner, each card),
+  each time scanning the selected-ingredient List — fine at 18 recipes,
+  seconds of jank per keystroke at the 10k-recipe target. Now
+  RecipeMatcher.calculateMatchPercentages computes all scores in one pass
+  (user ingredients converted to a Set once, Recipe.calculateMatchPercentageFromSet
+  does O(1) lookups), findMatchingRecipesFromScores filters+sorts from those
+  scores, getMatchingStatsFromScores derives the banner stats from them, and
+  the SliverList cards read matchScores[recipe]. Old list-based methods kept
+  for the other callers (recipe detail screen calls once per view).
+  New tests in test/recipe_matcher_scores_test.dart (6 tests: score equality
+  with the legacy path, identical sort order at thresholds 0.0-1.0,
+  threshold filtering, stats equality, empty-list handling).
+  flutter analyze: no issues. flutter test: 90/90. Device check pending:
+  recipes screen behaves as before (scores, order, stats banner) with many
+  selected ingredients.
+
 - Fraction quantities in the Add Recipe form (implemented, uncommitted): the
   Amount box now uses the full keyboard (the numeric keyboard has no "/" key,
   so fractions were untypeable on phones), a validator accepts plain numbers

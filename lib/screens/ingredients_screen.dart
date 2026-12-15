@@ -15,6 +15,7 @@ import '../widgets/arrow_key_scrolling.dart';
 /// This version has a game-like appearance with animations and visual feedback.
 class IngredientsScreen extends StatefulWidget {
   final List<String> selectedIngredientIds;
+
   final Function(List<String>) onIngredientsChanged;
 
   /// Whether this tab is the selected one. Screens in the IndexedStack stay
@@ -29,9 +30,11 @@ class IngredientsScreen extends StatefulWidget {
   });
 
   @override
+  /// Creează obiectul de stare asociat acestui widget.
   State<IngredientsScreen> createState() => _IngredientsScreenState();
 }
 
+/// Clasa _IngredientsScreenState encapsulează datele sau comportamentul asociate acestei entități.
 class _IngredientsScreenState extends State<IngredientsScreen>
     with ArrowKeyScrolling<IngredientsScreen> {
   late List<String> _selectedIngredientIds;
@@ -45,26 +48,33 @@ class _IngredientsScreenState extends State<IngredientsScreen>
   final Map<String, bool> _animateIngredient = {};
 
   @override
+  /// Inițializează starea widget-ului și resursele necesare.
   void initState() {
     super.initState();
     _selectedIngredientIds = List.from(widget.selectedIngredientIds);
+
     registerArrowKeyScrolling();
+
     bindInputFocusNode(_searchFocusNode);
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowRight,
       _categoryScrollController,
       step: 120,
     );
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowLeft,
       _categoryScrollController,
       step: 120,
     );
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowDown,
       _scrollController,
       step: 150,
     );
+
     mapArrowKeyToScrollable(
       LogicalKeyboardKey.arrowUp,
       _scrollController,
@@ -73,6 +83,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
   }
 
   @override
+  /// Reacționează la modificarea proprietăților widget-ului.
   void didUpdateWidget(IngredientsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     arrowKeysActive = widget.isActive;
@@ -84,12 +95,18 @@ class _IngredientsScreenState extends State<IngredientsScreen>
   }
 
   @override
+  /// Eliberează resursele și ascultătorii folosiți de widget.
   void dispose() {
     unregisterArrowKeyScrolling();
+
     unbindInputFocusNode();
+
     _searchFocusNode.dispose();
+
     _scrollController.dispose();
+
     _categoryScrollController.dispose();
+
     super.dispose();
   }
 
@@ -117,6 +134,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
       0.0,
       controller.position.maxScrollExtent,
     );
+
     controller.animateTo(
       target,
       duration: const Duration(milliseconds: 150),
@@ -181,6 +199,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
   int get _selectedCount => _selectedIngredientIds.length;
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     final filteredIngredients = _getFilteredIngredients();
     final categories = SampleData.getIngredientCategories();
@@ -284,7 +303,9 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Icon(Icons.all_inclusive, size: 16),
+
                                         SizedBox(width: 4),
+
                                         Text('All'),
                                       ],
                                     ),
@@ -366,7 +387,9 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                               color: Colors.white,
                               size: 20,
                             ),
+
                             const SizedBox(width: 8),
+
                             Text(
                               _selectedCount == 0
                                   ? 'Collect ingredients to unlock recipes!'
@@ -384,6 +407,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                   ],
                 ),
               ),
+
               SliverPadding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,

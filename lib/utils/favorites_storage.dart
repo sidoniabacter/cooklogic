@@ -24,7 +24,9 @@ class FavoritesStorage {
   static Future<void> addFavorite(String userId, String recipeId) async {
     final favorites = await getFavorites(userId);
     if (favorites.contains(recipeId)) return;
+
     favorites.add(recipeId);
+
     await _saveFavorites(userId, favorites);
   }
 
@@ -32,6 +34,7 @@ class FavoritesStorage {
   static Future<void> removeFavorite(String userId, String recipeId) async {
     final favorites = await getFavorites(userId);
     if (!favorites.remove(recipeId)) return;
+
     await _saveFavorites(userId, favorites);
   }
 
@@ -41,10 +44,13 @@ class FavoritesStorage {
     final favorites = await getFavorites(userId);
     if (favorites.contains(recipeId)) {
       favorites.remove(recipeId);
+
       await _saveFavorites(userId, favorites);
       return false;
     }
+
     favorites.add(recipeId);
+
     await _saveFavorites(userId, favorites);
     return true;
   }
@@ -54,10 +60,7 @@ class FavoritesStorage {
   /// Used when a favorited recipe is deleted everywhere.
   static Future<void> removeRecipeFromAllFavorites(String recipeId) async {
     final prefs = await SharedPreferences.getInstance();
-    final keys = prefs
-        .getKeys()
-        .where((key) => key.startsWith(_favoritesKeyPrefix))
-        .toList();
+    final keys = prefs.getKeys().where((key) => key.startsWith(_favoritesKeyPrefix)).toList();
     for (final key in keys) {
       final favorites = prefs.getStringList(key) ?? [];
       if (favorites.remove(recipeId)) {

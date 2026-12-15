@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'dart:convert';
 
 import '../models/user.dart';
@@ -32,7 +33,9 @@ class UserStorage {
     } else {
       users.add(user);
     }
+
     await saveAllUsers(users);
+
     await saveCurrentUserId(user.id);
   }
 
@@ -60,6 +63,7 @@ class UserStorage {
   static Future<User?> loadCurrentUser() async {
     final userId = await loadCurrentUserId();
     if (userId == null) return null;
+
     return loadUser(userId);
   }
 
@@ -92,12 +96,13 @@ class UserStorage {
   static Future<void> deleteUser(String userId) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('$_usersKeyPrefix$userId');
-    
+
     // Remove from all users list if present
     final allUsers = await loadAllUsers();
     final filteredUsers = allUsers.where((u) => u.id != userId).toList();
+
     await saveAllUsers(filteredUsers);
-    
+
     // If this was the current user, clear it
     final currentUserId = await loadCurrentUserId();
     if (currentUserId == userId) {

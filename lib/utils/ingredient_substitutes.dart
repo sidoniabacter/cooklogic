@@ -91,8 +91,7 @@ class IngredientSubstitutes {
   ///
   /// Returns true if substitutes exist, false otherwise
   static bool hasSubstitutes(String ingredientId) {
-    return _substitutionMap.containsKey(ingredientId) && 
-           _substitutionMap[ingredientId]!.isNotEmpty;
+    return _substitutionMap.containsKey(ingredientId) && _substitutionMap[ingredientId]!.isNotEmpty;
   }
 
   /// Gets substitutes for a list of missing ingredients
@@ -104,14 +103,14 @@ class IngredientSubstitutes {
     List<Ingredient> missingIngredients,
   ) {
     final result = <Ingredient, List<Ingredient>>{};
-    
+
     for (final ingredient in missingIngredients) {
       final substitutes = getSubstituteIngredients(ingredient.id);
       if (substitutes.isNotEmpty) {
         result[ingredient] = substitutes;
       }
     }
-    
+
     return result;
   }
 
@@ -122,7 +121,7 @@ class IngredientSubstitutes {
   /// Returns true if ALL missing ingredients have at least one substitute
   static bool allMissingHaveSubstitutes(List<Ingredient> missingIngredients) {
     if (missingIngredients.isEmpty) return true; // Already have all ingredients
-    
+
     // Check if ALL missing ingredients have substitutes
     return missingIngredients.every((ingredient) => hasSubstitutes(ingredient.id));
   }
