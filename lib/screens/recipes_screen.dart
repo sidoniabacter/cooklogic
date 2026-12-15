@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/sample_data.dart';
+import '../theme/game_theme.dart';
 import '../models/recipe.dart';
 import '../utils/recipe_matcher.dart';
 import '../utils/game_state.dart';
@@ -148,12 +149,12 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFFFE0B2), Color(0xFFFFF081)],
+                            colors: [GameTheme.orange100, GameTheme.tintLemon],
                           ),
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.orange.withValues(alpha: 0.3),
+                              color: GameTheme.orange500.withValues(alpha: 0.3),
                               blurRadius: 8,
                               offset: const Offset(0, 4),
                             ),
@@ -166,7 +167,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.orange,
+                                color: GameTheme.orange500,
                               ),
                             ),
 
@@ -178,7 +179,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                 _buildStatItem(
                                   Icons.kitchen,
                                   '${widget.selectedIngredientIds.length} Ingredients',
-                                  Colors.red,
+                                  GameTheme.accentColor,
                                 ),
 
                                 _buildStatItem(
@@ -190,7 +191,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                 _buildStatItem(
                                   Icons.star,
                                   '${stats['exactMatches']} Perfect',
-                                  Colors.deepOrange,
+                                  GameTheme.deepOrange500,
                                 ),
                               ],
                             ),
@@ -209,13 +210,13 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                 _buildStatItem(
                                   Icons.monetization_on,
                                   '${GameState.points} XP',
-                                  Colors.deepOrange,
+                                  GameTheme.deepOrange500,
                                 ),
 
                                 _buildStatItem(
                                   Icons.emoji_events,
                                   '${GameState.unlockedAchievements.length} Badges',
-                                  Colors.red,
+                                  GameTheme.accentColor,
                                   onTap: () {
                                     Navigator.pushNamed(
                                       context,
@@ -238,10 +239,10 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                       ),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.orange.shade50,
+                          color: GameTheme.orange50,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: Colors.orange.shade200,
+                            color: GameTheme.orange200,
                             width: 2,
                           ),
                         ),
@@ -293,10 +294,10 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.orange.shade50,
+                          color: GameTheme.orange50,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: Colors.orange.shade200,
+                            color: GameTheme.orange200,
                             width: 1,
                           ),
                         ),
@@ -311,7 +312,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                     '🎯 Min Match',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Colors.orange,
+                                      color: GameTheme.orange500,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -322,8 +323,8 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                     max: 1.0,
                                     divisions: 10,
                                     label: '${(_minMatchThreshold * 100).toStringAsFixed(0)}%',
-                                    activeColor: Colors.orange,
-                                    inactiveColor: Colors.orange.shade100,
+                                    activeColor: GameTheme.orange500,
+                                    inactiveColor: GameTheme.orange100,
                                     thumbColor: Colors.orange.shade700,
                                     onChanged: (value) {
                                       setState(() {
@@ -338,7 +339,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                             Container(
                               width: 1,
                               height: 40,
-                              color: Colors.orange.shade200,
+                              color: GameTheme.orange200,
                               margin: const EdgeInsets.symmetric(horizontal: 8),
                             ),
                             // Sort option
@@ -350,7 +351,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                     '🔽 Sort by',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Colors.orange,
+                                      color: GameTheme.orange500,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -404,7 +405,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                   : '😢 No recipes match your ingredients. Try lowering the match threshold.'
                             : '✨ ${filteredRecipes.length} recipe${filteredRecipes.length != 1 ? 's' : ''} found!',
                         style: TextStyle(
-                          color: filteredRecipes.isEmpty ? Colors.orange : Colors.green.shade700,
+                          color: filteredRecipes.isEmpty ? GameTheme.orange500 : Colors.green.shade700,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -425,7 +426,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                           Icon(
                             Icons.restaurant_menu,
                             size: 80,
-                            color: Colors.orange.shade300,
+                            color: GameTheme.orange300,
                           ),
 
                           const SizedBox(height: 16),
@@ -450,7 +451,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                 Navigator.pop(context);
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.orange,
+                                backgroundColor: GameTheme.orange500,
                                 foregroundColor: Colors.white,
                               ),
                             ),
@@ -589,7 +590,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
               offset: const Offset(0, 4),
             ),
           ],
-          border: isNew ? Border.all(color: Colors.orange.shade200, width: 2) : null,
+          border: isNew ? Border.all(color: GameTheme.orange200, width: 2) : null,
         ),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -605,11 +606,11 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                     height: 70,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFFFE0B2), Color(0xFFFFF081)],
+                        colors: [GameTheme.orange100, GameTheme.tintLemon],
                       ),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: Colors.orange.shade200,
+                        color: GameTheme.orange200,
                         width: 2,
                       ),
                     ),
@@ -638,7 +639,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
-                                  color: isNew ? Colors.orange.shade800 : Colors.black87,
+                                  color: isNew ? GameTheme.orange800 : Colors.black87,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -651,7 +652,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.orange,
+                                  color: GameTheme.orange500,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: const Text(
@@ -783,9 +784,9 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.orange.shade50,
+                            color: GameTheme.orange50,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.orange.shade200),
+                            border: Border.all(color: GameTheme.orange200),
                           ),
                           child: Text(
                             recipe.category,

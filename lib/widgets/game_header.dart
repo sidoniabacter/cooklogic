@@ -37,7 +37,7 @@ class _GameHeaderState extends State<GameHeader> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.orange,
+            color: GameTheme.orange500,
             blurRadius: 8,
             spreadRadius: 2,
             offset: Offset(0, 4),
@@ -218,7 +218,7 @@ class _GameHeaderState extends State<GameHeader> {
                       child: Container(
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [Colors.orange, Colors.yellow],
+                            colors: [GameTheme.orange500, GameTheme.yellow500],
                           ),
                         ),
                       ),
@@ -278,7 +278,7 @@ class _GameHeaderState extends State<GameHeader> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.kitchen, color: Colors.orange, size: 20),
+            const Icon(Icons.kitchen, color: GameTheme.orange500, size: 20),
 
             const SizedBox(width: 8),
 

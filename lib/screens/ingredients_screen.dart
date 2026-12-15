@@ -239,10 +239,10 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                       padding: const EdgeInsets.all(16.0),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.orange.shade50,
+                          color: GameTheme.orange50,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: Colors.orange.shade200,
+                            color: GameTheme.orange200,
                             width: 2,
                           ),
                         ),
@@ -316,8 +316,8 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                                         _selectedCategory = selected ? null : null;
                                       });
                                     },
-                                    backgroundColor: Colors.orange.shade50,
-                                    selectedColor: Colors.orange,
+                                    backgroundColor: GameTheme.orange50,
+                                    selectedColor: GameTheme.orange500,
                                     checkmarkColor: Colors.white,
                                     labelStyle: const TextStyle(
                                       color: Colors.black87,
@@ -339,8 +339,8 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                                           _selectedCategory = selected ? category : null;
                                         });
                                       },
-                                      backgroundColor: Colors.orange.shade50,
-                                      selectedColor: Colors.orange,
+                                      backgroundColor: GameTheme.orange50,
+                                      selectedColor: GameTheme.orange500,
                                       checkmarkColor: Colors.white,
                                       labelStyle: const TextStyle(
                                         color: Colors.black87,
@@ -374,7 +374,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.orange.withValues(alpha: 0.3),
+                              color: GameTheme.orange500.withValues(alpha: 0.3),
                               blurRadius: 4,
                               offset: const Offset(0, 2),
                             ),
@@ -436,11 +436,11 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                             side: BorderSide(
                               color: isSelected
                                   ? GameTheme.colorScheme.primary
-                                  : Colors.orange.shade100,
+                                  : GameTheme.orange100,
                               width: isSelected ? 3 : 1,
                             ),
                           ),
-                          color: isSelected ? Colors.orange.shade50 : Colors.white,
+                          color: isSelected ? GameTheme.orange50 : Colors.white,
                           child: ListTile(
                             leading: AnimatedContainer(
                               duration: const Duration(milliseconds: 300),
@@ -449,11 +449,11 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                                 shape: BoxShape.circle,
                                 color: isSelected
                                     ? GameTheme.colorScheme.primary
-                                    : Colors.orange.shade100,
+                                    : GameTheme.orange100,
                               ),
                               child: Icon(
                                 isSelected ? Icons.check : Icons.add,
-                                color: isSelected ? Colors.white : Colors.orange,
+                                color: isSelected ? Colors.white : GameTheme.orange500,
                                 size: 20,
                               ),
                             ),
@@ -461,7 +461,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                               ingredient.name,
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: isSelected ? Colors.orange.shade800 : Colors.black87,
+                                color: isSelected ? GameTheme.orange800 : Colors.black87,
                               ),
                             ),
                             subtitle: ingredient.category != null
@@ -476,7 +476,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                             trailing: Icon(
                               Icons.arrow_forward_ios,
                               size: 16,
-                              color: Colors.orange.shade400,
+                              color: GameTheme.orange400,
                             ),
                             onTap: () => _toggleIngredient(ingredient.id),
                             contentPadding: const EdgeInsets.symmetric(

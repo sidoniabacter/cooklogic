@@ -104,7 +104,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Log in to save favorites'),
-          backgroundColor: Colors.orange,
+          backgroundColor: GameTheme.orange500,
           duration: Duration(seconds: 1),
         ),
       );
@@ -124,7 +124,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
         content: Text(
           isFavorite ? '⭐ Recipe added to favorites!' : 'Recipe removed from favorites',
         ),
-        backgroundColor: Colors.orange,
+        backgroundColor: GameTheme.orange500,
         duration: const Duration(seconds: 1),
       ),
     );
@@ -218,7 +218,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.orange.withValues(alpha: 0.5),
+                    color: GameTheme.orange500.withValues(alpha: 0.5),
                     blurRadius: 12,
                     spreadRadius: 4,
                     offset: const Offset(0, 8),
@@ -236,12 +236,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: Colors.orange.shade200,
+                        color: GameTheme.orange200,
                         width: 4,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.orange.withValues(alpha: 0.3),
+                          color: GameTheme.orange500.withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
@@ -291,7 +291,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                         Icon(
                           _getCategoryIcon(widget.recipe.category),
                           size: 16,
-                          color: Colors.orange,
+                          color: GameTheme.orange500,
                         ),
 
                         const SizedBox(width: 6),
@@ -300,7 +300,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                           widget.recipe.category,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: Colors.orange.shade800,
+                            color: GameTheme.orange800,
                           ),
                         ),
                       ],
@@ -378,7 +378,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.orange.shade100),
+                      border: Border.all(color: GameTheme.orange100),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black12,
@@ -409,7 +409,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.orange.shade100),
+                      border: Border.all(color: GameTheme.orange100),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black12,
@@ -560,7 +560,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.orange.shade50,
+                                        color: GameTheme.orange50,
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
@@ -664,8 +664,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                                     sub.name,
                                                     style: const TextStyle(fontSize: 12),
                                                   ),
-                                                  backgroundColor: Colors.orange.shade50,
-                                                  selectedColor: Colors.orange,
+                                                  backgroundColor: GameTheme.orange50,
+                                                  selectedColor: GameTheme.orange500,
                                                   checkmarkColor: Colors.white,
                                                   labelStyle: const TextStyle(
                                                     color: Colors.black87,
@@ -716,7 +716,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.orange.shade100),
+                      border: Border.all(color: GameTheme.orange100),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black12,
@@ -755,7 +755,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
               ),
             );
           },
-          backgroundColor: Colors.orange,
+          backgroundColor: GameTheme.orange500,
           foregroundColor: Colors.white,
         ),
       ),

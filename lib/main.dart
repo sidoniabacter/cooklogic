@@ -198,7 +198,7 @@ class _IngredientsPageState extends State<IngredientsPage> {
               const SnackBar(
                 content: Text('⚠️ Select at least one ingredient first!'),
                 duration: Duration(seconds: 2),
-                backgroundColor: Colors.orange,
+                backgroundColor: GameTheme.orange500,
               ),
             );
             return;

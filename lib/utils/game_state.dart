@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/sample_data.dart';
+import '../theme/game_theme.dart';
 
 /// Game state manager for CookLogic
 ///
@@ -42,7 +43,7 @@ class GameState {
       description: 'Find a recipe with 100% ingredient match',
       points: 100,
       icon: Icons.emoji_events,
-      color: Colors.orange,
+      color: GameTheme.orange500,
     ),
     'five_recipes': Achievement(
       id: 'five_recipes',
@@ -66,7 +67,7 @@ class GameState {
       description: 'Find 3 breakfast recipes',
       points: 100,
       icon: Icons.egg,
-      color: Colors.yellow,
+      color: GameTheme.yellow500,
     ),
     'quick_cook': Achievement(
       id: 'quick_cook',
@@ -82,7 +83,7 @@ class GameState {
       description: 'Find a recipe with difficulty 4.0+',
       points: 150,
       icon: Icons.emoji_food_beverage,
-      color: Colors.red,
+      color: GameTheme.accentColor,
     ),
   };
 

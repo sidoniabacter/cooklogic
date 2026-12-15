@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/recipe.dart';
+import '../theme/game_theme.dart';
 import '../models/ingredient.dart';
 import '../data/sample_data.dart';
 import '../utils/game_state.dart';
@@ -153,7 +154,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                 icon: const Icon(Icons.add),
                 label: const Text('Add Ingredient'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange,
+                  backgroundColor: GameTheme.orange500,
                   foregroundColor: Colors.white,
                 ),
               ),
@@ -489,7 +490,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please add at least one ingredient'),
-          backgroundColor: Colors.orange,
+          backgroundColor: GameTheme.orange500,
         ),
       );
       return;

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/user.dart';
+import '../theme/game_theme.dart';
 import '../utils/game_state.dart';
 import '../utils/user_storage.dart';
 import '../widgets/arrow_key_scrolling.dart';
@@ -83,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
                       const Icon(
                         Icons.person,
                         size: 80,
-                        color: Colors.orange,
+                        color: GameTheme.orange500,
                       ),
 
                       const SizedBox(height: 20),
@@ -94,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Colors.orange,
+                          color: GameTheme.orange500,
                         ),
                       ),
 
@@ -140,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
                         child: ElevatedButton(
                           onPressed: _login,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.orange,
+                            backgroundColor: GameTheme.orange500,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),

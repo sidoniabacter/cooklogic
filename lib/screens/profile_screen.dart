@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/recipe.dart';
+import '../theme/game_theme.dart';
 import '../models/user.dart';
 import '../data/sample_data.dart';
 import '../utils/favorites_storage.dart';
@@ -132,7 +133,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Colors.orange.shade400, Colors.orange.shade200],
+          colors: [GameTheme.orange400, GameTheme.orange200],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -269,8 +270,8 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
 
               Chip(
                 label: Text(recipe.category),
-                backgroundColor: Colors.orange.shade100,
-                labelStyle: const TextStyle(color: Colors.orange),
+                backgroundColor: GameTheme.orange100,
+                labelStyle: const TextStyle(color: GameTheme.orange500),
               ),
             ],
           ),
@@ -307,8 +308,8 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
 
                   Chip(
                     label: Text(recipe.category),
-                    backgroundColor: Colors.orange.shade100,
-                    labelStyle: const TextStyle(color: Colors.orange),
+                    backgroundColor: GameTheme.orange100,
+                    labelStyle: const TextStyle(color: GameTheme.orange500),
                   ),
 
                   IconButton(
@@ -361,9 +362,9 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
   /// Builds an information chip
   Widget _buildInfoChip(IconData icon, String label) {
     return Chip(
-      avatar: Icon(icon, size: 16, color: Colors.orange),
+      avatar: Icon(icon, size: 16, color: GameTheme.orange500),
       label: Text(label, style: const TextStyle(fontSize: 12)),
-      backgroundColor: Colors.orange.shade50,
+      backgroundColor: GameTheme.orange50,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
   }
@@ -378,7 +379,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
             'You can contribute up to 5 recipes. Delete one from your profile first.',
           ),
           duration: Duration(seconds: 2),
-          backgroundColor: Colors.orange,
+          backgroundColor: GameTheme.orange500,
         ),
       );
       return;

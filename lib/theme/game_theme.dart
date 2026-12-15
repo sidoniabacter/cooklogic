@@ -86,15 +86,15 @@ class GameTheme {
         fillColor: Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.orange.shade200),
+          borderSide: BorderSide(color: GameTheme.orange200),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.orange.shade200, width: 2),
+          borderSide: BorderSide(color: GameTheme.orange200, width: 2),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.orange.shade400, width: 3),
+          borderSide: BorderSide(color: GameTheme.orange400, width: 3),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -163,4 +163,42 @@ class GameTheme {
 
   /// Color for stars
   static const Color starColor = Color(0xFFFFEB3B);
+
+  // Tier 1 (Sunset Orange) palette values, usable in const expressions.
+  // These mirror the Material colors the screens used before centralization,
+  // so the app looks exactly as before.
+
+  /// Brand primary, same as [colorScheme]'s primary
+  static const Color primaryColor = Color(0xFFFF6B35);
+
+  /// Brand secondary, same as [colorScheme]'s secondary
+  static const Color secondaryColor = Color(0xFFFFA726);
+
+  /// Decorative red for highlights (badges, stat icons)
+  static const Color accentColor = Color(0xFFF44336);
+
+  /// Mid orange (the classic Material orange the screens used directly)
+  static const Color orange500 = Color(0xFFFF9800);
+
+  /// Bright yellow (the classic Material yellow the screens used directly)
+  static const Color yellow500 = Color(0xFFFFEB3B);
+
+  /// Deep orange (the classic Material deep orange the screens used directly)
+  static const Color deepOrange500 = Color(0xFFFF5722);
+
+  /// Orange tints, matching Material orange shades
+  static const Color orange50 = Color(0xFFFFF3E0);
+  static const Color orange100 = Color(0xFFFFE0B2);
+  static const Color orange200 = Color(0xFFFFCC80);
+  static const Color orange300 = Color(0xFFFFB74D);
+  static const Color orange400 = Color(0xFFFFA726);
+  static const Color orange700 = Color(0xFFF57C00);
+  static const Color orange800 = Color(0xFFEF6C00);
+
+  /// Light lemon tint used in card gradients
+  static const Color tintLemon = Color(0xFFFFF081);
+
+  /// Page background gradient, top and bottom
+  static const Color bgTop = Color(0xFFFFF8E1);
+  static const Color bgBottom = Color(0xFFFFECB3);
 }

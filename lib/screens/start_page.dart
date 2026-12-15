@@ -60,7 +60,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFFFFF8E1), Color(0xFFFFECB3)],
+            colors: [GameTheme.bgTop, GameTheme.bgBottom],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -88,13 +88,13 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: const LinearGradient(
-                              colors: [Colors.orange, Colors.yellow],
+                              colors: [GameTheme.orange500, GameTheme.yellow500],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.orange.withValues(alpha: 0.5),
+                                color: GameTheme.orange500.withValues(alpha: 0.5),
                                 blurRadius: 20,
                                 spreadRadius: 5,
                                 offset: const Offset(0, 0),
@@ -134,11 +134,11 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                         fontWeight: FontWeight.bold,
                         foreground: Paint()
                           ..shader = const LinearGradient(
-                            colors: [Colors.orange, Colors.yellow, Colors.red],
+                            colors: [GameTheme.orange500, GameTheme.yellow500, GameTheme.accentColor],
                           ).createShader(const Rect.fromLTWH(0, 0, 200, 100)),
                         shadows: [
                           Shadow(
-                            color: Colors.orange.withValues(alpha: 0.5),
+                            color: GameTheme.orange500.withValues(alpha: 0.5),
                             offset: const Offset(0, 4),
                             blurRadius: 8,
                           ),
@@ -175,7 +175,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.orange.withValues(alpha: 0.2),
+                            color: GameTheme.orange500.withValues(alpha: 0.2),
                             blurRadius: 8,
                             spreadRadius: 2,
                             offset: const Offset(0, 4),
@@ -238,7 +238,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.orange.withValues(alpha: 0.5),
+                              color: GameTheme.orange500.withValues(alpha: 0.5),
                               blurRadius: 12,
                               spreadRadius: 2,
                               offset: const Offset(0, 6),
@@ -288,7 +288,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                           child: Icon(
                             Icons.star,
                             size: 20,
-                            color: Colors.orange.shade300,
+                            color: GameTheme.orange300,
                           ),
                         );
                       }),
@@ -322,7 +322,7 @@ class FeatureChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.orange.withValues(alpha: 0.2),
+              color: GameTheme.orange500.withValues(alpha: 0.2),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -331,7 +331,7 @@ class FeatureChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: Colors.orange, size: 18),
+            Icon(icon, color: GameTheme.orange500, size: 18),
 
             const SizedBox(width: 6),
 
