@@ -19,9 +19,34 @@ import 'data/sample_data.dart';
 ///
 /// CookLogic is a recipe app that helps users find recipes they can make
 /// with the ingredients they have on hand. This version has a game-like theme!
-void main() {
-  runApp(const CookLogicApp());
-}
+
+///DEBUG: COLOR PALETTE PREVIEW
+
+//void main() {
+// DEBUG: temporary XP boost to preview the Basil & Herb palette — green
+// GameState.addPoints(9999);
+// GameTheme.syncLevel(GameState.level);
+
+// runApp(const CookLogicApp());
+
+//Debug temporary for Tomato Herb (red)
+// GameState.addPoints(44999);
+// GameTheme.syncLevel(GameState.level);
+
+// runApp(const CookLogicApp());
+
+// //Debug temporary for Ceramic Tile (blue)
+// GameState.addPoints(189999);
+// GameTheme.syncLevel(GameState.level);
+
+// runApp(const CookLogicApp());
+
+// //Debug temporary for Saffron Gold (yellow)
+// GameState.addPoints(434999);
+// GameTheme.syncLevel(GameState.level);
+
+// runApp(const CookLogicApp());
+//}
 
 /// The root widget for the CookLogic application
 class CookLogicApp extends StatefulWidget {

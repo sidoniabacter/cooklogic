@@ -562,3 +562,9 @@ analyze` only reports zero deprecation notices with this import, not the
 - Decision: Centralize all decorative colors in GameTheme and switch the palette through five rank tiers as the player levels up (Sunset Orange levels 1-4, Basil & Herb 5-9, Tomato Harvest 10-19, Ceramic Tile 20-29, Saffron Gold 30+).
 - Why: Gives visible long-term progression reward without new screens; tier 1 is byte-identical to the previous orange look, so nothing changes for new players. Costs one static palette lookup per rebuild and a listener in main.dart.
 - Rejected: A per-widget Theme inherited widget (bigger refactor of every screen for the same effect); dark palettes (the user dislikes dark colors); letting semantic colors (match-percentage scale, delete icons, warnings) change with the rank, because those meanings must stay recognizable.
+
+## 2026-12-15: Kitchen rank colors change with player level
+
+- Decision: Centralize all decorative colors in GameTheme and switch the palette through five rank tiers as the player levels up (Sunset Orange levels 1-4, Basil & Herb 5-9, Tomato Harvest 10-19, Ceramic Tile 20-29, Saffron Gold 30+).
+- Why: Gives a visible long-term progression reward without new screens or new dependencies; the palette is defined once per tier in one file, so future color changes are one-line edits. Costs a static palette lookup per rebuild and one listener in main.dart.
+- Rejected: A per-widget inherited Theme (bigger refactor of every screen for the same effect); dark palettes (the user dislikes dark colors); olive tones (rejected during palette selection); a manual color toggle (the rank must follow the saved level only); letting semantic colors (match-percentage scale, delete icons, missing-ingredient warnings) change with the rank, because those meanings must stay recognizable. Tier 1 was first spec'd with a gold accent, but the user chose gold #FFD54F explicitly over keeping the current red, so the spec and code now agree.
