@@ -38,7 +38,7 @@ flutter test
 ```
 
 `flutter test` runs the widget tests in `test/`. Details and rules for saying
-"it works" live in `docs/testing.md`.
+"it works" live in [Implementation](docs/IMPLEMENTATION.md).
 
 ## Repository map
 
@@ -46,18 +46,21 @@ flutter test
 | -------------------- | ---------------------------------------------------------- |
 | `lib/`               | The Flutter app source (`main.dart` is the entry point).   |
 | `test/`              | Flutter widget tests.                                      |
-| `docs/`              | Project documentation and feature specs.                   |
-| `docs/architecture.md` | The blueprint: folders, files, and how everything connects. |
+| `docs/`               | Canonical product, architecture and implementation docs.   |
+| `docs/PRODUCT.md`      | What the app does, who it serves, and required behavior.   |
+| `docs/ARCHITECTURE.md` | The blueprint: folders, state, data flow and boundaries.   |
+| `docs/IMPLEMENTATION.md` | Setup, status, workflow, conventions and verification. |
 | `.agents/skills/`    | Project-specific agent skills.                             |
 | `pubspec.yaml`       | Package configuration and dependencies.                   |
 | `android/`, `ios/`, `linux/`, `macos/`, `web/`, `windows/` | Flutter platform folders. |
 
 `lib/` itself is organized into `models/`, `data/`, `screens/`, `widgets/`,
-`theme/`, and `utils/` — see `docs/architecture.md` for what each part does
-and how data and navigation flow between them.
+`theme/`, and `utils/` — see [Architecture](docs/ARCHITECTURE.md) for what
+each part does and how data and navigation flow between them.
 
 ## Agent documentation
 
-This repository is set up for AI coding agents: `AGENTS.md` is the entry point
-and `docs/` holds the project's memory (state, rules, decisions, specs). See
-`AGENTS.md` for the reading order.
+This repository is set up for AI coding agents: `AGENTS.md` is the entry point.
+The canonical project documentation is in `docs/PRODUCT.md`,
+`docs/ARCHITECTURE.md` and `docs/IMPLEMENTATION.md`. Historical and
+human-maintained records remain in `docs/ai-log.md` and `docs/decisions.md`.

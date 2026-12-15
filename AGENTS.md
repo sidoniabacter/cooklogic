@@ -1,30 +1,36 @@
 # CookLogic
 
-CookLogic project: an app that can create recipes with the ingredients a person has right there on hand. This app will be made in plain Flutter and Dart. Do not add libraries, give me the plan first.
+CookLogic is a plain Flutter and Dart recipe app. It finds recipes from the
+ingredients a user has available and adds game-like progress, achievements,
+favorites and recipe contributions.
 
-## Project rules
+Do not add dependencies without explicit approval. Read the relevant canonical
+documentation before changing the project.
 
-- Build the app with Flutter and Dart.
-- Do not add dependencies without approval; describe the plan first.
+## Reading order
 
-## Structure
+1. `docs/IMPLEMENTATION.md` for setup, status, conventions, testing and workflow.
+2. `docs/PRODUCT.md` for behavior, scope and acceptance requirements.
+3. `docs/ARCHITECTURE.md` before structural or cross-file code changes.
+4. `docs/decisions.md` before reopening an existing decision.
+5. `docs/ai-log.md` when relevant. Never edit this file.
 
-- `lib/`: Flutter app source; `main.dart` is the app entry point.
-- `test/`: Flutter and Dart widget tests.
-- `android/`, `ios/`, `linux/`, `macos/`, `web/`, `windows/`: Flutter platform folders.
-- `docs/`: project documentation and feature specifications.
-- `.agents/skills/`: project-specific agent skills.
-- `pubspec.yaml`: Flutter package configuration and dependencies.
+## Hard rules
 
-## Where to look
+- Never edit `docs/ai-log.md`.
+- Never change or skip a test to make it pass.
+- Never add a dependency without asking first.
+- Never put secrets, passwords, API keys or tokens in the repository or prompt.
+- Present a plan and wait for human approval before implementation, refactors
+  or bug fixes.
+- Complete the smallest relevant checks and report exactly what passed or
+  remained unverified.
 
-- `docs/state.md`: first, in every session.
-- `docs/hard-rules.md`: before changing any file.
-- `docs/dev-environment.md`: when asked how to start the project.
-- `docs/testing.md`: before saying something works.
-- `docs/architecture.md`: before structural changes.
-- `docs/conventions.md`: before writing code or committing.
-- `docs/workflow.md`: before opening a pull request or release.
-- `docs/decisions.md`: before reopening a decision.
-- `docs/specs/`: read the relevant specification before building a feature.
-- `docs/ai-log.md`: read it when relevant; never edit it.
+## Repository map
+
+- `lib/` — application source.
+- `test/` — Flutter and Dart tests.
+- `android/`, `ios/`, `linux/`, `macos/`, `web/`, `windows/` — platforms.
+- `docs/` — product, architecture, implementation and decision records.
+- `.agents/skills/` — project-specific agent workflows.
+- `pubspec.yaml` — package configuration.

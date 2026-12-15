@@ -455,7 +455,14 @@ analyze` only reports zero deprecation notices with this import, not the
   ripple through every caller for no behavior change, so the Set path was
   added alongside and the List version now delegates to it.
 
-2026-12-15: Use Romanian comments throughout lib/
-Decision: Write comments for functions and widgets in lib/ in Romanian, despite the existing English convention in docs/conventions.md.
-Why: This makes the code documentation clearer for Romanian-speaking maintainers. The cost is temporarily overriding the project's documented English convention and increasing the amount of bilingual documentation in the repository.
-Rejected: Keeping comments entirely in English — it was not the preference explicitly chosen for this task. Leaving the comments unchanged — the existing request to document every function and widget would remain unresolved.
+# 2026-12-15: Use Romanian comments throughout lib/
+
+- Decision: Write comments for functions and widgets in lib/ in Romanian, despite the existing English convention in docs/conventions.md.
+- Why: This makes the code documentation clearer for Romanian-speaking maintainers. The cost is temporarily overriding the project's documented English convention and increasing the amount of bilingual documentation in the repository.
+- Rejected: Keeping comments entirely in English — it was not the preference explicitly chosen for this task. Leaving the comments unchanged — the existing request to document every function and widget would remain unresolved.
+
+# 2026-12-15: Consolidate canonical project documentation
+
+- Decision: Use docs/PRODUCT.md, docs/ARCHITECTURE.md, and docs/IMPLEMENTATION.md as the three canonical project documents, while keeping AGENTS.md, CLINE.md, MISTRAL.md, ANTIGRAVITY.md, README.md, docs/decisions.md, docs/ai-log.md, and .agents/skills/.
+- Why: A smaller documentation structure separates product requirements, technical architecture, and implementation workflow while reducing duplicated or scattered guidance. The trade-off is that older, specialized documents must be migrated and maintained in consolidated sections.
+- Rejected: Keeping every existing documentation file separate in docs/, because it increases navigation overhead and leaves overlapping instructions. Keeping docs/specs/ for routine feature specifications was also rejected in favor of documenting behavior in docs/PRODUCT.md.

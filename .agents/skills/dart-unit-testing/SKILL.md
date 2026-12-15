@@ -11,8 +11,8 @@ the implementation or the test to manufacture a green result.
 
 ## Procedure
 
-1. Read `AGENTS.md`, `docs/state.md`, `docs/hard-rules.md`, and
-   `docs/testing.md`. Inspect the relevant Dart function or widget, its
+1. Read `AGENTS.md`, `docs/IMPLEMENTATION.md`, `docs/ARCHITECTURE.md`,
+   and `docs/PRODUCT.md`. Inspect the relevant Dart function or widget, its
    callers, and the existing tests in `test/` before deciding how to test it.
 2. Use the project's existing test conventions (`flutter test`,
    `flutter_test` matchers, existing helpers, fakes, and fixture data). Do not
@@ -32,7 +32,7 @@ the implementation or the test to manufacture a green result.
    disguising them.
 6. Run the focused test first (for example, `flutter test
    test/<file>_test.dart`), then the project-required test/check commands in
-   `docs/testing.md`. Report exactly what passed, failed, or could not be run.
+   `docs/IMPLEMENTATION.md`. Report exactly what passed, failed, or could not be run.
    Do not claim behavior was verified by hand unless it was.
 
 ## Completion

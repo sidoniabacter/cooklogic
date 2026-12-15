@@ -15,8 +15,8 @@ for a plain-text request, mention, or suggestion to deploy.
 
 ## Procedure
 
-1. Read `AGENTS.md`, `docs/state.md`, `docs/hard-rules.md`,
-   `docs/workflow.md`, `docs/testing.md`, and `docs/conventions.md`. Inspect
+1. Read `AGENTS.md`, `docs/IMPLEMENTATION.md`, `docs/ARCHITECTURE.md`,
+   and `docs/PRODUCT.md`. Inspect
    the Git status and diff, the current branch and remote, and the
    repository's deployment configuration (for example a GitHub Actions
    workflow or GitHub Pages settings). Do not expose credentials or put
@@ -33,13 +33,13 @@ for a plain-text request, mention, or suggestion to deploy.
 4. Confirm the current branch is `main`. If it is not, stop and ask before
    switching branches or moving commits. Never force-push, bypass branch
    protections, or change repository settings.
-5. Run the checks required by `docs/testing.md`, confirm `flutter analyze`
+5. Run the checks required by `docs/IMPLEMENTATION.md`, confirm `flutter analyze`
    reports no issues when it is part of the documented checks, and build the
    web release with `flutter build web` to confirm it compiles. Inspect the
    final diff. If anything fails, stop without committing or pushing and
    report the failures.
 6. Stage only the intended files, create a commit following
-   `docs/conventions.md`, and push `main` to the configured remote. Do not
+   `docs/IMPLEMENTATION.md`, and push `main` to the configured remote. Do not
    amend existing commits.
 7. If a deployment pipeline is configured, wait for it to complete using the
    repository's available deployment status. If deployment fails, report the

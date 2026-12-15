@@ -1,103 +1,132 @@
-# Architecture
+# CookLogic - Architecture
 
-How the main parts connect. Read this before adding a module or changing how
-parts talk to each other. Describe the shape, not every file.
+Status: approved baseline. What the app does is in [PRODUCT.md](PRODUCT.md);
+build and verification instructions are in [IMPLEMENTATION.md](IMPLEMENTATION.md).
 
-## Parts
+## Constraints
 
-Every file under `lib/`, with its responsibility:
+- Use plain Flutter and Dart.
+- Do not add packages or plugins without explicit approval.
+- No state-management package; use `StatefulWidget`, `setState`, callbacks and
+  small static utilities.
+- Preserve the existing `material_ui` package import and SharedPreferences
+  persistence behavior.
+- Keep models, data, utilities and widgets separated as described below.
 
-```
+## Package use
+
+The existing dependency manifest uses:
+
+- `flutter`
+- `cupertino_icons`
+- `material_ui`
+- `shared_preferences`
+- `uuid`
+- `flutter_lints`
+
+Package changes require approval before editing `pubspec.yaml`.
+
+## Code layout
+
+```text
 lib/
-├── main.dart                     App entry point; owns selected-ingredient state and tab switching
-├── start_page.dart               Welcome screen; PLAY NOW navigates to /ingredients
-├── models/
-│   ├── ingredient.dart           Ingredient: id, name, optional category; JSON helpers
-│   └── recipe.dart               Recipe: required ingredients, match-percentage math,
-│                                 missing/available ingredient helpers, JSON helpers
-├── data/
-│   └── sample_data.dart          The single data source: 36 hardcoded ingredients and
-│                                 12 recipes, plus category/ID lookup helpers
-├── screens/
-│   ├── ingredients_screen.dart   Ingredient catalog: search, category chips, tap-to-select
-│   ├── recipes_screen.dart       Matched recipes: threshold slider, sort, search, stats banner
-│   └── recipe_detail_screen.dart One recipe: match %, shopping list, instructions
-├── widgets/
-│   └── game_header.dart          XP bar, level, points badge, achievement banner
-├── theme/
-│   └── game_theme.dart           GameTheme: Material 3 ThemeData, gradients, colors
-└── utils/
-    ├── game_state.dart           GameState: in-memory XP/level/achievements (static class)
-    └── recipe_matcher.dart       RecipeMatcher: filters, groups, and sorts recipes by match
+  main.dart                 App entry point and IngredientsPage state owner
+  start_page.dart           Welcome screen
+  data/
+    sample_data.dart        Hardcoded and runtime-restored app data
+  models/
+    ingredient.dart         Ingredient model
+    recipe.dart             Recipe model and matching helpers
+    user.dart               Local user model
+  screens/
+    ingredients_screen.dart Ingredient catalog and selection
+    recipes_screen.dart     Match results and recipe controls
+    recipe_detail_screen.dart One recipe, shopping list and substitutions
+    add_recipe_screen.dart  Recipe contribution form
+    login_screen.dart       Username-only local login
+    profile_screen.dart     Favorites and user actions
+    achievements_screen.dart Achievement catalog
+  theme/
+    game_theme.dart         Material 3 look and game colors
+  utils/
+    game_state.dart         Per-user XP and achievements
+    recipe_matcher.dart     Match filtering and sorting
+    recipe_storage.dart     Contributed recipe persistence
+    favorites_storage.dart  Per-user favorites persistence
+    user_storage.dart       Current and registered users
+    ingredient_substitutes.dart Known ingredient substitutions
+  widgets/
+    game_header.dart        XP, level and achievement display
+    arrow_key_scrolling.dart Shared desktop arrow-key behavior
+test/
+  *_test.dart               Unit and widget tests
 ```
 
-## How they connect
+## Startup and navigation
 
-### Startup and navigation
+`main()` runs `CookLogicApp`. `MaterialApp` owns named routes:
 
-`main()` → `CookLogicApp` (MaterialApp, applies `GameTheme.themeData`) →
-named route `/` → `StartPage`. `PLAY NOW` pushes `/ingredients`, which builds
-`IngredientsPage` from `main.dart`.
+- `/` - `StartPage`
+- `/login` - `LoginScreen`
+- `/ingredients` - `IngredientsPage`
+- `/profile` - `ProfileScreen`
+- `/add-recipe` - `AddRecipeScreen`
+- `/achievements` - `AchievementsScreen`
 
-`IngredientsPage` is the hub. It keeps two pieces of state:
+`IngredientsPage` owns `_selectedIngredientIds` and `_currentIndex`.
+Ingredients and Recipes stay mounted in an `IndexedStack`, while selection is
+passed downward and changed upward through callbacks. Navigation carries route
+arguments for user IDs and profile tab selection.
 
-- `_selectedIngredientIds` — the ingredient IDs the player has collected.
-- `_currentIndex` — which tab is visible (0 = ingredients, 1 = recipes),
-  switched by the bottom navigation bar or the `Find Recipes` action button.
-  The bar refuses the Recipes tab while nothing is selected.
+## Data flow
 
-Both screens stay alive inside an `IndexedStack`, so selection survives
-tab switches. They receive the selection downward, and report changes back up
-through the `onIngredientsChanged` callback — plain `setState` propagation,
-no state-management package.
+```text
+SharedPreferences
+  -> startup loaders
+  -> SampleData / GameState / user and favorites storage
 
-### Data flow
-
-```
-SampleData.ingredients ──→ IngredientsScreen (read-only catalog)
-                                  │  selection reported up via callback
-                                  ▼
-IngredientsPage (selectedIngredientIds) ──→ RecipesScreen
-                                  │                │
-                                  │                ▼
-                                  │        RecipeMatcher.findMatchingRecipes()
-                                  │        (filters + sorts SampleData.recipes)
-                                  │                │  tap on recipe card
-                                  │                ▼
-                                  │        GameState.completeRecipe()  ← XP awarded once per recipe
-                                  │        Navigator.push → RecipeDetailScreen
-                                  ▼
-                            GameHeader (reads GameState directly for XP/level/badges)
+IngredientsPage
+  -> IngredientsScreen
+  -> selected ingredient IDs
+  -> RecipesScreen
+  -> RecipeMatcher
+  -> RecipeDetailScreen
 ```
 
-Direction of dependencies: `screens` read `data`, call `utils`, and use
-`widgets`, `theme`, and `models`. `models` depend only on each other. `data`,
-`theme`, and `utils` do not import widgets or screens.
+Screens read `SampleData`, models and utilities. Utility classes should avoid
+depending on widgets or screens. Data and theme code should not own navigation
+or UI state.
 
-### Game state
+## State and persistence
 
-`GameState` is a static class, so it acts as one global in-memory object:
-points, level, completed recipes, and achievements. Points are awarded once
-per recipe (the `NEW` badge marks recipes not yet viewed). Nothing persists:
-closing the app resets XP, level, and achievements. Not every achievement is
-wired to its trigger yet — `ten_ingredients` is checked from ingredient
-selection counts (`IngredientsScreen` and `GameHeader` both call
-`GameState.checkIngredientCount`), while the count-based achievements
-(`five_recipes`, `quick_cook`, `breakfast_master`) are only evaluated inside
-`completeRecipe`.
+- `_selectedIngredientIds` belongs to `IngredientsPage`.
+- `_currentIndex` belongs to `IngredientsPage`.
+- `GameState` persists XP and achievements per user.
+- `SharedPreferences` stores registered users, the current user, favorites,
+  progress, contributed recipes and contributed ingredients.
+- `SampleData` holds built-in content and restores runtime contributions at
+  startup.
+- Model `fromJson` and `toJson` methods support saved and future-loaded data.
 
-## Data
+## Recipe matching
 
-All app data lives in `lib/data/sample_data.dart` as hardcoded tests/development
-content: ingredient IDs are string slugs (for example `egg`), and recipes
-reference them by `requiredIngredientIds`. The `SampleData` lookups
-(`findIngredientById`, `getIngredientCategories`, ...) are the intended access
-path; screens never mutate the lists. Player progress (selection, XP,
-achievements) lives only in memory, owned by `IngredientsPage` for selection
-and by `GameState` for XP. The `fromJson`/`toJson` methods on the models exist
-for future file or API loading but are unused today.
+Recipes compare required ingredient IDs against selected IDs. Match
+percentages are calculated once per rebuild using sets for constant-time
+lookups, then reused for filtering, sorting and aggregate statistics.
 
-## What does not belong here
+Ingredient quantities are stored as per-recipe strings. Legacy saved recipes
+remain valid when the optional quantity field is missing.
 
-How to start the project (docs/dev-environment.md) and why a choice was made
-(docs/decisions.md).
+## Keyboard behavior
+
+Desktop and web navigation uses `ArrowKeyScrolling` to map arrow keys to
+appropriate scroll controllers. Text fields are guarded so arrow keys continue
+editing text instead of scrolling the page.
+
+## Boundaries
+
+- Product requirements belong in `PRODUCT.md`.
+- Code structure and runtime dependencies belong here.
+- Setup commands, coding workflow and verification belong in
+  `IMPLEMENTATION.md`.
+- Unchanging historical reasons belong in `decisions.md`.
