@@ -193,6 +193,33 @@ or "no results" situations.
 - Favorites are stored separately for each user and are not capped.
 - Contributed recipes are capped at five per user.
 
+## Kitchen rank colors
+
+- The app's color palette changes automatically with the player's level as a
+  visible progression reward. There is no manual toggle.
+- Ranks, shown by name in the game header next to the level:
+  - Level 1-4, Sunset Orange: primary #FF6B35, secondary #FFA726,
+    background #FFF8E1 -> #FFECB3 (the colors currently implemented).
+  - Level 5-9, Basil & Herb: primary #66BB6A, secondary #A5D6A7,
+    background #F2FBF3 -> #D9F0DC.
+  - Level 10-19, Tomato Harvest: primary #E53935, secondary #EF9A9A,
+    background #FFF3F2 -> #FFDBD8.
+  - Level 20-29, Ceramic Tile: primary #4FC3F7, secondary #9EDCF9,
+    background #F0FAFE -> #D6F0FA.
+  - Level 30+, Saffron Gold: primary #EFB000, secondary #F5C542,
+    background #FFFDF2 -> #FFF0BF. On-primary text is dark brown #4E342E
+    for this rank only.
+- Each rank defines an accent for highlights: gold #FFD54F (tier 1),
+  tomato #E53935 (green, blue and gold ranks), herb green #66BB6A
+  (tomato rank).
+- What changes per rank: primary, secondary, accent, background gradient
+  and derived gradients/shadows. What never changes: error red, XP green,
+  coin gold, star yellow, the match-percentage scale, missing-ingredient
+  warnings and delete buttons.
+- The active rank is derived from the persisted level; it applies on app
+  start and immediately when the level increases. Changing rank never
+  resets or alters any persisted progress.
+
 ## Quality requirements
 
 - The app starts and remains usable on supported Flutter devices and browsers.
