@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/game_theme.dart';
 import '../widgets/arrow_key_scrolling.dart';
+import '../widgets/animations.dart';
 
 /// Start page for CookLogic - an app that creates recipes from available ingredients
 /// This version has a game-like theme!
@@ -75,107 +76,119 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // Game logo
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Outer ring
-                      Container(
-                        width: 150,
-                        height: 150,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: const LinearGradient(
-                            colors: [Colors.orange, Colors.yellow],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.orange.withValues(alpha: 0.5),
-                              blurRadius: 20,
-                              spreadRadius: 5,
-                              offset: const Offset(0, 0),
+                  StaggeredEntrance(
+                    index: 0,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Outer ring
+                        Container(
+                          width: 150,
+                          height: 150,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              colors: [Colors.orange, Colors.yellow],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
                             ),
-                          ],
-                        ),
-                      ),
-                      // Inner icon
-                      Container(
-                        width: 120,
-                        height: 120,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
-                        ),
-                        child: Center(
-                          child: Icon(
-                            Icons.restaurant_menu,
-                            size: 60,
-                            color: GameTheme.colorScheme.primary,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.orange.withValues(alpha: 0.5),
+                                blurRadius: 20,
+                                spreadRadius: 5,
+                                offset: const Offset(0, 0),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
+                        // Inner icon
+                        Container(
+                          width: 120,
+                          height: 120,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                          ),
+                          child: Center(
+                            child: Icon(
+                              Icons.restaurant_menu,
+                              size: 60,
+                              color: GameTheme.colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
 
                   const SizedBox(height: 32),
 
                   // Title with game effect
-                  Text(
-                    'CookLogic',
-                    style: TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.bold,
-                      foreground: Paint()
-                        ..shader = const LinearGradient(
-                          colors: [Colors.orange, Colors.yellow, Colors.red],
-                        ).createShader(const Rect.fromLTWH(0, 0, 200, 100)),
-                      shadows: [
-                        Shadow(
-                          color: Colors.orange.withValues(alpha: 0.5),
-                          offset: const Offset(0, 4),
-                          blurRadius: 8,
-                        ),
-                      ],
+                  StaggeredEntrance(
+                    index: 1,
+                    child: Text(
+                      'CookLogic',
+                      style: TextStyle(
+                        fontSize: 36,
+                        fontWeight: FontWeight.bold,
+                        foreground: Paint()
+                          ..shader = const LinearGradient(
+                            colors: [Colors.orange, Colors.yellow, Colors.red],
+                          ).createShader(const Rect.fromLTWH(0, 0, 200, 100)),
+                        shadows: [
+                          Shadow(
+                            color: Colors.orange.withValues(alpha: 0.5),
+                            offset: const Offset(0, 4),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 
                   const SizedBox(height: 16),
 
                   // Subtitle
-                  Text(
-                    'Create recipes with the ingredients you have on hand',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.grey.shade800,
-                      fontWeight: FontWeight.w500,
+                  StaggeredEntrance(
+                    index: 2,
+                    child: Text(
+                      'Create recipes with the ingredients you have on hand',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Colors.grey.shade800,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
 
                   const SizedBox(height: 24),
 
                   // Description
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.orange.withValues(alpha: 0.2),
-                          blurRadius: 8,
-                          spreadRadius: 2,
-                          offset: const Offset(0, 4),
+                  StaggeredEntrance(
+                    index: 3,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.orange.withValues(alpha: 0.2),
+                            blurRadius: 8,
+                            spreadRadius: 2,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Text(
+                        'Become a master chef! Collect ingredients, unlock recipes, and earn points as you discover delicious meals using what you already have in your kitchen.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 16,
+                          height: 1.5,
                         ),
-                      ],
-                    ),
-                    child: const Text(
-                      'Become a master chef! Collect ingredients, unlock recipes, and earn points as you discover delicious meals using what you already have in your kitchen.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 16,
-                        height: 1.5,
                       ),
                     ),
                   ),
@@ -183,69 +196,80 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                   const SizedBox(height: 40),
 
                   // Features list
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      FeatureChip(text: '⭐ Earn XP', icon: Icons.star),
+                  StaggeredEntrance(
+                    index: 4,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        FeatureChip(text: '⭐ Earn XP', icon: Icons.star),
 
-                      const SizedBox(width: 16),
+                        const SizedBox(width: 16),
 
-                      FeatureChip(text: '🏆 Achievements', icon: Icons.emoji_events),
-                    ],
+                        FeatureChip(text: '🏆 Achievements', icon: Icons.emoji_events),
+                      ],
+                    ),
                   ),
 
                   const SizedBox(height: 16),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      FeatureChip(text: '🎮 Game Mode', icon: Icons.games),
+                  StaggeredEntrance(
+                    index: 5,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        FeatureChip(text: '🎮 Game Mode', icon: Icons.games),
 
-                      const SizedBox(width: 16),
+                        const SizedBox(width: 16),
 
-                      FeatureChip(text: '👨‍🍳 Level Up', icon: Icons.emoji_food_beverage),
-                    ],
+                        FeatureChip(text: '👨‍🍳 Level Up', icon: Icons.emoji_food_beverage),
+                      ],
+                    ),
                   ),
 
                   const SizedBox(height: 40),
 
                   // Get Started button with game effect
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: GameTheme.buttonGradient,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.orange.withValues(alpha: 0.5),
-                          blurRadius: 12,
-                          spreadRadius: 2,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: ElevatedButton.icon(
-                      icon: const Icon(Icons.play_arrow, size: 28, color: Colors.white),
-                      label: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                        child: Text(
-                          'PLAY NOW',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                      ),
-                      onPressed: () {
-                        // Navigate to the main ingredients page
-                        Navigator.pushNamed(context, '/ingredients');
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
+                  StaggeredEntrance(
+                    index: 6,
+                    child: PressableScale(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: GameTheme.buttonGradient,
                           borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.orange.withValues(alpha: 0.5),
+                              blurRadius: 12,
+                              spreadRadius: 2,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: ElevatedButton.icon(
+                          icon: const Icon(Icons.play_arrow, size: 28, color: Colors.white),
+                          label: const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                            child: Text(
+                              'PLAY NOW',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                letterSpacing: 2,
+                              ),
+                            ),
+                          ),
+                          onPressed: () {
+                            // Navigate to the main ingredients page
+                            Navigator.pushNamed(context, '/ingredients');
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -254,18 +278,21 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                   const SizedBox(height: 24),
 
                   // Decorative elements
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(5, (index) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Icon(
-                          Icons.star,
-                          size: 20,
-                          color: Colors.orange.shade300,
-                        ),
-                      );
-                    }),
+                  StaggeredEntrance(
+                    index: 7,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(5, (index) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Icon(
+                            Icons.star,
+                            size: 20,
+                            color: Colors.orange.shade300,
+                          ),
+                        );
+                      }),
+                    ),
                   ),
                 ],
               ),
@@ -287,34 +314,36 @@ class FeatureChip extends StatelessWidget {
   @override
   /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.orange.withValues(alpha: 0.2),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: Colors.orange, size: 18),
-
-          const SizedBox(width: 6),
-
-          Text(
-            text,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
+    return PressableScale(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.orange.withValues(alpha: 0.2),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
             ),
-          ),
-        ],
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: Colors.orange, size: 18),
+
+            const SizedBox(width: 6),
+
+            Text(
+              text,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

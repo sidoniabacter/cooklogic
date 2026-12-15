@@ -7,6 +7,7 @@ import '../theme/game_theme.dart';
 import '../utils/favorites_storage.dart';
 import '../utils/user_storage.dart';
 import '../widgets/arrow_key_scrolling.dart';
+import '../widgets/animations.dart';
 
 /// Screen for displaying detailed information about a single recipe
 ///
@@ -177,10 +178,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                 shape: BoxShape.circle,
               ),
               child: _favoriteLoaded
-                  ? Icon(
-                      _isFavorite ? Icons.bookmark : Icons.bookmark_border,
-                      color: Colors.orange.shade700,
-                      size: 24,
+                  ? PopOnChange(
+                      // Iconul "sare" la fiecare comutare a favoritului
+                      trigger: _isFavorite ? 1 : 0,
+                      child: Icon(
+                        _isFavorite ? Icons.bookmark : Icons.bookmark_border,
+                        color: Colors.orange.shade700,
+                        size: 24,
+                      ),
                     )
                   : const SizedBox(
                       width: 24,
@@ -737,20 +742,22 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.emoji_food_beverage),
-        label: const Text('Start Cooking!'),
-        onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('🎉 Happy cooking! You earned points!'),
-              backgroundColor: Colors.green,
-              duration: const Duration(seconds: 2),
-            ),
-          );
-        },
-        backgroundColor: Colors.orange,
-        foregroundColor: Colors.white,
+      floatingActionButton: PressableScale(
+        child: FloatingActionButton.extended(
+          icon: const Icon(Icons.emoji_food_beverage),
+          label: const Text('Start Cooking!'),
+          onPressed: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('🎉 Happy cooking! You earned points!'),
+                backgroundColor: Colors.green,
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          },
+          backgroundColor: Colors.orange,
+          foregroundColor: Colors.white,
+        ),
       ),
     );
   }

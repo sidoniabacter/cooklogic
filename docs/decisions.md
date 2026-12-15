@@ -518,3 +518,35 @@ analyze` only reports zero deprecation notices with this import, not the
   every empty-state entry as "implemented" — rejected because only some
   states were verified in code, and the log must not claim unverified
   behavior.
+
+## 2026-12-15: Add app-wide one-shot animations with SDK-only widgets
+
+- Decision: Add polish animations across the app using only Flutter's built-in
+  APIs — new shared widgets in `lib/widgets/animations.dart`
+  (`StaggeredEntrance`, `PressableScale`, `PopOnChange`), an app-wide
+  `pageTransitionsTheme` in `GameTheme`, staggered slide-in entrances on the
+  Start, Ingredients, Recipes, Achievements and Login screens, an animated XP
+  bar plus points/ingredient-count pops and an animated achievement banner in
+  `GameHeader`, a favorite-icon pop and a press-scaled FAB on Recipe Detail —
+  with stagger delays implemented inside the animation controller (an
+  `Interval`), never with timers.
+- Why: The user asked for the app to "look interesting", and the only existing
+  animation was one `AnimatedContainer` in the ingredients list. Centralizing
+  the animations in one widgets file keeps the screens from each carrying
+  animation plumbing, and controller-internal delays mean `pumpAndSettle` in
+  the test suite always pumps to a settled state with no leftover timers. The
+  change also fixed a latent header bug: the XP progress bar was a fixed
+  `200 * progress` px inside a full-width bar, so it could never reach the
+  right edge on wide screens; it now fills a fraction of the bar. Cost: no
+  visual verification on a real device yet (only `flutter analyze` clean and
+  all 90 tests passing), and the entrance offsets/scale effects are small
+  design parameters that may need tuning after a hands-on look.
+- Rejected: Fade-in entrances for tappable content — a child at opacity 0 is
+  not hit-testable, and existing tests tap widgets (PLAY NOW, bookmark) right
+  after pumping, so entrances are slide-only; looping/infinite animations
+  (pulsing logo, shimmer) — they never settle and would hang `pumpAndSettle`
+  in `arrow_key_scroll_pages_test`, `category_bar_keyboard_test` and
+  `favorites_test`; a third-party animation package (e.g. flutter_animate) —
+  dependencies require explicit approval and the SDK's animation primitives
+  covered every effect needed; longer/flashier cascades — durations were kept
+  at 120–450 ms so the app stays responsive.

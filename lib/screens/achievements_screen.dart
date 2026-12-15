@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../utils/game_state.dart';
 import '../widgets/arrow_key_scrolling.dart';
+import '../widgets/animations.dart';
 
 /// Screen showing all achievements with their unlocked/locked state
 ///
@@ -69,7 +70,11 @@ class _AchievementsScreenState extends State<AchievementsScreen>
           final achievement = allAchievements[index];
           final isUnlocked = unlockedIds.contains(achievement.id);
 
-          return _buildAchievementCard(achievement, isUnlocked);
+          // Cardul alunecă în listă cu o întârziere eșalonată
+          return StaggeredEntrance(
+            index: index,
+            child: _buildAchievementCard(achievement, isUnlocked),
+          );
         },
       ),
     );

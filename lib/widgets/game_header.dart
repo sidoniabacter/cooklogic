@@ -2,20 +2,31 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/game_theme.dart';
 import '../utils/game_state.dart';
+import 'animations.dart';
 
 /// Game header widget that displays points, level, and achievements
 ///
-/// This creates a game-like header with XP bar, level, and points
-class GameHeader extends StatelessWidget {
+/// This creates a game-like header with XP bar, level, and points.
+/// The XP bar animates to its new value and the points/ingredient badges
+/// "pop" whenever their values change.
+class GameHeader extends StatefulWidget {
   final int selectedIngredientCount;
 
   const GameHeader({super.key, required this.selectedIngredientCount});
 
   @override
+  /// Creează obiectul de stare asociat acestui widget.
+  State<GameHeader> createState() => _GameHeaderState();
+}
+
+/// Clasa _GameHeaderState encapsulează datele sau comportamentul asociat
+/// acestei entități.
+class _GameHeaderState extends State<GameHeader> {
+  @override
   /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     // Update game state with ingredient count
-    GameState.checkIngredientCount(selectedIngredientCount);
+    GameState.checkIngredientCount(widget.selectedIngredientCount);
 
     return Container(
       decoration: const BoxDecoration(
@@ -61,7 +72,7 @@ class GameHeader extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Ingredient count
-          _buildIngredientCount(),
+          _buildIngredientCount(widget.selectedIngredientCount),
 
           // New achievements banner
           if (GameState.unlockedAchievements.isNotEmpty) ...[
@@ -111,45 +122,49 @@ class GameHeader extends StatelessWidget {
 
   /// Builds the points display
   Widget _buildPointsDisplay() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.monetization_on, color: GameTheme.coinColor, size: 24),
-
-          const SizedBox(width: 8),
-
-          Text(
-            '${GameState.points}',
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
+    // Badge-ul "sare" de fiecare dată când câștigă XP
+    return PopOnChange(
+      trigger: GameState.points,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black26,
+              blurRadius: 4,
+              offset: Offset(0, 2),
             ),
-          ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.monetization_on, color: GameTheme.coinColor, size: 24),
 
-          const SizedBox(width: 4),
+            const SizedBox(width: 8),
 
-          const Text(
-            'XP',
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey,
+            Text(
+              '${GameState.points}',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
             ),
-          ),
-        ],
+
+            const SizedBox(width: 4),
+
+            const Text(
+              'XP',
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -184,15 +199,32 @@ class GameHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
               ),
             ),
-            // Progress bar
-            Container(
-              height: 12,
-              width: 200 * progress,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Colors.orange, Colors.yellow],
+            // Progress bar: lățimea se animază spre noul progres
+            // (anterior era o lățime fixă de 200 * progres px, acum e
+            // o fracție din bara întreagă)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: SizedBox(
+                height: 12,
+                width: double.infinity,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: progress),
+                  duration: const Duration(milliseconds: 450),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, animatedProgress, _) {
+                    return FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: animatedProgress.clamp(0.0, 1.0),
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [Colors.orange, Colors.yellow],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
-                borderRadius: BorderRadius.circular(6),
               ),
             ),
           ],
@@ -225,36 +257,41 @@ class GameHeader extends StatelessWidget {
   }
 
   /// Builds the ingredient count display
-  Widget _buildIngredientCount() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(25),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.kitchen, color: Colors.orange, size: 20),
-
-          const SizedBox(width: 8),
-
-          Text(
-            '$selectedIngredientCount Ingredients Selected',
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
+  Widget _buildIngredientCount(int selectedIngredientCount) {
+    // Badge-ul "sare" de fiecare dată când se selectează/ deselectează
+    // un ingredient
+    return PopOnChange(
+      trigger: selectedIngredientCount,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(25),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black26,
+              blurRadius: 4,
+              offset: Offset(0, 2),
             ),
-          ),
-        ],
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.kitchen, color: Colors.orange, size: 20),
+
+            const SizedBox(width: 8),
+
+            Text(
+              '$selectedIngredientCount Ingredients Selected',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -263,40 +300,60 @@ class GameHeader extends StatelessWidget {
   Widget _buildAchievementBanner() {
     final latestAchievement = GameState.unlockedAchievements.last;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: latestAchievement.color.withValues(alpha: 0.2),
-        border: Border.all(color: latestAchievement.color, width: 2),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(latestAchievement.icon, color: latestAchievement.color, size: 20),
-
-          const SizedBox(width: 8),
-
-          Text(
-            'New: ${latestAchievement.name}',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: latestAchievement.color,
-            ),
+    // Banner-ul intră animat și se schimbă cu tranziție la fiecare
+    // achievement nou
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeIn,
+      transitionBuilder: (child, animation) {
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.3),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
           ),
+        );
+      },
+      child: Container(
+        key: ValueKey(latestAchievement.id),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: latestAchievement.color.withValues(alpha: 0.2),
+          border: Border.all(color: latestAchievement.color, width: 2),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(latestAchievement.icon, color: latestAchievement.color, size: 20),
 
-          const SizedBox(width: 8),
+            const SizedBox(width: 8),
 
-          Text(
-            '+${latestAchievement.points} XP',
-            style: TextStyle(
-              fontSize: 12,
-              color: GameTheme.coinColor,
-              fontWeight: FontWeight.bold,
+            Text(
+              'New: ${latestAchievement.name}',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: latestAchievement.color,
+              ),
             ),
-          ),
-        ],
+
+            const SizedBox(width: 8),
+
+            Text(
+              '+${latestAchievement.points} XP',
+              style: TextStyle(
+                fontSize: 12,
+                color: GameTheme.coinColor,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -6,6 +6,7 @@ import '../models/recipe.dart';
 import '../utils/recipe_matcher.dart';
 import '../utils/game_state.dart';
 import '../widgets/arrow_key_scrolling.dart';
+import '../widgets/animations.dart';
 import 'recipe_detail_screen.dart';
 
 /// Screen for displaying recipes that match the user's selected ingredients
@@ -470,11 +471,15 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                       final matchPercentage = matchScores[recipe]!;
                       final matchPercentageInt = (matchPercentage * 100).toInt();
 
-                      return _buildRecipeCard(
-                        context,
-                        recipe,
-                        matchPercentage,
-                        matchPercentageInt,
+                      // Cardul alunecă în listă cu o întârziere eșalonată
+                      return StaggeredEntrance(
+                        index: index,
+                        child: _buildRecipeCard(
+                          context,
+                          recipe,
+                          matchPercentage,
+                          matchPercentageInt,
+                        ),
                       );
                     }, childCount: filteredRecipes.length),
                   ),
@@ -698,22 +703,27 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                         // Stats row
                         Row(
                           children: [
-                            // Match percentage badge
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _getMatchColor(matchPercentage),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                '$matchPercentageInt%',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 11,
+                            // Match percentage badge: "sare" când
+                            // procentul se schimbă la retragerea unei
+                            // selecții de ingrediente
+                            PopOnChange(
+                              trigger: matchPercentageInt,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _getMatchColor(matchPercentage),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  '$matchPercentageInt%',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
                                 ),
                               ),
                             ),

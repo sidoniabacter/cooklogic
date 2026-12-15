@@ -7,6 +7,7 @@ import '../models/ingredient.dart';
 import '../theme/game_theme.dart';
 import '../utils/game_state.dart';
 import '../widgets/arrow_key_scrolling.dart';
+import '../widgets/animations.dart';
 
 /// Screen for selecting ingredients that the user has available
 ///
@@ -421,66 +422,70 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                     );
                     final isAnimating = _animateIngredient[ingredient.id] ?? false;
 
-                    return AnimatedScale(
-                      duration: const Duration(milliseconds: 300),
-                      scale: isAnimating ? 1.05 : 1.0,
-                      child: Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        elevation: isSelected ? 4 : 2,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: BorderSide(
-                            color: isSelected
-                                ? GameTheme.colorScheme.primary
-                                : Colors.orange.shade100,
-                            width: isSelected ? 3 : 1,
-                          ),
-                        ),
-                        color: isSelected ? Colors.orange.shade50 : Colors.white,
-                        child: ListTile(
-                          leading: AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
+                    // Cardul alunecă în listă cu o întârziere eșalonată
+                    return StaggeredEntrance(
+                      index: index,
+                      child: AnimatedScale(
+                        duration: const Duration(milliseconds: 300),
+                        scale: isAnimating ? 1.05 : 1.0,
+                        child: Card(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          elevation: isSelected ? 4 : 2,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            side: BorderSide(
                               color: isSelected
                                   ? GameTheme.colorScheme.primary
                                   : Colors.orange.shade100,
-                            ),
-                            child: Icon(
-                              isSelected ? Icons.check : Icons.add,
-                              color: isSelected ? Colors.white : Colors.orange,
-                              size: 20,
+                              width: isSelected ? 3 : 1,
                             ),
                           ),
-                          title: Text(
-                            ingredient.name,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: isSelected ? Colors.orange.shade800 : Colors.black87,
+                          color: isSelected ? Colors.orange.shade50 : Colors.white,
+                          child: ListTile(
+                            leading: AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isSelected
+                                    ? GameTheme.colorScheme.primary
+                                    : Colors.orange.shade100,
+                              ),
+                              child: Icon(
+                                isSelected ? Icons.check : Icons.add,
+                                color: isSelected ? Colors.white : Colors.orange,
+                                size: 20,
+                              ),
                             ),
-                          ),
-                          subtitle: ingredient.category != null
-                              ? Text(
-                                  ingredient.category!,
-                                  style: TextStyle(
-                                    color: Colors.grey.shade600,
-                                    fontSize: 12,
-                                  ),
-                                )
-                              : null,
-                          trailing: Icon(
-                            Icons.arrow_forward_ios,
-                            size: 16,
-                            color: Colors.orange.shade400,
-                          ),
-                          onTap: () => _toggleIngredient(ingredient.id),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            title: Text(
+                              ingredient.name,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: isSelected ? Colors.orange.shade800 : Colors.black87,
+                              ),
+                            ),
+                            subtitle: ingredient.category != null
+                                ? Text(
+                                    ingredient.category!,
+                                    style: TextStyle(
+                                      color: Colors.grey.shade600,
+                                      fontSize: 12,
+                                    ),
+                                  )
+                                : null,
+                            trailing: Icon(
+                              Icons.arrow_forward_ios,
+                              size: 16,
+                              color: Colors.orange.shade400,
+                            ),
+                            onTap: () => _toggleIngredient(ingredient.id),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
                           ),
                         ),
                       ),
