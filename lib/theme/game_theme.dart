@@ -2,24 +2,182 @@ import 'package:material_ui/material_ui.dart';
 
 /// Game theme configuration for CookLogic
 ///
-/// This creates a fun, game-like appearance for the recipe app
+/// This creates a fun, game-like appearance for the recipe app.
+/// The palette changes with the player's level (kitchen rank colors,
+/// see docs/PRODUCT.md): tier 1 keeps the original Sunset Orange look.
 class GameTheme {
+  /// Active rank palette. Synced from the player's level via [syncLevel];
+  /// defaults to tier 1 so a fresh app looks exactly as before.
+  static RankPalette active = rankPalettes.first;
+
+  /// Palette for the rank that [level] has reached.
+  static RankPalette paletteFor(int level) {
+    if (level >= 30) return rankPalettes[4];
+    if (level >= 20) return rankPalettes[3];
+    if (level >= 10) return rankPalettes[2];
+    if (level >= 5) return rankPalettes[1];
+    return rankPalettes[0];
+  }
+
+  /// Point GameTheme at the palette for [level].
+  static void syncLevel(int level) {
+    active = paletteFor(level);
+  }
+
+  /// The five kitchen rank palettes, in level order.
+  static const List<RankPalette> rankPalettes = [
+    RankPalette(
+      name: 'Sunset Orange',
+      primary: Color(0xFFFF6B35),
+      secondary: Color(0xFFFFA726),
+      mid: Color(0xFFFF9800),
+      bright: Color(0xFFFFEB3B),
+      deep: Color(0xFFFF5722),
+      accent: Color(0xFFF44336),
+      onPrimary: Color(0xFFFFFFFF),
+      tint50: Color(0xFFFFF3E0),
+      tint100: Color(0xFFFFE0B2),
+      tint200: Color(0xFFFFCC80),
+      tint300: Color(0xFFFFB74D),
+      tint400: Color(0xFFFFA726),
+      deep700: Color(0xFFF57C00),
+      deep800: Color(0xFFEF6C00),
+      lemon: Color(0xFFFFF081),
+      bgTop: Color(0xFFFFF8E1),
+      bgBottom: Color(0xFFFFECB3),
+    ),
+    RankPalette(
+      name: 'Basil & Herb',
+      primary: Color(0xFF66BB6A),
+      secondary: Color(0xFFA5D6A7),
+      mid: Color(0xFF4CAF50),
+      bright: Color(0xFFFFEB3B),
+      deep: Color(0xFF43A047),
+      accent: Color(0xFFE53935),
+      onPrimary: Color(0xFFFFFFFF),
+      tint50: Color(0xFFE8F5E9),
+      tint100: Color(0xFFC8E6C9),
+      tint200: Color(0xFFA5D6A7),
+      tint300: Color(0xFF81C784),
+      tint400: Color(0xFF66BB6A),
+      deep700: Color(0xFF388E3C),
+      deep800: Color(0xFF2E7D32),
+      lemon: Color(0xFFDCEDC8),
+      bgTop: Color(0xFFF2FBF3),
+      bgBottom: Color(0xFFD9F0DC),
+    ),
+    RankPalette(
+      name: 'Tomato Harvest',
+      primary: Color(0xFFE53935),
+      secondary: Color(0xFFEF9A9A),
+      mid: Color(0xFFEF5350),
+      bright: Color(0xFFFFEB3B),
+      deep: Color(0xFFD32F2F),
+      accent: Color(0xFF66BB6A),
+      onPrimary: Color(0xFFFFFFFF),
+      tint50: Color(0xFFFFEBEE),
+      tint100: Color(0xFFFFCDD2),
+      tint200: Color(0xFFEF9A9A),
+      tint300: Color(0xFFE57373),
+      tint400: Color(0xFFEF5350),
+      deep700: Color(0xFFD32F2F),
+      deep800: Color(0xFFC62828),
+      lemon: Color(0xFFFFCDD2),
+      bgTop: Color(0xFFFFF3F2),
+      bgBottom: Color(0xFFFFDBD8),
+    ),
+    RankPalette(
+      name: 'Ceramic Tile',
+      primary: Color(0xFF4FC3F7),
+      secondary: Color(0xFF9EDCF9),
+      mid: Color(0xFF29B6F6),
+      bright: Color(0xFFFFEB3B),
+      deep: Color(0xFF039BE5),
+      accent: Color(0xFFE53935),
+      onPrimary: Color(0xFFFFFFFF),
+      tint50: Color(0xFFE1F5FE),
+      tint100: Color(0xFFB3E5FC),
+      tint200: Color(0xFF81D4FA),
+      tint300: Color(0xFF4FC3F7),
+      tint400: Color(0xFF29B6F6),
+      deep700: Color(0xFF0288D1),
+      deep800: Color(0xFF0277BD),
+      lemon: Color(0xFFB3E5FC),
+      bgTop: Color(0xFFF0FAFE),
+      bgBottom: Color(0xFFD6F0FA),
+    ),
+    RankPalette(
+      name: 'Saffron Gold',
+      primary: Color(0xFFEFB000),
+      secondary: Color(0xFFF5C542),
+      mid: Color(0xFFE8A700),
+      bright: Color(0xFFF5C542),
+      deep: Color(0xFFD19400),
+      accent: Color(0xFFE53935),
+      onPrimary: Color(0xFF4E342E),
+      tint50: Color(0xFFFFF8E1),
+      tint100: Color(0xFFFFECB3),
+      tint200: Color(0xFFFFE082),
+      tint300: Color(0xFFFFD54F),
+      tint400: Color(0xFFFFCA28),
+      deep700: Color(0xFFB98A00),
+      deep800: Color(0xFF8F6A00),
+      lemon: Color(0xFFFFF0BF),
+      bgTop: Color(0xFFFFFDF2),
+      bgBottom: Color(0xFFFFF0BF),
+    ),
+  ];
+
+  /// Brand primary of the active rank, same as [colorScheme]'s primary
+  static Color get primaryColor => active.primary;
+
+  /// Brand secondary of the active rank
+  static Color get secondaryColor => active.secondary;
+
+  /// Decorative red for highlights (badges, stat icons)
+  static Color get accentColor => active.accent;
+
+  /// Mid brand tone (the classic Material orange the screens used directly)
+  static Color get orange500 => active.mid;
+
+  /// Bright highlight tone (the classic Material yellow role)
+  static Color get yellow500 => active.bright;
+
+  /// Deep brand tone (the classic deep orange role)
+  static Color get deepOrange500 => active.deep;
+
+  /// Light tints of the active rank, for cards, borders and soft fills
+  static Color get orange50 => active.tint50;
+  static Color get orange100 => active.tint100;
+  static Color get orange200 => active.tint200;
+  static Color get orange300 => active.tint300;
+  static Color get orange400 => active.tint400;
+  static Color get orange700 => active.deep700;
+  static Color get orange800 => active.deep800;
+
+  /// Light lemon tint used in card gradients
+  static Color get tintLemon => active.lemon;
+
+  /// Page background gradient, top and bottom
+  static Color get bgTop => active.bgTop;
+  static Color get bgBottom => active.bgBottom;
+
   /// Primary color scheme for the game
-  static const ColorScheme colorScheme = ColorScheme(
-    primary: Color(0xFFFF6B35), // Vibrant orange
-    primaryContainer: Color(0xFFFFE0B2), // Light orange
-    secondary: Color(0xFFFFA726), // Amber
-    secondaryContainer: Color(0xFFFFD54F), // Golden yellow
-    surface: Color(0xFFF5F5F5), // Warm cream background
-    error: Color(0xFFD32F2F), // Error red
-    onPrimary: Colors.white,
+  static ColorScheme get colorScheme => ColorScheme(
+    primary: active.primary,
+    primaryContainer: active.tint100,
+    secondary: active.secondary,
+    secondaryContainer: active.tint200,
+    surface: active.bgTop,
+    error: const Color(0xFFD32F2F), // Error red
+    onPrimary: active.onPrimary,
     onSecondary: Colors.black,
     onSurface: Colors.black87,
     onError: Colors.white,
     brightness: Brightness.light,
   );
 
-  /// Main theme data
+  /// Main theme data, built from the active rank palette
   static ThemeData get themeData {
     return ThemeData(
       useMaterial3: true,
@@ -40,9 +198,9 @@ class GameTheme {
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 8,
-        shadowColor: const Color(0xFFFFCC80),
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
+        shadowColor: active.tint200,
+        backgroundColor: active.primary,
+        foregroundColor: active.onPrimary,
         titleTextStyle: const TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.bold,
@@ -51,8 +209,8 @@ class GameTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
+          backgroundColor: active.primary,
+          foregroundColor: active.onPrimary,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -65,8 +223,8 @@ class GameTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: colorScheme.primary,
-          side: BorderSide(color: colorScheme.primary, width: 2),
+          foregroundColor: active.primary,
+          side: BorderSide(color: active.primary, width: 2),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -74,8 +232,8 @@ class GameTheme {
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
+        backgroundColor: active.primary,
+        foregroundColor: active.onPrimary,
         extendedPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -86,19 +244,19 @@ class GameTheme {
         fillColor: Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: GameTheme.orange200),
+          borderSide: BorderSide(color: active.tint200),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: GameTheme.orange200, width: 2),
+          borderSide: BorderSide(color: active.tint200, width: 2),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: GameTheme.orange400, width: 3),
+          borderSide: BorderSide(color: active.tint400, width: 3),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: colorScheme.secondaryContainer,
+        backgroundColor: active.tint200,
         labelStyle: const TextStyle(color: Colors.black87),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
@@ -106,7 +264,7 @@ class GameTheme {
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: Colors.white,
-        selectedItemColor: colorScheme.primary,
+        selectedItemColor: active.primary,
         unselectedItemColor: Colors.grey.shade500,
         elevation: 8,
         type: BottomNavigationBarType.fixed,
@@ -142,15 +300,15 @@ class GameTheme {
   }
 
   /// Gradient for game header
-  static const LinearGradient headerGradient = LinearGradient(
-    colors: [Color(0xFFFF6B35), Color(0xFFFFA726)],
+  static LinearGradient get headerGradient => LinearGradient(
+    colors: [active.primary, active.secondary],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   /// Gradient for buttons
-  static const LinearGradient buttonGradient = LinearGradient(
-    colors: [Color(0xFFFF6B35), Color(0xFFFF8A65)],
+  static LinearGradient get buttonGradient => LinearGradient(
+    colors: [active.primary, active.mid],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -163,42 +321,52 @@ class GameTheme {
 
   /// Color for stars
   static const Color starColor = Color(0xFFFFEB3B);
+}
 
-  // Tier 1 (Sunset Orange) palette values, usable in const expressions.
-  // These mirror the Material colors the screens used before centralization,
-  // so the app looks exactly as before.
+/// One kitchen rank palette: every color that changes with the level.
+///
+/// Field names describe the role in the UI, not the hue: [mid] is the
+/// classic Material-500 tone the screens used for icons and chips,
+/// [bright] the light gradient partner, [deep] the darker emphasis tone,
+/// and the tint scale mirrors the old Material orange shades.
+class RankPalette {
+  final String name;
+  final Color primary;
+  final Color secondary;
+  final Color mid;
+  final Color bright;
+  final Color deep;
+  final Color accent;
+  final Color onPrimary;
+  final Color tint50;
+  final Color tint100;
+  final Color tint200;
+  final Color tint300;
+  final Color tint400;
+  final Color deep700;
+  final Color deep800;
+  final Color lemon;
+  final Color bgTop;
+  final Color bgBottom;
 
-  /// Brand primary, same as [colorScheme]'s primary
-  static const Color primaryColor = Color(0xFFFF6B35);
-
-  /// Brand secondary, same as [colorScheme]'s secondary
-  static const Color secondaryColor = Color(0xFFFFA726);
-
-  /// Decorative red for highlights (badges, stat icons)
-  static const Color accentColor = Color(0xFFF44336);
-
-  /// Mid orange (the classic Material orange the screens used directly)
-  static const Color orange500 = Color(0xFFFF9800);
-
-  /// Bright yellow (the classic Material yellow the screens used directly)
-  static const Color yellow500 = Color(0xFFFFEB3B);
-
-  /// Deep orange (the classic Material deep orange the screens used directly)
-  static const Color deepOrange500 = Color(0xFFFF5722);
-
-  /// Orange tints, matching Material orange shades
-  static const Color orange50 = Color(0xFFFFF3E0);
-  static const Color orange100 = Color(0xFFFFE0B2);
-  static const Color orange200 = Color(0xFFFFCC80);
-  static const Color orange300 = Color(0xFFFFB74D);
-  static const Color orange400 = Color(0xFFFFA726);
-  static const Color orange700 = Color(0xFFF57C00);
-  static const Color orange800 = Color(0xFFEF6C00);
-
-  /// Light lemon tint used in card gradients
-  static const Color tintLemon = Color(0xFFFFF081);
-
-  /// Page background gradient, top and bottom
-  static const Color bgTop = Color(0xFFFFF8E1);
-  static const Color bgBottom = Color(0xFFFFECB3);
+  const RankPalette({
+    required this.name,
+    required this.primary,
+    required this.secondary,
+    required this.mid,
+    required this.bright,
+    required this.deep,
+    required this.accent,
+    required this.onPrimary,
+    required this.tint50,
+    required this.tint100,
+    required this.tint200,
+    required this.tint300,
+    required this.tint400,
+    required this.deep700,
+    required this.deep800,
+    required this.lemon,
+    required this.bgTop,
+    required this.bgBottom,
+  });
 }

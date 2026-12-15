@@ -148,7 +148,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                         margin: const EdgeInsets.all(16),
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
+                          gradient: LinearGradient(
                             colors: [GameTheme.orange100, GameTheme.tintLemon],
                           ),
                           borderRadius: BorderRadius.circular(16),
@@ -162,7 +162,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                         ),
                         child: Column(
                           children: [
-                            const Text(
+                            Text(
                               '🎯 Your Progress',
                               style: TextStyle(
                                 fontSize: 16,
@@ -308,7 +308,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  Text(
                                     '🎯 Min Match',
                                     style: TextStyle(
                                       fontSize: 12,
@@ -347,7 +347,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  Text(
                                     '🔽 Sort by',
                                     style: TextStyle(
                                       fontSize: 12,
@@ -605,7 +605,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                     width: 70,
                     height: 70,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [GameTheme.orange100, GameTheme.tintLemon],
                       ),
                       borderRadius: BorderRadius.circular(12),

@@ -58,7 +58,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
         elevation: 0,
       ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [GameTheme.bgTop, GameTheme.bgBottom],
             begin: Alignment.topCenter,
@@ -87,7 +87,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                           height: 150,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               colors: [GameTheme.orange500, GameTheme.yellow500],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
@@ -133,7 +133,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                         fontSize: 36,
                         fontWeight: FontWeight.bold,
                         foreground: Paint()
-                          ..shader = const LinearGradient(
+                          ..shader = LinearGradient(
                             colors: [GameTheme.orange500, GameTheme.yellow500, GameTheme.accentColor],
                           ).createShader(const Rect.fromLTWH(0, 0, 200, 100)),
                         shadows: [

@@ -29,7 +29,7 @@ class _GameHeaderState extends State<GameHeader> {
     GameState.checkIngredientCount(widget.selectedIngredientCount);
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: GameTheme.headerGradient,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(24),
@@ -113,6 +113,25 @@ class _GameHeaderState extends State<GameHeader> {
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
+            ),
+          ),
+
+          const SizedBox(width: 8),
+
+          // Current kitchen rank name, colored by the active palette
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: GameTheme.active.tint100,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              GameTheme.active.name,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: GameTheme.active.deep700,
+              ),
             ),
           ),
         ],
@@ -216,7 +235,7 @@ class _GameHeaderState extends State<GameHeader> {
                       alignment: Alignment.centerLeft,
                       widthFactor: animatedProgress.clamp(0.0, 1.0),
                       child: Container(
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [GameTheme.orange500, GameTheme.yellow500],
                           ),
@@ -278,7 +297,7 @@ class _GameHeaderState extends State<GameHeader> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.kitchen, color: GameTheme.orange500, size: 20),
+            Icon(Icons.kitchen, color: GameTheme.orange500, size: 20),
 
             const SizedBox(width: 8),
 

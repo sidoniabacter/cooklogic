@@ -24,8 +24,38 @@ void main() {
 }
 
 /// The root widget for the CookLogic application
-class CookLogicApp extends StatelessWidget {
+class CookLogicApp extends StatefulWidget {
   const CookLogicApp({super.key});
+
+  @override
+  /// Creează obiectul de stare asociat acestui widget.
+  State<CookLogicApp> createState() => _CookLogicAppState();
+}
+
+/// Clasa _CookLogicAppState reconstruiește aplicația când nivelul
+/// jucătorului se schimbă, astfel încât paleta de culori a rangului
+/// de bucătărie să se aplice imediat.
+class _CookLogicAppState extends State<CookLogicApp> {
+  @override
+  /// Inițializează starea widget-ului și resursele necesare.
+  void initState() {
+    super.initState();
+
+    GameState.levelNotifier.addListener(_onLevelChanged);
+  }
+
+  @override
+  /// Eliberează resursele și ascultătorii folosiți de widget.
+  void dispose() {
+    GameState.levelNotifier.removeListener(_onLevelChanged);
+    super.dispose();
+  }
+
+  /// Updates the active rank palette and rebuilds the whole app
+  void _onLevelChanged() {
+    GameTheme.syncLevel(GameState.level);
+    if (mounted) setState(() {});
+  }
 
   @override
   /// Construiește și returnează structura widget-ului afișată pe ecran.
@@ -195,7 +225,7 @@ class _IngredientsPageState extends State<IngredientsPage> {
           // Don't allow switching to recipes if no ingredients selected
           if (index == 1 && _selectedIngredientIds.isEmpty) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text('⚠️ Select at least one ingredient first!'),
                 duration: Duration(seconds: 2),
                 backgroundColor: GameTheme.orange500,

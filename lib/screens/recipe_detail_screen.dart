@@ -102,7 +102,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     final userId = _currentUserId;
     if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Log in to save favorites'),
           backgroundColor: GameTheme.orange500,
           duration: Duration(seconds: 1),

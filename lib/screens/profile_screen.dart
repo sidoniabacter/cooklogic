@@ -271,7 +271,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
               Chip(
                 label: Text(recipe.category),
                 backgroundColor: GameTheme.orange100,
-                labelStyle: const TextStyle(color: GameTheme.orange500),
+                labelStyle: TextStyle(color: GameTheme.orange500),
               ),
             ],
           ),
@@ -309,7 +309,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
                   Chip(
                     label: Text(recipe.category),
                     backgroundColor: GameTheme.orange100,
-                    labelStyle: const TextStyle(color: GameTheme.orange500),
+                    labelStyle: TextStyle(color: GameTheme.orange500),
                   ),
 
                   IconButton(
@@ -374,7 +374,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
     // Hard cap: a user can contribute at most 5 recipes
     if (_currentUser.recipeIds.length >= 5) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
             'You can contribute up to 5 recipes. Delete one from your profile first.',
           ),

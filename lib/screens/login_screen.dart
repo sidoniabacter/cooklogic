@@ -81,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // Icon
-                      const Icon(
+                      Icon(
                         Icons.person,
                         size: 80,
                         color: GameTheme.orange500,
@@ -90,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
                       const SizedBox(height: 20),
 
                       // Title
-                      const Text(
+                      Text(
                         'Welcome to CookLogic',
                         style: TextStyle(
                           fontSize: 24,

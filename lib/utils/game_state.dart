@@ -27,6 +27,9 @@ class GameState {
   /// The user whose progress is currently loaded (null = no save target)
   static String? _currentUserId;
 
+  /// Notifies listeners whenever the level changes (load, reset, level-up)
+  static final ValueNotifier<int> levelNotifier = ValueNotifier<int>(1);
+
   // Achievement definitions
   static final Map<String, Achievement> achievements = {
     'first_recipe': Achievement(
@@ -91,6 +94,7 @@ class GameState {
   static void reset() {
     _points = 0;
     _level = 1;
+    levelNotifier.value = _level;
     _unlockedAchievements = [];
     _completedRecipes = [];
 
@@ -115,6 +119,7 @@ class GameState {
     final data = jsonDecode(json) as Map<String, dynamic>;
     _points = data['points'] as int? ?? 0;
     _level = data['level'] as int? ?? 1;
+    levelNotifier.value = _level;
     _unlockedAchievements = List<String>.from(
       data['unlockedAchievements'] as List? ?? [],
     );
@@ -183,6 +188,7 @@ class GameState {
       _points -= xpForNextLevel;
       _level++;
     }
+    levelNotifier.value = _level;
 
     _scheduleSave();
   }

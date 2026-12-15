@@ -488,7 +488,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
 
     if (_ingredientItems.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Please add at least one ingredient'),
           backgroundColor: GameTheme.orange500,
         ),
