@@ -33,7 +33,7 @@ class GameTheme {
       mid: Color(0xFFFF9800),
       bright: Color(0xFFFFEB3B),
       deep: Color(0xFFFF5722),
-      accent: Color(0xFFF44336),
+      accent: Color(0xFFFFD54F),
       onPrimary: Color(0xFFFFFFFF),
       tint50: Color(0xFFFFF3E0),
       tint100: Color(0xFFFFE0B2),
