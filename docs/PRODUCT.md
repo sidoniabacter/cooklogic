@@ -27,6 +27,26 @@ ingredients they have on hand, find matching recipes and track game progress.
 - Replacing local SharedPreferences persistence with a backend.
 - A send or publish workflow that is not represented in the current UI.
 
+## Anti-goals
+
+Anti-goals are outcomes that would actively harm the product even though they
+might look like features. The app must never do these.
+
+- Never delete shared content silently: removing a contributed recipe from a
+  profile must never also remove it from the Recipes screen or the catalog.
+- Never show a control that claims to have saved something without actually
+  persisting it (the original fake bookmark button is the reference example).
+- Never block the user from browsing because they are not logged in; login is
+  only required for contributing, favoriting and progress.
+- Never break text-editing intent: arrow keys must always reach the text
+  cursor when a text field has focus.
+- Never present a misleading substitute (conditional-only swaps such as
+  baking powder -> baking soda); substitutes must be valid direct swaps only.
+- Never lose persisted data (users, favorites, progress, contributed recipes
+  and ingredients) on restart, logout or auto-cleanup.
+- Never leave a screen blank when its data source is empty; always render a
+  defined empty state with a next action where one exists.
+
 ## User flow
 
 1. Start Page presents the product and opens the ingredient collection.
@@ -87,6 +107,83 @@ ingredients they have on hand, find matching recipes and track game progress.
 
 - Shows available achievements and their game progress.
 - Displays newly unlocked achievements through the existing game header rules.
+
+## Empty states
+
+Every screen must define what the user sees when its data source is empty.
+Empty states never replace error handling; they cover the valid "no data yet"
+or "no results" situations.
+
+### Start Page
+
+- No empty state: the start page always shows full content. It must render
+  correctly at compact, regular and large size tiers with no scroll view.
+
+### Ingredients
+
+- Empty catalog: if no ingredients exist at all, show a centered message
+  ("No ingredients available yet") with a hint that contributing recipes
+  adds new ingredients.
+- No search results: when the search text or category filter matches
+  nothing, keep the search field and category chips visible and show a
+  message naming the active filter ("No ingredients match '<query>'") with
+  a clear-filter affordance.
+
+### Recipes
+
+- No ingredients selected: the recipes content is not shown; the user is
+  routed to the Ingredients screen (existing guard). The message explains
+  that at least one ingredient is needed to find recipes.
+- No matching recipes: when at least one ingredient is selected but the
+  match threshold filters out everything, show a message that no recipe
+  meets the current match percentage, plus a hint to lower the threshold
+  slider or select more ingredients. Keep the threshold, sort and search
+  controls visible.
+- No search results: same treatment as Ingredients, naming the query.
+
+### Recipe Detail
+
+- No empty state: the screen always receives the resolved recipe object
+  directly from the caller, so there is no missing-recipe lookup to fail.
+  A 0% match is a normal state, not an empty one: the card still shows the
+  full ingredient and shopping-list breakdown.
+
+### Add Recipe
+
+- Not logged in: the form is not shown; the user is prompted to log in
+  first, with a path to the Login screen.
+- Contribution cap reached (5 recipes): opening the + action is blocked
+  with a SnackBar explaining the five-recipe limit; the form never opens
+  past the cap.
+- Empty ingredient picker: the form always has at least the sample
+  ingredient catalog available; if the user has added no own ingredients,
+  no extra empty-state message is needed beyond the normal list.
+
+### Login
+
+- No empty state: the login screen always shows the username form. Its
+  only empty-adjacent state is the error message for an empty username.
+
+### Profile
+
+- No empty state for access: the profile screen is only ever opened with a
+  logged-in user; when no user is active, the header person icon routes to
+  the Login screen instead of showing an empty profile.
+- No favorites: the Favorites section shows a short message ("No favorites
+  yet") with a hint that the bookmark button on any recipe saves one.
+- No contributed recipes: the Contributed section shows a short message
+  with a hint about the + button and the five-recipe limit.
+
+### Achievements
+
+- No progress yet: show the full achievement list with locked states; do
+  not hide locked achievements.
+- All achievements unlocked: show a congratulatory message above the list.
+
+### Game header (all screens)
+
+- Zero XP / level 1: show the header normally with level 1 and an empty
+  XP bar; the header is never hidden for new users.
 
 ## Game behavior
 

@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_cooklogic/main.dart';
-import 'package:flutter_application_cooklogic/start_page.dart';
+import 'package:flutter_application_cooklogic/screens/start_page.dart';
 
 void main() {
   testWidgets('CookLogicApp launches with StartPage', (WidgetTester tester) async {

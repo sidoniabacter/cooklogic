@@ -466,3 +466,55 @@ analyze` only reports zero deprecation notices with this import, not the
 - Decision: Use docs/PRODUCT.md, docs/ARCHITECTURE.md, and docs/IMPLEMENTATION.md as the three canonical project documents, while keeping AGENTS.md, CLINE.md, MISTRAL.md, ANTIGRAVITY.md, README.md, docs/decisions.md, docs/ai-log.md, and .agents/skills/.
 - Why: A smaller documentation structure separates product requirements, technical architecture, and implementation workflow while reducing duplicated or scattered guidance. The trade-off is that older, specialized documents must be migrated and maintained in consolidated sections.
 - Rejected: Keeping every existing documentation file separate in docs/, because it increases navigation overhead and leaves overlapping instructions. Keeping docs/specs/ for routine feature specifications was also rejected in favor of documenting behavior in docs/PRODUCT.md.
+
+## 2026-12-15: Move start_page.dart into lib/screens/
+
+- Decision: Move `lib/start_page.dart` to `lib/screens/start_page.dart` and
+  update its three referencing imports (`lib/main.dart`,
+  `test/start_page_test.dart`, `test/widget_test.dart`) plus the moved file's
+  own relative imports (`../theme/game_theme.dart`,
+  `../widgets/arrow_key_scrolling.dart`), so every screen lives in
+  `lib/screens/` and every shared widget in `lib/widgets/`.
+- Why: The project already follows the separate screens/widgets organization
+  (models, utils, screens, widgets, theme, data directories), but the start
+  page was still loose in the `lib/` root from its 2026-10-26 creation,
+  making it the only file outside the established structure. Cost: none
+  beyond the import updates — no behavior changed, confirmed by a clean
+  `flutter analyze` and the full 90-test suite passing; the 2026-10-26
+  decision entry that says the start page is in the project root is now
+  outdated by this entry.
+- Rejected: Restructuring further to mirror the emogillion project exactly
+  (renaming `utils/` to `logic/`, adding a `common/` folder, splitting
+  `app.dart` out of `main.dart`) — declined as unnecessary churn when the
+  existing folder layout already serves the same purpose; leaving
+  `start_page.dart` in the `lib/` root — rejected because it contradicted
+  the otherwise consistent screens/widgets split.
+
+## 2026-12-15: Specify anti-goals and empty states for every screen in PRODUCT.md
+
+- Decision: docs/PRODUCT.md gained an "Anti-goals" section (shared-content
+  deletion, fake saves, login walls on browsing, text-editing intent,
+  misleading substitutes, data loss, blank screens) and an "Empty states"
+  section defining, per screen and for the shared game header, what the user
+  sees when its data source is empty — both inserted additively so the
+  existing Goals, Non-goals, User flow and Main screens sections were left
+  byte-for-byte unchanged.
+- Why: The product document described happy-path behavior only; anti-goals
+  pin down the failure modes the project already decided against (e.g. the
+  fake bookmark button, the misleading substitutes) as hard "never" rules,
+  and empty states make the no-data/no-results behavior of all eight screens
+  checkable. Cost: most empty-state entries are written as requirements
+  derived from decisions.md, not verified against the running app, and two
+  first drafts had to be corrected after a code check (Recipe Detail has no
+  missing-recipe state because the resolved Recipe object is passed
+  directly; Profile is never reached logged out because the person icon
+  routes to /login) — so the section can drift from actual behavior until
+  the states are tested.
+- Rejected: Rewriting or reflowing the existing Goals/Non-goals/User flow
+  sections while adding the new ones — declined to avoid contradicting or
+  disturbing already-settled content; putting the specification in a
+  separate spec file — already rejected by the 2026-12-15 consolidation
+  decision that made PRODUCT.md the single home for behavior specs; marking
+  every empty-state entry as "implemented" — rejected because only some
+  states were verified in code, and the log must not claim unverified
+  behavior.

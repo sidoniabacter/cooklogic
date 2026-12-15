@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'theme/game_theme.dart';
-import 'widgets/arrow_key_scrolling.dart';
+import '../theme/game_theme.dart';
+import '../widgets/arrow_key_scrolling.dart';
 
 /// Start page for CookLogic - an app that creates recipes from available ingredients
 /// This version has a game-like theme!
