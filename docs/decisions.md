@@ -550,3 +550,15 @@ analyze` only reports zero deprecation notices with this import, not the
   dependencies require explicit approval and the SDK's animation primitives
   covered every effect needed; longer/flashier cascades — durations were kept
   at 120–450 ms so the app stays responsive.
+
+## 2026-12-15: Kitchen rank colors change with player level
+
+- Decision: Centralize all decorative colors in GameTheme and switch the palette through five rank tiers as the player levels up (Sunset Orange levels 1-4, Basil & Herb 5-9, Tomato Harvest 10-19, Ceramic Tile 20-29, Saffron Gold 30+).
+- Why: Gives visible long-term progression reward without new screens; tier 1 is byte-identical to the previous orange look, so nothing changes for new players. Costs one static palette lookup per rebuild and a listener in main.dart.
+- Rejected: A per-widget Theme inherited widget (bigger refactor of every screen for the same effect); dark palettes (the user dislikes dark colors); letting semantic colors (match-percentage scale, delete icons, warnings) change with the rank, because those meanings must stay recognizable.
+
+## 2026-12-15: Kitchen rank colors change with player level
+
+- Decision: Centralize all decorative colors in GameTheme and switch the palette through five rank tiers as the player levels up (Sunset Orange levels 1-4, Basil & Herb 5-9, Tomato Harvest 10-19, Ceramic Tile 20-29, Saffron Gold 30+).
+- Why: Gives visible long-term progression reward without new screens; tier 1 is byte-identical to the previous orange look, so nothing changes for new players. Costs one static palette lookup per rebuild and a listener in main.dart.
+- Rejected: A per-widget Theme inherited widget (bigger refactor of every screen for the same effect); dark palettes (the user dislikes dark colors); letting semantic colors (match-percentage scale, delete icons, warnings) change with the rank, because those meanings must stay recognizable.
