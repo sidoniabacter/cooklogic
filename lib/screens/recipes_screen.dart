@@ -5,6 +5,7 @@ import '../data/sample_data.dart';
 import '../theme/game_theme.dart';
 import '../models/recipe.dart';
 import '../utils/recipe_matcher.dart';
+import '../utils/game_feedback.dart';
 import '../utils/game_state.dart';
 import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
@@ -241,6 +242,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                   '${GameState.unlockedAchievements.length} Badges',
                                   GameTheme.accentColor,
                                   onTap: () {
+                                    GameFeedback.tap();
                                     Navigator.pushNamed(
                                       context,
                                       '/achievements',
@@ -471,6 +473,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                               icon: const Icon(Icons.arrow_back),
                               label: const Text('Back to Ingredients'),
                               onPressed: () {
+                                GameFeedback.tap();
                                 Navigator.pop(context);
                               },
                               style: ElevatedButton.styleFrom(
@@ -571,6 +574,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
 
     return GestureDetector(
       onTap: () {
+        GameFeedback.tap();
         // Mark recipe as completed when viewed
         if (isNew) {
           GameState.completeRecipe(
@@ -884,7 +888,10 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
             IconButton(
               icon: Icon(Icons.close, size: 18, color: GameTheme.orange700),
               tooltip: 'Clear filter',
-              onPressed: widget.onUseItUpCleared,
+              onPressed: () {
+                GameFeedback.tap();
+                widget.onUseItUpCleared?.call();
+              },
             ),
           ],
         ),

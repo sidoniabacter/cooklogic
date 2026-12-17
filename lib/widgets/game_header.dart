@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/game_theme.dart';
+import '../utils/game_feedback.dart';
 import '../utils/game_state.dart';
 import 'animations.dart';
 
@@ -66,6 +67,9 @@ class _GameHeaderState extends State<GameHeader> {
 
                   // Monedele reale: badge care deschide magazinul
                   _buildCoinBadge(),
+
+                  // Comutatorul de sunet (chime + clickuri)
+                  _buildSoundToggle(),
 
                   // Coins/points
                   _buildPointsDisplay(),
@@ -233,6 +237,48 @@ class _GameHeaderState extends State<GameHeader> {
     );
   }
 
+  /// Comutatorul de sunet: iconă difuzor on/off sincronizată cu setarea
+  /// persistată din GameState. La pornirea sunetului se aude un click de
+  /// confirmare; la mut rămâne liniște (confirmarea e chiar tăcerea).
+  Widget _buildSoundToggle() {
+    return ValueListenableBuilder<bool>(
+      valueListenable: GameState.soundNotifier,
+      builder: (context, enabled, _) {
+        return Tooltip(
+          message: enabled
+              ? 'Sound on — tap to mute'
+              : 'Sound off — tap to unmute',
+          child: GestureDetector(
+            onTap: () {
+              final newEnabled = !GameState.soundEnabled;
+              GameState.setSoundEnabled(newEnabled);
+              if (newEnabled) GameFeedback.tap();
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 4,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Icon(
+                enabled ? Icons.volume_up : Icons.volume_off,
+                size: 22,
+                color: enabled ? GameTheme.orange500 : Colors.grey,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   /// Builds the coin badge; tapping it opens the cosmetic shop.
   /// Ascultă coinsNotifier ca soldul să fie corect și după cumpărături.
   Widget _buildCoinBadge() {
@@ -245,7 +291,10 @@ class _GameHeaderState extends State<GameHeader> {
           child: Tooltip(
             message: 'Your coins — tap to open the shop',
             child: GestureDetector(
-              onTap: () => Navigator.pushNamed(context, '/shop'),
+              onTap: () {
+                GameFeedback.tap();
+                Navigator.pushNamed(context, '/shop');
+              },
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/sample_data.dart';
 import '../models/ingredient.dart';
 import '../theme/game_theme.dart';
+import '../utils/game_feedback.dart';
 import '../utils/game_state.dart';
 import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
@@ -151,6 +152,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
 
   /// Toggles an ingredient in the selection
   void _toggleIngredient(String ingredientId) {
+    GameFeedback.tap();
     setState(() {
       // Track animation
       _animateIngredient[ingredientId] = true;

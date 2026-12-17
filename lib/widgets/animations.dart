@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../utils/game_feedback.dart';
+
 /// Animări partajate pentru aplicație: apăsare, pop la schimbare și
 /// apariție eșalonată. Toate sunt animații unice (fără buclă infinită),
 /// ca testele cu pumpAndSettle să se termine întotdeauna.
@@ -35,8 +37,12 @@ class _PressableScaleState extends State<PressableScale> {
   /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     return Listener(
+      onPointerUp: (_) {
+        setState(() => _pressed = false);
+        // Click scurt la orice element apăsabil care folosește acest wrapper
+        GameFeedback.tap();
+      },
       onPointerDown: (_) => setState(() => _pressed = true),
-      onPointerUp: (_) => setState(() => _pressed = false),
       onPointerCancel: (_) => setState(() => _pressed = false),
       child: AnimatedScale(
         scale: _pressed ? widget.pressedScale : 1.0,

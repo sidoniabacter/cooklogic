@@ -5,6 +5,7 @@ import '../data/sample_data.dart';
 import '../models/recipe.dart';
 import '../screens/recipe_detail_screen.dart';
 import '../theme/game_theme.dart';
+import '../utils/game_feedback.dart';
 import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
 
@@ -161,6 +162,7 @@ class _SeasonalScreenState extends State<SeasonalScreen>
           ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () {
+            GameFeedback.tap();
             Navigator.push(
               context,
               MaterialPageRoute(

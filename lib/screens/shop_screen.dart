@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/game_theme.dart';
+import '../utils/game_feedback.dart';
 import '../utils/game_state.dart';
 import '../widgets/arrow_key_scrolling.dart';
 
@@ -52,6 +53,7 @@ class _ShopScreenState extends State<ShopScreen>
 
   /// Cumpără obiectul sau explică de ce nu se poate
   void _buy(ShopItem item) {
+    GameFeedback.tap();
     if (GameState.purchaseItem(item.id)) {
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
@@ -79,6 +81,7 @@ class _ShopScreenState extends State<ShopScreen>
 
   /// Echipează sau dezechipează obiectul
   void _toggleEquip(ShopItem item) {
+    GameFeedback.tap();
     setState(() {
       GameState.equipItem(item.id);
     });

@@ -721,3 +721,18 @@ analyze` only reports zero deprecation notices with this import, not the
   considered first, but it can only play the OS alert, not a custom sound;
   triggering feedback from screens for level-ups — would scatter game logic
   into UI, so the events live in GameState where the XP math already is.
+
+## 2026-12-17: Persisted sound toggle and click sounds on all buttons
+
+- Decision: Add a persisted per-user sound setting (default on) toggled by a
+  speaker icon in the game header, and play a short quiet click on every
+  clickable element — centrally in PressableScale plus explicit call sites
+  in the main screens.
+- Why: The chime could not be muted, which would eventually annoy players,
+  and click feedback makes the interface feel responsive. The header is
+  where the coin badge already lives, so the control stays next to what it
+  silences. Costs: one more optional persistence key, two bundled audio
+  assets, and tap calls scattered across several screens.
+- Rejected: A global pointer Listener on MaterialApp — it would also click
+  on every scroll-start and drag; putting the toggle in the shop — it is a
+  setting, not a cosmetic; vibrating on clicks — too heavy for routine taps.

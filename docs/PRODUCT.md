@@ -259,6 +259,13 @@ or "no results" situations.
 - Level-ups, achievement unlocks and perfect matches play a short chime and
   a small vibration. The chime is a bundled audio asset; on platforms
   without audio playback (web) the effects are silently skipped.
+- Clickable elements also play a short, quiet click: everything wrapped in
+  the shared press-scale animation, plus ingredient tiles, recipe cards,
+  shop actions, cook-mode controls, the coin badge and the favorite and
+  receipt toggles. Clicks carry no vibration.
+- A speaker icon in the game header mutes and unmutes all sounds. The
+  setting is persisted with the per-user progress and defaults to on;
+  unmuting plays a confirmation click, muting is silent.
 - The game header shows the chef title derived from the level (Novice
   Chopper 1-4, Junior Cook 5-9, Line Cook 10-19, Sous Chef 20-29, Head
   Chef 30+), plus the equipped hat next to the level badge and a coin

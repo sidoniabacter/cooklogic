@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/game_theme.dart';
+import '../utils/game_feedback.dart';
 import '../widgets/arrow_key_scrolling.dart';
 
 /// Modul de gătit: afișează instrucțiunile rețetei pas cu pas, cu text mare
@@ -97,6 +98,7 @@ class _CookModeScreenState extends State<CookModeScreen>
 
   /// Comută cronometrul de pas pornit/oprit
   void _toggleTimer() {
+    GameFeedback.tap();
     setState(() {
       if (_timerRunning) {
         _ticker?.cancel();
@@ -115,6 +117,7 @@ class _CookModeScreenState extends State<CookModeScreen>
 
   /// Trece la pasul următor, resetând cronometrul
   void _nextStep() {
+    GameFeedback.tap();
     if (_currentStep >= _steps.length - 1) return;
     setState(() {
       _currentStep++;
@@ -124,6 +127,7 @@ class _CookModeScreenState extends State<CookModeScreen>
 
   /// Revine la pasul anterior, resetând cronometrul
   void _previousStep() {
+    GameFeedback.tap();
     if (_currentStep == 0) return;
     setState(() {
       _currentStep--;

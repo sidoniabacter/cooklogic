@@ -32,6 +32,9 @@ class GameState {
   static String? _equippedHatId;
   static String? _equippedMagnetStyleId;
 
+  /// Setarea de sunet (persistată): chime-urile și tap-urile pot fi puse pe mut
+  static bool _soundEnabled = true;
+
   /// Câștigul de monede la evenimentele care aduc și XP
   static const int coinsPerIngredientSelected = 1;
   static const int coinsPerRecipeCompleted = 10;
@@ -64,6 +67,9 @@ class GameState {
 
   /// Notifică ascultătorii când se cumpără sau se echipează un cosmetic
   static final ValueNotifier<int> cosmeticsNotifier = ValueNotifier<int>(0);
+
+  /// Notifică ascultătorii când setarea de sunet se schimbă
+  static final ValueNotifier<bool> soundNotifier = ValueNotifier<bool>(true);
 
   // Achievement definitions
   static final Map<String, Achievement> achievements = {
@@ -138,7 +144,15 @@ class GameState {
     _streakCount = 0;
     _bestStreak = 0;
     _resetCosmetics();
+    _resetSound();
     _scheduleSave();
+  }
+
+  /// Readuce setarea de sunet la implicit (pornit)
+  static void _resetSound() {
+    _soundEnabled = true;
+    soundNotifier.value = true;
+    GameFeedback.soundEnabled = true;
   }
 
   /// Readuce monedele și cosmeticele la starea de început
@@ -171,6 +185,7 @@ class GameState {
     _streakCount = 0;
     _bestStreak = 0;
     _resetCosmetics();
+    _resetSound();
 
     if (json == null) return;
     final data = jsonDecode(json) as Map<String, dynamic>;
@@ -200,6 +215,11 @@ class GameState {
     _equippedHatId = data['equippedHatId'] as String?;
     _equippedMagnetStyleId = data['equippedMagnetStyleId'] as String?;
     cosmeticsNotifier.value++;
+
+    // Sunetul este opțional în salvările vechi (implicit pornit)
+    _soundEnabled = data['soundEnabled'] as bool? ?? true;
+    soundNotifier.value = _soundEnabled;
+    GameFeedback.soundEnabled = _soundEnabled;
   }
 
   /// Saves the current progress under the loaded user's ID.
@@ -222,6 +242,7 @@ class GameState {
       'equippedFridgeSkinId': _equippedFridgeSkinId,
       'equippedHatId': _equippedHatId,
       'equippedMagnetStyleId': _equippedMagnetStyleId,
+      'soundEnabled': _soundEnabled,
     };
     await prefs.setString(
       '$_progressKeyPrefix$_currentUserId',
@@ -240,6 +261,17 @@ class GameState {
 
   /// Soldul curent de monede
   static int get coins => _coins;
+
+  /// Setarea de sunet curentă
+  static bool get soundEnabled => _soundEnabled;
+
+  /// Schimbă setarea de sunet, sincronizează GameFeedback și salvează
+  static void setSoundEnabled(bool enabled) {
+    _soundEnabled = enabled;
+    soundNotifier.value = enabled;
+    GameFeedback.soundEnabled = enabled;
+    _scheduleSave();
+  }
 
   /// Adaugă monede (doar sume pozitive) și notifică ascultătorii
   static void addCoins(int amount) {

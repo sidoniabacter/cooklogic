@@ -111,6 +111,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
 
   /// Adds or removes the recipe from the current user's favorites
   Future<void> _toggleFavorite() async {
+    GameFeedback.tap();
     final userId = _currentUserId;
     if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -606,6 +607,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                             color: GameTheme.orange700,
                           ),
                           onPressed: () {
+                            GameFeedback.tap();
                             setState(() => _showReceipt = !_showReceipt);
                           },
                         ),
@@ -782,6 +784,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
           icon: const Icon(Icons.emoji_food_beverage),
           label: const Text('Start Cooking!'),
           onPressed: () {
+            GameFeedback.tap();
             Navigator.push(
               context,
               MaterialPageRoute(
