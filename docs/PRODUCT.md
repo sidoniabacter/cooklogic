@@ -256,6 +256,9 @@ or "no results" situations.
 - The player earns coins alongside XP: 1 per newly selected ingredient,
   10 per completed recipe and 25 per unlocked achievement. Coins buy only
   cosmetics in the shop; they never affect matching or XP.
+- Level-ups, achievement unlocks and perfect matches play a short chime and
+  a small vibration. The chime is a bundled audio asset; on platforms
+  without audio playback (web) the effects are silently skipped.
 - The game header shows the chef title derived from the level (Novice
   Chopper 1-4, Junior Cook 5-9, Line Cook 10-19, Sous Chef 20-29, Head
   Chef 30+), plus the equipped hat next to the level badge and a coin

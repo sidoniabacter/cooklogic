@@ -58,6 +58,7 @@ lib/
     favorites_storage.dart  Per-user favorites persistence
     user_storage.dart       Current and registered users
     ingredient_substitutes.dart Known ingredient substitutions
+    game_feedback.dart      Sound effects (bundled chime) and haptics for level-ups, achievements and perfect matches
   widgets/
     game_header.dart        XP, level, rank-change banner and achievements
     arrow_key_scrolling.dart Shared desktop arrow-key behavior
@@ -120,6 +121,11 @@ or UI state.
   fridge repaint on purchase. Coins are earned on three events only:
   selecting a new ingredient (`IngredientsScreen`), completing a recipe
   and unlocking an achievement (both inside `GameState`).
+- `GameFeedback` centralizes sound and haptic effects. `GameState.addPoints`
+  fires the level-up event, `GameState._unlockAchievement` the achievement
+  event, and `RecipeDetailScreen` the perfect-match event on entry. A test
+  hook (`GameFeedback.eventSink`) replaces real playback in tests; audio
+  errors on unsupported platforms are swallowed.
 - `SharedPreferences` stores registered users, the current user, favorites,
   progress, contributed recipes and contributed ingredients.
 - `SampleData` holds built-in content and restores runtime contributions at

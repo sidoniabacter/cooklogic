@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/sample_data.dart';
 import '../theme/game_theme.dart';
+import 'game_feedback.dart';
 
 /// Game state manager for CookLogic
 ///
@@ -406,6 +407,7 @@ class GameState {
 
   /// Add points and potentially level up
   static void addPoints(int points) {
+    final levelBefore = _level;
     final rankBefore = GameTheme.paletteFor(_level).name;
     _points += points;
 
@@ -415,6 +417,11 @@ class GameState {
       _level++;
     }
     levelNotifier.value = _level;
+
+    // Feedback sonor și haptic la urcarea de nivel
+    if (_level > levelBefore) {
+      GameFeedback.levelUp();
+    }
 
     // Când nivelul trece într-un rang nou de bucătărie, se pregătește
     // bannerul „bucătărie nouă deblocată” (vizibil doar în această sesiune)
@@ -596,6 +603,7 @@ class GameState {
     if (!_unlockedAchievements.contains(achievementId)) {
       _unlockedAchievements.add(achievementId);
 
+      GameFeedback.achievementUnlocked();
       addPoints(achievements[achievementId]!.points);
       addCoins(coinsPerAchievement);
     }

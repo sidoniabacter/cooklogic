@@ -5,6 +5,7 @@ import '../models/recipe.dart';
 import '../data/sample_data.dart';
 import '../theme/game_theme.dart';
 import '../utils/favorites_storage.dart';
+import '../utils/game_feedback.dart';
 import '../utils/user_storage.dart';
 import '../screens/cook_mode_screen.dart';
 import '../widgets/arrow_key_scrolling.dart';
@@ -69,6 +70,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     );
 
     _loadFavoriteState();
+
+    // Potrivire perfectă: toate ingredientele rețetei sunt deja selectate
+    if (widget.recipe.calculateMatchPercentage(_effectiveUserIngredients) >=
+        1.0) {
+      GameFeedback.perfectMatch();
+    }
   }
 
   @override

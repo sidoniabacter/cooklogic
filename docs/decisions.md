@@ -706,3 +706,18 @@ analyze` only reports zero deprecation notices with this import, not the
   couple the spotlight to the match-percentage logic even though these are
   pre-collection recipes with no selection behind them; a full calendar or
   date-range system - overkill for four seasons and sample data.
+
+## 2026-12-17: Sound effects and haptics through a central GameFeedback utility
+
+- Decision: Play a bundled chime (audioplayers) with haptic vibration on
+  level-ups, achievement unlocks and perfect matches, all funneled through a
+  single GameFeedback utility with a test-event hook.
+- Why: Big perceived polish for small effort, and device-only by nature —
+  the web build silently skips audio. Centralizing keeps the three trigger
+  sites one-line and lets tests observe events without a platform. Cost: one
+  new dependency (audioplayers, explicitly approved) and a generated
+  placeholder chime asset.
+- Rejected: SystemSound.play(SystemSoundType.alert) — zero-dependency and
+  considered first, but it can only play the OS alert, not a custom sound;
+  triggering feedback from screens for level-ups — would scatter game logic
+  into UI, so the events live in GameState where the XP math already is.
