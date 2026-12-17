@@ -19,6 +19,13 @@ class RecipesScreen extends StatefulWidget {
 
   final Function(String)? onIngredientAdded;
 
+  /// Ingredientul din modul „gătește cu acesta”: când e setat, lista arată
+  /// doar rețetele care îl conțin. Null = filtrul e dezactivat.
+  final String? useItUpIngredientId;
+
+  /// Apelat când utilizatorul șterge filtrul „gătește cu acesta”.
+  final VoidCallback? onUseItUpCleared;
+
   /// Whether this tab is the selected one. Screens in the IndexedStack stay
   /// alive while hidden and must not react to arrow keys then.
   final bool isActive;
@@ -27,6 +34,8 @@ class RecipesScreen extends StatefulWidget {
     super.key,
     required this.selectedIngredientIds,
     this.onIngredientAdded,
+    this.useItUpIngredientId,
+    this.onUseItUpCleared,
     this.isActive = true,
   });
 
@@ -70,6 +79,16 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
   void didUpdateWidget(RecipesScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     arrowKeysActive = widget.isActive;
+
+    // Dacă ingredientul filtrat a fost deselectat între timp, filtrul
+    // „gătește cu acesta” nu mai are sens și se șterge după frame.
+    final filteredId = widget.useItUpIngredientId;
+    if (filteredId != null &&
+        !widget.selectedIngredientIds.contains(filteredId)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onUseItUpCleared?.call();
+      });
+    }
   }
 
   @override
@@ -104,8 +123,9 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
     // Apply sorting
     final sortedRecipes = _sortRecipes(matchingRecipes);
 
-    // Apply search filter
-    final filteredRecipes = _filterBySearch(sortedRecipes);
+    // Apply the "cook with this ingredient" filter, then search
+    final useItUpRecipes = _filterByUseItUp(sortedRecipes);
+    final filteredRecipes = _filterBySearch(useItUpRecipes);
 
     // Calculate statistics from the precomputed scores
     final stats = RecipeMatcher.getMatchingStatsFromScores(
@@ -142,6 +162,9 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
               SliverToBoxAdapter(
                 child: Column(
                   children: [
+                    // Filtrul „gătește cu acest ingredient”
+                    _buildUseItUpBanner(),
+
                     // Stats banner with game style
                     if (widget.selectedIngredientIds.isNotEmpty) ...[
                       Container(
@@ -815,6 +838,58 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
     if (matchPercentage >= 0.5) return Colors.orange;
     if (matchPercentage >= 0.3) return Colors.amber;
     return Colors.red;
+  }
+
+  /// Filters recipes down to those using the use-it-up ingredient
+  List<Recipe> _filterByUseItUp(List<Recipe> recipes) {
+    final ingredientId = widget.useItUpIngredientId;
+    if (ingredientId == null) return recipes;
+
+    return recipes
+        .where((recipe) => recipe.requiredIngredientIds.contains(ingredientId))
+        .toList();
+  }
+
+  /// Builds the dismissible "Cooking with" banner for the use-it-up filter
+  Widget _buildUseItUpBanner() {
+    final ingredientId = widget.useItUpIngredientId;
+    if (ingredientId == null) return const SizedBox.shrink();
+
+    final ingredient = SampleData.findIngredientById(ingredientId);
+    final name = ingredient?.name ?? ingredientId;
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, right: 16, top: 16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: GameTheme.orange100,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: GameTheme.orange300, width: 2),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.outdoor_grill, size: 18, color: GameTheme.orange700),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '🍳 Cooking with: $name',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: GameTheme.orange800,
+                ),
+              ),
+            ),
+            IconButton(
+              icon: Icon(Icons.close, size: 18, color: GameTheme.orange700),
+              tooltip: 'Clear filter',
+              onPressed: widget.onUseItUpCleared,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Sorts recipes based on selected option

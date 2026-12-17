@@ -149,6 +149,56 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
 
                   const SizedBox(height: 16),
 
+                  // Accentul sezonier: un chip decorativ cu sezonul curent
+                  if (GameTheme.seasonalAccent != null)
+                    StaggeredEntrance(
+                      index: 2,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: GameTheme.seasonalAccent!.color
+                                .withValues(alpha: 0.5),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: GameTheme.seasonalAccent!.color.withValues(
+                                alpha: 0.2,
+                              ),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              GameTheme.seasonalAccent!.icon,
+                              size: 16,
+                              color: GameTheme.seasonalAccent!.color,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              GameTheme.seasonalAccent!.label,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                  const SizedBox(height: 16),
+
                   // Subtitle
                   StaggeredEntrance(
                     index: 2,

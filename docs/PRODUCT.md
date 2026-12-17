@@ -67,12 +67,19 @@ might look like features. The app must never do these.
 
 - Displays the CookLogic introduction and game features.
 - Adapts between narrow and wide layouts.
+- Shows a small seasonal accent chip (icon plus season label) near the
+  subtitle, derived from the current calendar month.
 - The PLAY NOW action opens the ingredient screen.
 
 ### Ingredients
 
 - Shows ingredients grouped into categories.
 - Supports search, category chips and tap-to-select behavior.
+- Mirrors the current selection live in the visual fridge above the search
+  bar: selected ingredients appear as items on drawn shelves, tapping a
+  fridge item removes it from the selection and holding one starts the
+  "cook with this" filter on the Recipes screen. The fridge also displays
+  the player's unlocked achievements as magnets.
 - Reports selection changes upward to `IngredientsPage`.
 - Prevents switching to Recipes when nothing is selected.
 
@@ -82,12 +89,22 @@ might look like features. The app must never do these.
 - Supports match-threshold, sorting and search controls.
 - Shows aggregate matching statistics.
 - Reuses previously computed match scores during rebuilds.
+- When a "cook with this" filter is active from the fridge, shows a
+  "Cooking with: <ingredient>" banner and only recipes that use that
+  ingredient; the banner's close button (and deselecting the ingredient)
+  clears the filter.
 
 ### Recipe Detail
 
 - Shows the recipe match, shopping list and cooking instructions.
 - Displays per-recipe ingredient quantities.
 - Supports ingredient substitutions.
+- The shopping list can be shown either as chips with substitutes (default)
+  or as a receipt-style shopping list; the header toggle button switches
+  between the two views.
+- The Start Cooking! action opens the cook mode screen, which presents the
+  (substitute-adjusted) instructions one step at a time with a per-step
+  timer; it does not award points by itself.
 - Awards recipe XP according to the game-state rules.
 
 ### Add Recipe
@@ -106,6 +123,9 @@ might look like features. The app must never do these.
 ### Achievements
 
 - Shows available achievements and their game progress.
+- Shows the streak calendar for the current month at the top of the list:
+  days on which the app was opened are stamped, today is outlined, and the
+  current and best streaks are shown in the header.
 - Displays newly unlocked achievements through the existing game header rules.
 
 ## Empty states
@@ -124,6 +144,9 @@ or "no results" situations.
 - Empty catalog: if no ingredients exist at all, show a centered message
   ("No ingredients available yet") with a hint that contributing recipes
   adds new ingredients.
+- Empty fridge: when nothing is selected, the visual fridge shows its
+  "Your fridge is hungry" empty state with a hint to add ingredients below;
+  the fridge never renders as a blank box.
 - No search results: when the search text or category filter matches
   nothing, keep the search field and category chips visible and show a
   message naming the active filter ("No ingredients match '<query>'") with
@@ -140,6 +163,10 @@ or "no results" situations.
   slider or select more ingredients. Keep the threshold, sort and search
   controls visible.
 - No search results: same treatment as Ingredients, naming the query.
+- Use-it-up filter with no matches: when the "cook with this" filter is
+  active but no recipe uses the ingredient, the use-it-up banner stays
+  visible and the no-matching-recipes message explains the list is empty;
+  closing the banner or deselecting the ingredient restores the full list.
 
 ### Recipe Detail
 
@@ -147,6 +174,11 @@ or "no results" situations.
   directly from the caller, so there is no missing-recipe lookup to fail.
   A 0% match is a normal state, not an empty one: the card still shows the
   full ingredient and shopping-list breakdown.
+- The shopping list section (chips or receipt) only exists when at least
+  one ingredient is missing; with everything available, the section is not
+  rendered and neither view nor toggle appears.
+- Cook mode with empty instructions: the step list falls back to a single
+  "Start cooking!" step so the screen is never blank.
 
 ### Add Recipe
 
@@ -178,6 +210,8 @@ or "no results" situations.
 
 - No progress yet: show the full achievement list with locked states; do
   not hide locked achievements.
+- Zero streak: the streak calendar shows an empty month grid with a hint
+  to open the app daily to grow the streak; no streak is faked.
 - All achievements unlocked: show a congratulatory message above the list.
 
 ### Game header (all screens)
@@ -192,6 +226,13 @@ or "no results" situations.
 - Recipe view and completion effects must follow once-per-recipe rules.
 - Favorites are stored separately for each user and are not capped.
 - Contributed recipes are capped at five per user.
+- Daily activity (opening the app while logged in) feeds a streak calendar:
+  consecutive active days grow the streak, a missed day resets it to one,
+  and the best streak is tracked; the streak data persists with the rest of
+  the per-user progress.
+- When a level gain crosses into a new kitchen rank, the game header shows
+  a "New kitchen unlocked" banner once, during the session in which the
+  change happened; the banner never persists and never shows on later runs.
 
 ## Kitchen rank colors
 
@@ -219,6 +260,12 @@ or "no results" situations.
 - The active rank is derived from the persisted level; it applies on app
   start and immediately when the level increases. Changing rank never
   resets or alters any persisted progress.
+- A rank change shows a one-time "New kitchen unlocked" banner in the game
+  header (session only, see Game behavior).
+- Seasonal accents are separate from the rank system: a fixed color, icon
+  and label chosen by the calendar month, shown only as a decorative chip
+  on the Start Page. They never override rank palettes or the semantic
+  colors listed above.
 
 ## Quality requirements
 

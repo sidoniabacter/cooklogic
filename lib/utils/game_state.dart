@@ -24,6 +24,22 @@ class GameState {
   static List<String> _unlockedAchievements = [];
   static List<String> _completedRecipes = [];
 
+  /// Rankul anunțat prin banner în sesiunea curentă (null = fără banner).
+  /// Nu se persistă: bannerul apare doar la schimbarea de rang din sesiune.
+  static String? _announcedRank;
+
+  /// Zilele de activitate, ca chei 'yyyy-MM-dd' (persistat)
+  static List<String> _activeDays = [];
+
+  /// Ziua ultimei activități (persistat)
+  static String? _lastActiveDay;
+
+  /// Șirul curent de zile consecutive (persistat)
+  static int _streakCount = 0;
+
+  /// Cel mai lung șir de zile consecutive (persistat)
+  static int _bestStreak = 0;
+
   /// The user whose progress is currently loaded (null = no save target)
   static String? _currentUserId;
 
@@ -97,6 +113,11 @@ class GameState {
     levelNotifier.value = _level;
     _unlockedAchievements = [];
     _completedRecipes = [];
+    _announcedRank = null;
+    _activeDays = [];
+    _lastActiveDay = null;
+    _streakCount = 0;
+    _bestStreak = 0;
 
     _scheduleSave();
   }
@@ -114,6 +135,11 @@ class GameState {
     _level = 1;
     _unlockedAchievements = [];
     _completedRecipes = [];
+    _announcedRank = null;
+    _activeDays = [];
+    _lastActiveDay = null;
+    _streakCount = 0;
+    _bestStreak = 0;
 
     if (json == null) return;
     final data = jsonDecode(json) as Map<String, dynamic>;
@@ -126,6 +152,10 @@ class GameState {
     _completedRecipes = List<String>.from(
       data['completedRecipes'] as List? ?? [],
     );
+    _activeDays = List<String>.from(data['activeDays'] as List? ?? []);
+    _lastActiveDay = data['lastActiveDay'] as String?;
+    _streakCount = data['streakCount'] as int? ?? 0;
+    _bestStreak = data['bestStreak'] as int? ?? 0;
   }
 
   /// Saves the current progress under the loaded user's ID.
@@ -139,6 +169,10 @@ class GameState {
       'level': _level,
       'unlockedAchievements': _unlockedAchievements,
       'completedRecipes': _completedRecipes,
+      'activeDays': _activeDays,
+      'lastActiveDay': _lastActiveDay,
+      'streakCount': _streakCount,
+      'bestStreak': _bestStreak,
     };
     await prefs.setString(
       '$_progressKeyPrefix$_currentUserId',
@@ -181,6 +215,7 @@ class GameState {
 
   /// Add points and potentially level up
   static void addPoints(int points) {
+    final rankBefore = GameTheme.paletteFor(_level).name;
     _points += points;
 
     // Check for level up
@@ -190,7 +225,63 @@ class GameState {
     }
     levelNotifier.value = _level;
 
+    // Când nivelul trece într-un rang nou de bucătărie, se pregătește
+    // bannerul „bucătărie nouă deblocată” (vizibil doar în această sesiune)
+    final rankAfter = GameTheme.paletteFor(_level).name;
+    if (rankAfter != rankBefore) {
+      _announcedRank = rankAfter;
+    }
+
     _scheduleSave();
+  }
+
+  /// Rankul anunțat momentan prin banner (null = niciunul)
+  static String? get announcedRank => _announcedRank;
+
+  /// Numărul de zile consecutive de activitate
+  static int get streakCount => _streakCount;
+
+  /// Cel mai lung șir de zile consecutive
+  static int get bestStreak => _bestStreak;
+
+  /// Zilele în care utilizatorul a fost activ ('yyyy-MM-dd')
+  static List<String> get activeDays => List.unmodifiable(_activeDays);
+
+  /// Marchează activitatea pentru ziua [today] (implicit azi).
+  ///
+  /// Apelat o dată pe zi la încărcarea progresului: ziua aceeași nu se
+  /// numără de două ori, o zi consecutive prelungește șirul, iar o pauză
+  /// îl resetează la 1.
+  static void recordDailyActivity({DateTime? today}) {
+    final now = today ?? DateTime.now();
+    final dayKey = _dateKey(now);
+
+    if (_lastActiveDay == dayKey) return;
+
+    if (_lastActiveDay != null) {
+      final lastDate = DateTime.parse(_lastActiveDay!);
+      final yesterday = _dateKey(now.subtract(const Duration(days: 1)));
+      _streakCount = _dateKey(lastDate) == yesterday ? _streakCount + 1 : 1;
+    } else {
+      _streakCount = 1;
+    }
+
+    _lastActiveDay = dayKey;
+    if (!_activeDays.contains(dayKey)) {
+      _activeDays.add(dayKey);
+    }
+    if (_streakCount > _bestStreak) {
+      _bestStreak = _streakCount;
+    }
+
+    _scheduleSave();
+  }
+
+  /// Cheie de zi 'yyyy-MM-dd' pentru stocarea și compararea zilelor
+  static String _dateKey(DateTime date) {
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '${date.year.toString().padLeft(4, '0')}-$month-$day';
   }
 
   /// Check if a recipe has been completed before

@@ -31,7 +31,6 @@ Package changes require approval before editing `pubspec.yaml`.
 ```text
 lib/
   main.dart                 App entry point and IngredientsPage state owner
-  start_page.dart           Welcome screen
   data/
     sample_data.dart        Hardcoded and runtime-restored app data
   models/
@@ -39,25 +38,31 @@ lib/
     recipe.dart             Recipe model and matching helpers
     user.dart               Local user model
   screens/
-    ingredients_screen.dart Ingredient catalog and selection
-    recipes_screen.dart     Match results and recipe controls
-    recipe_detail_screen.dart One recipe, shopping list and substitutions
+    start_page.dart         Welcome screen with seasonal accent chip
+    ingredients_screen.dart Ingredient catalog, selection and visual fridge
+    recipes_screen.dart     Match results, use-it-up filter and controls
+    recipe_detail_screen.dart One recipe, shopping list, receipt, substitutions and cook mode entry
+    cook_mode_screen.dart   Step-by-step cook mode with per-step timer
     add_recipe_screen.dart  Recipe contribution form
     login_screen.dart       Username-only local login
     profile_screen.dart     Favorites and user actions
-    achievements_screen.dart Achievement catalog
+    achievements_screen.dart Achievement catalog and streak calendar
   theme/
-    game_theme.dart         Material 3 look and game colors
+    game_theme.dart         Material 3 look, rank palettes and seasonal accents
   utils/
-    game_state.dart         Per-user XP and achievements
+    game_state.dart         Per-user XP, achievements, rank changes and streaks
     recipe_matcher.dart     Match filtering and sorting
     recipe_storage.dart     Contributed recipe persistence
     favorites_storage.dart  Per-user favorites persistence
     user_storage.dart       Current and registered users
     ingredient_substitutes.dart Known ingredient substitutions
   widgets/
-    game_header.dart        XP, level and achievement display
+    game_header.dart        XP, level, rank-change banner and achievements
     arrow_key_scrolling.dart Shared desktop arrow-key behavior
+    visual_fridge.dart      Fridge mirror of the ingredient selection
+    streak_calendar.dart    Monthly streak calendar grid
+    shopping_receipt.dart   Receipt-style shopping list view
+    animations.dart         Shared one-shot entrance and pop animations
 test/
   *_test.dart               Unit and widget tests
 ```
@@ -101,7 +106,10 @@ or UI state.
 
 - `_selectedIngredientIds` belongs to `IngredientsPage`.
 - `_currentIndex` belongs to `IngredientsPage`.
-- `GameState` persists XP and achievements per user.
+- The use-it-up filter ingredient ID belongs to `IngredientsPage`; the
+  fridge sets it and the recipes screen consumes or clears it.
+- `GameState` persists XP, achievements and streaks per user, and exposes
+  the session-only announced rank for the header banner.
 - `SharedPreferences` stores registered users, the current user, favorites,
   progress, contributed recipes and contributed ingredients.
 - `SampleData` holds built-in content and restores runtime contributions at

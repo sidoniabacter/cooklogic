@@ -20,6 +20,10 @@ import 'data/sample_data.dart';
 /// CookLogic is a recipe app that helps users find recipes they can make
 /// with the ingredients they have on hand. This version has a game-like theme!
 
+void main() {
+  runApp(const CookLogicApp());
+}
+
 ///DEBUG: COLOR PALETTE PREVIEW
 
 //void main() {
@@ -125,6 +129,9 @@ class _IngredientsPageState extends State<IngredientsPage> {
   // Current screen index (0 = ingredients, 1 = recipes)
   int _currentIndex = 0;
 
+  // Ingredientul ales din frigider pentru modul „gătește cu acesta”
+  String? _useItUpIngredientId;
+
   // Ensures the route-argument tab index is applied only once
   bool _initialTabApplied = false;
 
@@ -156,6 +163,8 @@ class _IngredientsPageState extends State<IngredientsPage> {
       return;
     }
     await GameState.loadProgress(user.id);
+    // Marchează activitatea zilei pentru streak-ul calendarului
+    GameState.recordDailyActivity();
     if (mounted) setState(() {});
   }
 
@@ -215,11 +224,23 @@ class _IngredientsPageState extends State<IngredientsPage> {
                       _selectedIngredientIds = selectedIds;
                     });
                   },
+                  onCookWithIngredient: (ingredientId) {
+                    setState(() {
+                      _useItUpIngredientId = ingredientId;
+                      _currentIndex = 1;
+                    });
+                  },
                 ),
                 // Recipes screen
                 RecipesScreen(
                   selectedIngredientIds: _selectedIngredientIds,
                   isActive: _currentIndex == 1,
+                  useItUpIngredientId: _useItUpIngredientId,
+                  onUseItUpCleared: () {
+                    setState(() {
+                      _useItUpIngredientId = null;
+                    });
+                  },
                   onIngredientAdded: (ingredientId) {
                     setState(() {
                       if (!_selectedIngredientIds.contains(ingredientId)) {

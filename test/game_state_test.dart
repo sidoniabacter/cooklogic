@@ -110,6 +110,11 @@ void main() {
   group('AchievementsScreen', () {
     testWidgets('renders all achievements with locked state by default',
         (WidgetTester tester) async {
+      // Suprafață înaltă: calendarul de streak ocupă începutul listei, iar
+      // lista leneșă trebuie să construiască toate cele 7 carduri
+      await tester.binding.setSurfaceSize(const Size(800, 4000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
       await GameState.loadProgress('user-a');
 
       await tester.pumpWidget(
@@ -131,6 +136,10 @@ void main() {
 
     testWidgets('unlocked achievements show as Unlocked and update the counter',
         (WidgetTester tester) async {
+      // Suprafață înaltă, motivul de la testul precedent
+      await tester.binding.setSurfaceSize(const Size(800, 4000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
       await GameState.loadProgress('user-a');
       GameState.completeRecipe(
         recipeId: 'r1',

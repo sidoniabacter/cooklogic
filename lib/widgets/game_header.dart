@@ -74,6 +74,14 @@ class _GameHeaderState extends State<GameHeader> {
           // Ingredient count
           _buildIngredientCount(widget.selectedIngredientCount),
 
+          // Banner „bucătărie nouă deblocată” la schimbarea rangului
+          if (GameState.announcedRank != null &&
+              GameState.announcedRank == GameTheme.active.name) ...[
+            const SizedBox(height: 8),
+
+            _buildRankBadgeBanner(),
+          ],
+
           // New achievements banner
           if (GameState.unlockedAchievements.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -307,6 +315,56 @@ class _GameHeaderState extends State<GameHeader> {
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Builds the "new kitchen unlocked" banner shown when the rank changes
+  Widget _buildRankBadgeBanner() {
+    final rankName = GameTheme.active.name;
+
+    // Bannerul intră animat când rangul se schimbă în sesiunea curentă
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeIn,
+      transitionBuilder: (child, animation) {
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.3),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        );
+      },
+      child: Container(
+        key: ValueKey(rankName),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.85),
+          border: Border.all(color: GameTheme.active.deep700, width: 2),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.celebration, color: GameTheme.active.deep700, size: 20),
+
+            const SizedBox(width: 8),
+
+            Text(
+              'New kitchen unlocked: $rankName',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: GameTheme.active.deep800,
               ),
             ),
           ],

@@ -8,6 +8,7 @@ import '../theme/game_theme.dart';
 import '../utils/game_state.dart';
 import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
+import '../widgets/visual_fridge.dart';
 
 /// Screen for selecting ingredients that the user has available
 ///
@@ -19,6 +20,10 @@ class IngredientsScreen extends StatefulWidget {
 
   final Function(List<String>) onIngredientsChanged;
 
+  /// Apelat la apăsarea lungă pe un obiect din frigiderul vizual:
+  /// comută pe ecranul de rețete în modul „gătește cu acest ingredient”.
+  final ValueChanged<String> onCookWithIngredient;
+
   /// Whether this tab is the selected one. Screens in the IndexedStack stay
   /// alive while hidden and must not react to arrow keys then.
   final bool isActive;
@@ -27,6 +32,7 @@ class IngredientsScreen extends StatefulWidget {
     super.key,
     required this.selectedIngredientIds,
     required this.onIngredientsChanged,
+    required this.onCookWithIngredient,
     this.isActive = true,
   });
 
@@ -234,6 +240,13 @@ class _IngredientsScreenState extends State<IngredientsScreen>
               SliverToBoxAdapter(
                 child: Column(
                   children: [
+                    // Frigiderul vizual: oglinda selecției pe rafturi
+                    VisualFridge(
+                      selectedIngredientIds: _selectedIngredientIds,
+                      onIngredientRemoved: _toggleIngredient,
+                      onCookWithIngredient: widget.onCookWithIngredient,
+                    ),
+
                     // Search bar with game style
                     Padding(
                       padding: const EdgeInsets.all(16.0),

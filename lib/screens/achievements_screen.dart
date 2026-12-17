@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../utils/game_state.dart';
 import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
+import '../widgets/streak_calendar.dart';
 
 /// Screen showing all achievements with their unlocked/locked state
 ///
@@ -65,9 +66,17 @@ class _AchievementsScreenState extends State<AchievementsScreen>
       body: ListView.builder(
         controller: _scrollController,
         padding: const EdgeInsets.all(16),
-        itemCount: allAchievements.length,
+        // Elementul 0 este calendarul de streak, urmat de realizări
+        itemCount: allAchievements.length + 1,
         itemBuilder: (context, index) {
-          final achievement = allAchievements[index];
+          if (index == 0) {
+            return const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: StaggeredEntrance(index: 0, child: StreakCalendar()),
+            );
+          }
+
+          final achievement = allAchievements[index - 1];
           final isUnlocked = unlockedIds.contains(achievement.id);
 
           // Cardul alunecă în listă cu o întârziere eșalonată

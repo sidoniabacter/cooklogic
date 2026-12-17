@@ -21,6 +21,7 @@ void main() {
             child: IngredientsScreen(
               selectedIngredientIds: const [],
               onIngredientsChanged: (_) {},
+              onCookWithIngredient: (_) {},
             ),
           ),
         ),

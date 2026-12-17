@@ -568,3 +568,94 @@ analyze` only reports zero deprecation notices with this import, not the
 - Decision: Centralize all decorative colors in GameTheme and switch the palette through five rank tiers as the player levels up (Sunset Orange levels 1-4, Basil & Herb 5-9, Tomato Harvest 10-19, Ceramic Tile 20-29, Saffron Gold 30+).
 - Why: Gives a visible long-term progression reward without new screens or new dependencies; the palette is defined once per tier in one file, so future color changes are one-line edits. Costs a static palette lookup per rebuild and one listener in main.dart.
 - Rejected: A per-widget inherited Theme (bigger refactor of every screen for the same effect); dark palettes (the user dislikes dark colors); olive tones (rejected during palette selection); a manual color toggle (the rank must follow the saved level only); letting semantic colors (match-percentage scale, delete icons, missing-ingredient warnings) change with the rank, because those meanings must stay recognizable. Tier 1 was first spec'd with a gold accent, but the user chose gold #FFD54F explicitly over keeping the current red, so the spec and code now agree.
+
+## 2026-12-17: Visual fridge with magnets and a use-it-up filter
+
+- Decision: The Ingredients screen gains a drawn visual fridge that mirrors
+  the live selection on three shelves (tap an item to remove it, hold it to
+  jump to the Recipes screen filtered to "cooking with" that ingredient,
+  unlocked achievements render as magnets), and the Recipes screen shows a
+  "Cooking with: X" banner while that filter is active.
+- Why: The plain chip grid gives no spatial feel for the fridge the app
+  markets itself on, and the hold-to-cook path answers "what can I actually
+  make with this egg right now" in two gestures. Cost: one more widget to
+  keep in sync with the selection state, a required new callback on
+  IngredientsScreen, and emoji-per-ingredient mapping to maintain for items
+  without a category fallback.
+- Rejected: Replacing the chip grid with the fridge (the chips remain the
+  input surface; the fridge is a read-only mirror); navigating to a separate
+  recipes-by-ingredient screen (the in-place filter keeps the flow on one
+  screen); animating items between shelves (never settles, breaks
+  pumpAndSettle in tests).
+
+## 2026-12-17: Rank-change banner is session-only
+
+- Decision: When a level gain crosses into a new kitchen rank, the game
+  header shows a "New kitchen unlocked: <name>" banner, driven by a
+  non-persisted announcedRank field on GameState, so it appears only during
+  the session in which the change happened.
+- Why: The palette change itself is subtle at the moment it happens; the
+  banner makes the reward visible without a new screen. Cost: one extra
+  GameState field whose lifetime must be understood as in-memory only.
+- Rejected: Persisting the flag until the user dismisses it (a stale banner
+  would greet every restart); a popup dialog (interrupts play for a purely
+  decorative event).
+
+## 2026-12-17: Streak calendar on the Achievements screen
+
+- Decision: The Achievements screen gains a monthly streak calendar (active
+  days stamped, today outlined, current and best streak in the header), fed
+  by persisted per-user daily-activity records that GameState writes at
+  startup for logged-in users.
+- Why: Cheap daily-return motivation reusing the existing game_progress
+  storage and the app-wide entrance-animation widgets. Cost: the streak only
+  updates at app start, so an app left open past midnight does not record
+  the new day until the next launch.
+- Rejected: A mid-session midnight rollover timer (a permanent timer for a
+  once-a-day event, and it never settles in tests); rewarding XP for streaks
+  (conflates showing up with playing).
+
+## 2026-12-17: Cook mode instead of a fake points SnackBar
+
+- Decision: The Recipe Detail "Start Cooking!" button opens a full-screen
+  cook mode that presents the substitute-adjusted instructions one step at
+  a time with a big step card, per-step mm:ss timer and Prev/Next controls;
+  it no longer shows a points SnackBar.
+- Why: A button that claimed "You earned points!" while a recipe was merely
+  opened was a lying interface (the anti-goal the fake bookmark button
+  already established). Cost: the step splitting is heuristic — numbered
+  instruction strings split cleanly, unusual phrasing falls back to
+  sentence splitting.
+- Rejected: Awarding XP in cook mode (completion XP already exists and is
+  once-per-recipe); keeping the button but making the SnackBar honest
+  (worse than making the button real for near-equal effort); a timer that
+  starts automatically (a running periodic timer hangs pumpAndSettle in
+  tests and starts a countdown nobody asked for).
+
+## 2026-12-17: Receipt-style shopping list view
+
+- Decision: The shopping list can be toggled between the existing chips
+  view (with substitutes, the default) and a receipt-style monospace list
+  with quantities and perforation styling; the toggle lives in the section
+  header.
+- Why: The receipt gives a printable-feeling one-glance buy list while the
+  chips remain the substitution surface. Cost: one extra widget and a
+  toggle state on the detail screen, and the receipt view intentionally
+  hides substitutes (they are one toggle away).
+- Rejected: Replacing the chips view entirely (would bury the substitution
+  feature the app is built around); a share/print action (no export
+  requirement exists and platform share sheets are out of scope).
+
+## 2026-12-17: Seasonal accents as fixed decoration on the Start Page
+
+- Decision: A small decorative chip on the Start Page shows the current
+  season (spring/summer/autumn/winter icon, fixed color and label) chosen
+  by the calendar month, via GameTheme.seasonalAccentFor.
+- Why: A cheap "the app is alive" touch that required no new screens or
+  dependencies. Cost: the season is calendar-based only, with no
+  hemisphere or location awareness, and the chip is untested against real
+  device layouts beyond widget tests.
+- Rejected: Hooking the accent into the rank palettes (explicitly against
+  the settled rank-colors decision — semantic and rank colors must stay
+  recognizable and rank-driven); animating the chip in and out on season
+  change (a once-per-3-months event nobody will ever see animate).

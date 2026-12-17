@@ -321,6 +321,67 @@ class GameTheme {
 
   /// Color for stars
   static const Color starColor = Color(0xFFFFEB3B);
+
+  /// Accentul decorativ al sezonului curent, după luna calendaristică.
+  ///
+  /// Doar decorație (chipul de pe pagina de start): nu atinge paletele de
+  /// rank și nici culorile semantice.
+  static SeasonalAccent? get seasonalAccent =>
+      seasonalAccentFor(DateTime.now().month);
+
+  /// Accentul sezonier pentru o lună anume (1-12): primăvară, vară, toamnă
+  /// sau iarnă.
+  static SeasonalAccent? seasonalAccentFor(int month) {
+    switch (month) {
+      case 3:
+      case 4:
+      case 5:
+        return const SeasonalAccent(
+          icon: Icons.local_florist,
+          color: Color(0xFF66BB6A),
+          label: 'Fresh Spring',
+        );
+      case 6:
+      case 7:
+      case 8:
+        return const SeasonalAccent(
+          icon: Icons.wb_sunny,
+          color: Color(0xFFFB8C00),
+          label: 'Summer Harvest',
+        );
+      case 9:
+      case 10:
+      case 11:
+        return const SeasonalAccent(
+          icon: Icons.forest,
+          color: Color(0xFF8D6E63),
+          label: 'Autumn Harvest',
+        );
+      case 12:
+      case 1:
+      case 2:
+        return const SeasonalAccent(
+          icon: Icons.ac_unit,
+          color: Color(0xFF4FC3F7),
+          label: 'Cozy Winter',
+        );
+      default:
+        return null;
+    }
+  }
+}
+
+/// Accentul decorativ sezonier: icoană, culoare fixă și etichetă scurtă.
+class SeasonalAccent {
+  final IconData icon;
+  final Color color;
+  final String label;
+
+  const SeasonalAccent({
+    required this.icon,
+    required this.color,
+    required this.label,
+  });
 }
 
 /// One kitchen rank palette: every color that changes with the level.

@@ -6,8 +6,10 @@ import '../data/sample_data.dart';
 import '../theme/game_theme.dart';
 import '../utils/favorites_storage.dart';
 import '../utils/user_storage.dart';
+import '../screens/cook_mode_screen.dart';
 import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
+import '../widgets/shopping_receipt.dart';
 
 /// Screen for displaying detailed information about a single recipe
 ///
@@ -45,6 +47,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
   bool _isFavorite = false;
   String? _currentUserId;
   bool _favoriteLoaded = false;
+
+  // Afișează bonul de cumpărături în loc de chip-uri
+  bool _showReceipt = false;
 
   @override
   /// Inițializează starea widget-ului și resursele necesare.
@@ -584,7 +589,21 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                   if (missingIngredients.isNotEmpty) ...[
                     const SizedBox(height: 20),
 
-                    _buildSectionHeader('🛍️ Shopping List'),
+                    Row(
+                      children: [
+                        Expanded(child: _buildSectionHeader('🛍️ Shopping List')),
+                        IconButton(
+                          tooltip: _showReceipt ? 'Show chips' : 'Show receipt',
+                          icon: Icon(
+                            _showReceipt ? Icons.view_list : Icons.receipt_long,
+                            color: GameTheme.orange700,
+                          ),
+                          onPressed: () {
+                            setState(() => _showReceipt = !_showReceipt);
+                          },
+                        ),
+                      ],
+                    ),
 
                     const SizedBox(height: 8),
 
@@ -594,6 +613,15 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                           _effectiveUserIngredients,
                           SampleData.ingredients,
                         );
+
+                        // Vizualizare bon de casă: lista simplă de cumpărături
+                        if (_showReceipt) {
+                          return ShoppingReceipt(
+                            recipeTitle: widget.recipe.title,
+                            missingIngredients: missingIngredients,
+                            quantities: widget.recipe.ingredientQuantities,
+                          );
+                        }
 
                         return Container(
                           padding: const EdgeInsets.all(16),
@@ -747,11 +775,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
           icon: const Icon(Icons.emoji_food_beverage),
           label: const Text('Start Cooking!'),
           onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('🎉 Happy cooking! You earned points!'),
-                backgroundColor: Colors.green,
-                duration: const Duration(seconds: 2),
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => CookModeScreen(
+                  title: widget.recipe.title,
+                  instructions: _getModifiedInstructions(),
+                ),
               ),
             );
           },
