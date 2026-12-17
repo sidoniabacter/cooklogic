@@ -16,6 +16,7 @@ ingredients they have on hand, find matching recipes and track game progress.
 - Contribute recipes and ingredients to the local app data.
 - Keep per-user favorites and progress.
 - Award XP, levels and achievements for user actions.
+- Award a cosmetic coin currency and let users spend it in a shop.
 - Provide login/profile, favorites and achievement screens.
 - Support keyboard and pointer navigation on desktop and mobile layouts.
 
@@ -68,8 +69,29 @@ might look like features. The app must never do these.
 - Displays the CookLogic introduction and game features.
 - Adapts between narrow and wide layouts.
 - Shows a small seasonal accent chip (icon plus season label) near the
-  subtitle, derived from the current calendar month.
+  subtitle, derived from the current calendar month; tapping it opens the
+  seasonal recipe spotlight for that season.
 - The PLAY NOW action opens the ingredient screen.
+
+### Seasonal spotlight
+
+- Lists the recipes chosen for the current season (spring, summer, autumn
+  or winter), opened from the Start Page's seasonal chip.
+- Each entry shows category, prep time and servings; tapping one opens the
+  normal Recipe Detail screen with an empty selection.
+- The season-to-recipe mapping is static in the sample data; contributed
+  recipes never appear in the spotlight.
+
+### Cosmetic shop
+
+- Opens from the coin badge in the game header.
+- Sells only cosmetics: fridge skins (Classic is free and always owned),
+  chef hats shown next to the level, and a star magnet style.
+- Buying spends real coins; equipping a hat or magnet style toggles it, and
+  fridge skins switch between owned skins (the Classic skin can always be
+  re-equipped, never unequipped).
+- Nothing in the shop changes gameplay, match scores, XP rules, rank
+  palettes or semantic colors.
 
 ### Ingredients
 
@@ -79,7 +101,8 @@ might look like features. The app must never do these.
   bar: selected ingredients appear as items on drawn shelves, tapping a
   fridge item removes it from the selection and holding one starts the
   "cook with this" filter on the Recipes screen. The fridge also displays
-  the player's unlocked achievements as magnets.
+  the player's unlocked achievements as magnets. The fridge's shelf colors
+  and magnet style follow the cosmetics equipped in the shop.
 - Reports selection changes upward to `IngredientsPage`.
 - Prevents switching to Recipes when nothing is selected.
 
@@ -230,6 +253,13 @@ or "no results" situations.
   consecutive active days grow the streak, a missed day resets it to one,
   and the best streak is tracked; the streak data persists with the rest of
   the per-user progress.
+- The player earns coins alongside XP: 1 per newly selected ingredient,
+  10 per completed recipe and 25 per unlocked achievement. Coins buy only
+  cosmetics in the shop; they never affect matching or XP.
+- The game header shows the chef title derived from the level (Novice
+  Chopper 1-4, Junior Cook 5-9, Line Cook 10-19, Sous Chef 20-29, Head
+  Chef 30+), plus the equipped hat next to the level badge and a coin
+  badge that opens the shop.
 - When a level gain crosses into a new kitchen rank, the game header shows
   a "New kitchen unlocked" banner once, during the session in which the
   change happened; the banner never persists and never shows on later runs.

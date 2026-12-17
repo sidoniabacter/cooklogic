@@ -8,6 +8,8 @@ import 'screens/profile_screen.dart';
 import 'screens/add_recipe_screen.dart';
 import 'screens/achievements_screen.dart';
 import 'screens/start_page.dart';
+import 'screens/shop_screen.dart';
+import 'screens/seasonal_screen.dart';
 import 'theme/game_theme.dart';
 import 'widgets/game_header.dart';
 import 'utils/game_state.dart';
@@ -105,6 +107,12 @@ class _CookLogicAppState extends State<CookLogicApp> {
           userId: ModalRoute.of(context)!.settings.arguments as String,
         ),
         '/achievements': (context) => const AchievementsScreen(),
+        '/shop': (context) => const ShopScreen(),
+        '/seasonal': (context) => SeasonalScreen(
+          seasonKey:
+              ModalRoute.of(context)!.settings.arguments as String? ??
+              (GameTheme.seasonalAccent?.key ?? 'winter'),
+        ),
       },
       initialRoute: '/',
     );

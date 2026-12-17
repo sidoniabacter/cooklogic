@@ -337,6 +337,7 @@ class GameTheme {
       case 4:
       case 5:
         return const SeasonalAccent(
+          key: 'spring',
           icon: Icons.local_florist,
           color: Color(0xFF66BB6A),
           label: 'Fresh Spring',
@@ -345,6 +346,7 @@ class GameTheme {
       case 7:
       case 8:
         return const SeasonalAccent(
+          key: 'summer',
           icon: Icons.wb_sunny,
           color: Color(0xFFFB8C00),
           label: 'Summer Harvest',
@@ -353,6 +355,7 @@ class GameTheme {
       case 10:
       case 11:
         return const SeasonalAccent(
+          key: 'autumn',
           icon: Icons.forest,
           color: Color(0xFF8D6E63),
           label: 'Autumn Harvest',
@@ -361,6 +364,7 @@ class GameTheme {
       case 1:
       case 2:
         return const SeasonalAccent(
+          key: 'winter',
           icon: Icons.ac_unit,
           color: Color(0xFF4FC3F7),
           label: 'Cozy Winter',
@@ -369,15 +373,30 @@ class GameTheme {
         return null;
     }
   }
+
+  /// Culorile skinurilor de frigider cumpărabile, centralizate aici ca
+  /// orice culoare decorativă: [accent, fundalMoale]. Skinul clasic nu
+  /// figurează — frigiderul cade pe paletele GameTheme obișnuite.
+  static const Map<String, List<Color>> fridgeSkinColors = {
+    'skin_mint': [Color(0xFF66BB6A), Color(0xFFE8F5E9)],
+    'skin_sky': [Color(0xFF4FC3F7), Color(0xFFE1F5FE)],
+  };
+
+  /// Culorile skinului de frigider cu [id], sau null pentru cel clasic
+  static List<Color>? fridgeSkinFor(String id) => fridgeSkinColors[id];
 }
 
-/// Accentul decorativ sezonier: icoană, culoare fixă și etichetă scurtă.
+/// Accentul decorativ sezonier: cheia sezonului, icoană, culoare fixă și
+/// etichetă scurtă.
 class SeasonalAccent {
+  /// Cheia sezonului ('spring', 'summer', 'autumn', 'winter')
+  final String key;
   final IconData icon;
   final Color color;
   final String label;
 
   const SeasonalAccent({
+    required this.key,
     required this.icon,
     required this.color,
     required this.label,

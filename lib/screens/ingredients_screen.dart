@@ -159,6 +159,8 @@ class _IngredientsScreenState extends State<IngredientsScreen>
         _selectedIngredientIds.remove(ingredientId);
       } else {
         _selectedIngredientIds.add(ingredientId);
+        // O monedă pentru fiecare ingredient nou pus în frigider
+        GameState.addCoins(GameState.coinsPerIngredientSelected);
       }
 
       // Update game state

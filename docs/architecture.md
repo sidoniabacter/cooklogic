@@ -47,10 +47,12 @@ lib/
     login_screen.dart       Username-only local login
     profile_screen.dart     Favorites and user actions
     achievements_screen.dart Achievement catalog and streak calendar
+    shop_screen.dart        Cosmetic shop: buy with coins, equip fridge skins, hats and magnet styles
+    seasonal_screen.dart    Seasonal recipe spotlight list opened from the Start Page chip
   theme/
     game_theme.dart         Material 3 look, rank palettes and seasonal accents
   utils/
-    game_state.dart         Per-user XP, achievements, rank changes and streaks
+    game_state.dart         Per-user XP, achievements, rank changes, streaks, coins and cosmetics
     recipe_matcher.dart     Match filtering and sorting
     recipe_storage.dart     Contributed recipe persistence
     favorites_storage.dart  Per-user favorites persistence
@@ -77,6 +79,8 @@ test/
 - `/profile` - `ProfileScreen`
 - `/add-recipe` - `AddRecipeScreen`
 - `/achievements` - `AchievementsScreen`
+- `/shop` - `ShopScreen`
+- `/seasonal` - `SeasonalScreen` (takes the season key as a route argument)
 
 `IngredientsPage` owns `_selectedIngredientIds` and `_currentIndex`.
 Ingredients and Recipes stay mounted in an `IndexedStack`, while selection is
@@ -110,6 +114,12 @@ or UI state.
   fridge sets it and the recipes screen consumes or clears it.
 - `GameState` persists XP, achievements and streaks per user, and exposes
   the session-only announced rank for the header banner.
+- `GameState` also persists coins and cosmetics per user (coin balance,
+  purchased item IDs and the equipped fridge skin, hat and magnet style)
+  and exposes `coinsNotifier` / `cosmeticsNotifier` so the header and
+  fridge repaint on purchase. Coins are earned on three events only:
+  selecting a new ingredient (`IngredientsScreen`), completing a recipe
+  and unlocking an achievement (both inside `GameState`).
 - `SharedPreferences` stores registered users, the current user, favorites,
   progress, contributed recipes and contributed ingredients.
 - `SampleData` holds built-in content and restores runtime contributions at

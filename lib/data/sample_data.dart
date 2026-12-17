@@ -639,6 +639,51 @@ class SampleData {
     return recipes.where((recipe) => recipe.category == category).toList();
   }
 
+  /// Rețetele recomandate pentru fiecare sezon (cheile lui SeasonalAccent).
+  ///
+  /// Static: sosirea unui anotimp nu schimbă harta, doar ce cheie e
+  /// activă. Rețetele contribuite de utilizatori nu intră aici.
+  static const Map<String, List<String>> seasonalRecipeIds = {
+    'spring': [
+      'caesar_salad',
+      'cucumber_salad',
+      'chicken_stir_fry',
+      'lemonade',
+      'pancakes',
+    ],
+    'summer': [
+      'lemonade',
+      'cucumber_salad',
+      'grilled_cheese',
+      'chicken_fried_rice',
+      'caesar_salad',
+    ],
+    'autumn': [
+      'apple_pie',
+      'banana_bread',
+      'beef_stew',
+      'vegetable_soup',
+      'roast_chicken',
+    ],
+    'winter': [
+      'beef_stew',
+      'shepherds_pie',
+      'vegetable_soup',
+      'roast_chicken',
+      'stuffed_bell_peppers',
+    ],
+  };
+
+  /// Rețetele sezonului [seasonKey], în ordinea din hartă; ID-urile
+  /// necunoscute sunt ignorate, ca o rețetă ștearsă să nu strice lista.
+  static List<Recipe> recipesForSeason(String seasonKey) {
+    final ids = seasonalRecipeIds[seasonKey] ?? const [];
+    return ids
+        .map(findRecipeById)
+        .whereType<Recipe>()
+        .toList();
+  }
+
   /// Gets all available categories for ingredients
   static List<String> getIngredientCategories() {
     return ingredients

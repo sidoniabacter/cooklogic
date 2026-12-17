@@ -136,46 +136,62 @@ class VisualFridge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.white, GameTheme.orange50],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: GameTheme.orange300, width: 3),
-          boxShadow: [
-            BoxShadow(
-              color: GameTheme.orange500.withValues(alpha: 0.25),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
+    // Se reconstruiește la echiparea unui cosmetic, ca skinul și stilul de
+    // magnet să se vadă imediat după cumpărare
+    return ValueListenableBuilder<int>(
+      valueListenable: GameState.cosmeticsNotifier,
+      builder: (context, _, _) {
+        // Skinul echipat sau culorile implicite GameTheme (skinul clasic)
+        final skin = GameTheme.fridgeSkinFor(GameState.equippedFridgeSkinId);
+        final accent = skin?[0] ?? GameTheme.orange300;
+        final soft = skin?[1] ?? GameTheme.orange50;
+        final shelf = skin?[0] ?? GameTheme.orange200;
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.white, soft],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: accent, width: 3),
+              boxShadow: [
+                BoxShadow(
+                  color: GameTheme.orange500.withValues(alpha: 0.25),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: Column(
-          children: [
-            _buildMagnetStrip(),
-            ...List.generate(_shelfCount, (shelfIndex) {
-              return _buildShelf(shelfIndex);
-            }),
-            _buildFooter(),
-          ],
-        ),
-      ),
+            child: Column(
+              children: [
+                _buildMagnetStrip(),
+                ...List.generate(_shelfCount, (shelfIndex) {
+                  return _buildShelf(shelfIndex, shelf);
+                }),
+                _buildFooter(),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
   /// Ușa cu magneți: fiecare realizare deblocată devine un magnet.
+  /// Stilul „stea” cumpărat le colorează auriu.
   Widget _buildMagnetStrip() {
     final unlocked = GameState.unlockedAchievements;
     if (unlocked.isEmpty) {
       return const SizedBox(height: 4);
     }
+
+    final starStyle = GameState.equippedMagnetStyleId == 'magnet_star';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -191,10 +207,23 @@ class VisualFridge extends StatelessWidget {
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: achievement.color.withValues(alpha: 0.15),
-                    border: Border.all(color: achievement.color, width: 1.5),
+                    color: starStyle
+                        ? GameTheme.coinColor.withValues(alpha: 0.25)
+                        : achievement.color.withValues(alpha: 0.15),
+                    border: Border.all(
+                      color: starStyle
+                          ? GameTheme.coinColor
+                          : achievement.color,
+                      width: 1.5,
+                    ),
                   ),
-                  child: Icon(achievement.icon, size: 14, color: achievement.color),
+                  child: Icon(
+                    starStyle ? Icons.star : achievement.icon,
+                    size: 14,
+                    color: starStyle
+                        ? Colors.amber.shade700
+                        : achievement.color,
+                  ),
                 ),
               ),
             ),
@@ -204,7 +233,8 @@ class VisualFridge extends StatelessWidget {
   }
 
   /// Un raft cu locurile lui; sloturile goale rămân vizibile.
-  Widget _buildShelf(int shelfIndex) {
+  /// [shelfColor] vine din skinul echipat.
+  Widget _buildShelf(int shelfIndex, Color shelfColor) {
     final totalSlots = _slotsPerShelf * _shelfCount;
     final visibleItems = selectedIngredientIds.take(totalSlots).toList();
     final overflow = selectedIngredientIds.length - totalSlots;
@@ -230,7 +260,7 @@ class VisualFridge extends StatelessWidget {
           height: 5,
           margin: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
-            color: GameTheme.orange200,
+            color: shelfColor,
             borderRadius: BorderRadius.circular(3),
           ),
         ),
@@ -285,6 +315,7 @@ class VisualFridge extends StatelessWidget {
   }
 
   /// Un loc gol pe raft, care sugerează că mai încape ceva.
+  /// Conturul folosește culoarea moale a skinului echipat.
   Widget _buildEmptySlot() {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -294,12 +325,18 @@ class VisualFridge extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: GameTheme.orange100,
+            color: _emptySlotColor,
             width: 2,
           ),
         ),
       ),
     );
+  }
+
+  /// Culoarea conturului locurilor goale, din skinul echipat
+  Color get _emptySlotColor {
+    final skin = GameTheme.fridgeSkinFor(GameState.equippedFridgeSkinId);
+    return skin?[0].withValues(alpha: 0.35) ?? GameTheme.orange100;
   }
 
   /// Starea goală sau indicația de folosire, sub rafturi.

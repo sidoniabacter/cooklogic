@@ -24,6 +24,18 @@ class GameState {
   static List<String> _unlockedAchievements = [];
   static List<String> _completedRecipes = [];
 
+  // Moneda decorativă și cosmeticele cumpărate cu ea (persistate)
+  static int _coins = 0;
+  static List<String> _purchasedItems = [];
+  static String _equippedFridgeSkinId = 'skin_classic';
+  static String? _equippedHatId;
+  static String? _equippedMagnetStyleId;
+
+  /// Câștigul de monede la evenimentele care aduc și XP
+  static const int coinsPerIngredientSelected = 1;
+  static const int coinsPerRecipeCompleted = 10;
+  static const int coinsPerAchievement = 25;
+
   /// Rankul anunțat prin banner în sesiunea curentă (null = fără banner).
   /// Nu se persistă: bannerul apare doar la schimbarea de rang din sesiune.
   static String? _announcedRank;
@@ -45,6 +57,12 @@ class GameState {
 
   /// Notifies listeners whenever the level changes (load, reset, level-up)
   static final ValueNotifier<int> levelNotifier = ValueNotifier<int>(1);
+
+  /// Notifică ascultătorii când soldul de monede se schimbă
+  static final ValueNotifier<int> coinsNotifier = ValueNotifier<int>(0);
+
+  /// Notifică ascultătorii când se cumpără sau se echipează un cosmetic
+  static final ValueNotifier<int> cosmeticsNotifier = ValueNotifier<int>(0);
 
   // Achievement definitions
   static final Map<String, Achievement> achievements = {
@@ -118,8 +136,19 @@ class GameState {
     _lastActiveDay = null;
     _streakCount = 0;
     _bestStreak = 0;
-
+    _resetCosmetics();
     _scheduleSave();
+  }
+
+  /// Readuce monedele și cosmeticele la starea de început
+  static void _resetCosmetics() {
+    _coins = 0;
+    coinsNotifier.value = 0;
+    _purchasedItems = [];
+    _equippedFridgeSkinId = 'skin_classic';
+    _equippedHatId = null;
+    _equippedMagnetStyleId = null;
+    cosmeticsNotifier.value++;
   }
 
   /// Loads the saved progress for [userId], replacing everything in memory.
@@ -140,6 +169,7 @@ class GameState {
     _lastActiveDay = null;
     _streakCount = 0;
     _bestStreak = 0;
+    _resetCosmetics();
 
     if (json == null) return;
     final data = jsonDecode(json) as Map<String, dynamic>;
@@ -156,6 +186,19 @@ class GameState {
     _lastActiveDay = data['lastActiveDay'] as String?;
     _streakCount = data['streakCount'] as int? ?? 0;
     _bestStreak = data['bestStreak'] as int? ?? 0;
+
+    // Cheile de monede/cosmetice sunt opționale: salvările vechi se
+    // încarcă neschimbate, cu 0 monede și cosmeticele implicite
+    _coins = data['coins'] as int? ?? 0;
+    coinsNotifier.value = _coins;
+    _purchasedItems = List<String>.from(
+      data['purchasedItems'] as List? ?? [],
+    );
+    _equippedFridgeSkinId =
+        data['equippedFridgeSkinId'] as String? ?? 'skin_classic';
+    _equippedHatId = data['equippedHatId'] as String?;
+    _equippedMagnetStyleId = data['equippedMagnetStyleId'] as String?;
+    cosmeticsNotifier.value++;
   }
 
   /// Saves the current progress under the loaded user's ID.
@@ -173,6 +216,11 @@ class GameState {
       'lastActiveDay': _lastActiveDay,
       'streakCount': _streakCount,
       'bestStreak': _bestStreak,
+      'coins': _coins,
+      'purchasedItems': _purchasedItems,
+      'equippedFridgeSkinId': _equippedFridgeSkinId,
+      'equippedHatId': _equippedHatId,
+      'equippedMagnetStyleId': _equippedMagnetStyleId,
     };
     await prefs.setString(
       '$_progressKeyPrefix$_currentUserId',
@@ -188,6 +236,149 @@ class GameState {
 
   /// Get current points
   static int get points => _points;
+
+  /// Soldul curent de monede
+  static int get coins => _coins;
+
+  /// Adaugă monede (doar sume pozitive) și notifică ascultătorii
+  static void addCoins(int amount) {
+    if (amount <= 0) return;
+    _coins += amount;
+    coinsNotifier.value = _coins;
+    _scheduleSave();
+  }
+
+  /// Încearcă să cheltuie [amount] monede; întoarce false dacă nu ajung
+  static bool spendCoins(int amount) {
+    if (amount < 0 || _coins < amount) return false;
+    _coins -= amount;
+    coinsNotifier.value = _coins;
+    _scheduleSave();
+    return true;
+  }
+
+  /// Titlul de bucătar pentru [level], în trepte aliniate cu rangurile
+  static String chefTitleFor(int level) {
+    if (level >= 30) return 'Head Chef';
+    if (level >= 20) return 'Sous Chef';
+    if (level >= 10) return 'Line Cook';
+    if (level >= 5) return 'Junior Cook';
+    return 'Novice Chopper';
+  }
+
+  /// Titlul de bucătar al nivelului curent
+  static String get chefTitle => chefTitleFor(_level);
+
+  /// Obiectul de magazin cu [id], sau null
+  static ShopItem? findShopItem(String id) {
+    for (final item in shopItems) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+
+  /// Adevărat dacă [id] e deținut (skin-ul clasic e deținut mereu)
+  static bool isItemPurchased(String id) {
+    final item = findShopItem(id);
+    if (item != null && item.price == 0) return true;
+    return _purchasedItems.contains(id);
+  }
+
+  /// Cumpără [id] dacă există, nu e deținut și monedele ajung
+  static bool purchaseItem(String id) {
+    final item = findShopItem(id);
+    if (item == null || isItemPurchased(id)) return false;
+    if (!spendCoins(item.price)) return false;
+
+    _purchasedItems.add(id);
+    cosmeticsNotifier.value++;
+    _scheduleSave();
+    return true;
+  }
+
+  /// Echipează sau dezechipează [id] (doar obiecte deținute).
+  ///
+  /// Skin-urile de frigider se schimbă între ele; pălăriile și stilul de
+  /// magnet comută între echipat și neechipat.
+  static void equipItem(String id) {
+    if (!isItemPurchased(id)) return;
+    final item = findShopItem(id);
+    if (item == null) return;
+
+    switch (item.kind) {
+      case CosmeticKind.fridgeSkin:
+        _equippedFridgeSkinId = id;
+      case CosmeticKind.hat:
+        _equippedHatId = _equippedHatId == id ? null : id;
+      case CosmeticKind.magnetStyle:
+        _equippedMagnetStyleId = _equippedMagnetStyleId == id ? null : id;
+    }
+    cosmeticsNotifier.value++;
+    _scheduleSave();
+  }
+
+  /// ID-ul skinului de frigider echipat
+  static String get equippedFridgeSkinId => _equippedFridgeSkinId;
+
+  /// Pălăria echipată (null = fără pălărie)
+  static String? get equippedHatId => _equippedHatId;
+
+  /// Stilul de magnet echipat (null = stilul implicit)
+  static String? get equippedMagnetStyleId => _equippedMagnetStyleId;
+
+  /// Catalogul magazinului: cosmetice cu prețuri fixe.
+  ///
+  /// Skinul clasic costă 0 și e considerat deținut permanent.
+  static const List<ShopItem> shopItems = [
+    ShopItem(
+      id: 'skin_classic',
+      name: 'Classic Fridge',
+      description: 'The original orange shelves',
+      price: 0,
+      kind: CosmeticKind.fridgeSkin,
+      icon: Icons.kitchen,
+    ),
+    ShopItem(
+      id: 'skin_mint',
+      name: 'Mint Shelf',
+      description: 'Fresh mint-green shelves',
+      price: 150,
+      kind: CosmeticKind.fridgeSkin,
+      icon: Icons.kitchen,
+    ),
+    ShopItem(
+      id: 'skin_sky',
+      name: 'Sky Blue Shelf',
+      description: 'Cool sky-blue shelves',
+      price: 200,
+      kind: CosmeticKind.fridgeSkin,
+      icon: Icons.kitchen,
+    ),
+    ShopItem(
+      id: 'hat_toque',
+      name: 'Chef Toque',
+      description: 'A chef hat next to your name',
+      price: 250,
+      kind: CosmeticKind.hat,
+      emoji: '👨‍🍳',
+    ),
+    ShopItem(
+      id: 'hat_gold',
+      name: 'Golden Crown',
+      description: 'For the head chef only',
+      price: 500,
+      kind: CosmeticKind.hat,
+      emoji: '👑',
+    ),
+    ShopItem(
+      id: 'magnet_star',
+      name: 'Star Magnets',
+      description: 'Golden achievement magnets',
+      price: 120,
+      kind: CosmeticKind.magnetStyle,
+      icon: Icons.star,
+    ),
+  ];
 
   /// Get current level
   static int get level => _level;
@@ -329,6 +520,7 @@ class GameState {
     }
 
     addPoints(points);
+    addCoins(coinsPerRecipeCompleted);
 
     // Check for achievements
     _checkAchievements(
@@ -405,8 +597,38 @@ class GameState {
       _unlockedAchievements.add(achievementId);
 
       addPoints(achievements[achievementId]!.points);
+      addCoins(coinsPerAchievement);
     }
   }
+}
+
+/// Tipul cosmetic: ce parte a interfeței personalizează
+enum CosmeticKind { fridgeSkin, hat, magnetStyle }
+
+/// Un obiect cosmetic din magazin: doar decorație, niciodată avantaj
+/// de joc. Culorile skinurilor de frigider trăiesc în GameTheme.
+class ShopItem {
+  final String id;
+  final String name;
+  final String description;
+  final int price;
+  final CosmeticKind kind;
+
+  /// Emoji-ul afișat pentru pălării (icoanele de Material nu au chef hat)
+  final String? emoji;
+
+  /// Icoana afișată pentru celelalte tipuri de obiecte
+  final IconData? icon;
+
+  const ShopItem({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.price,
+    required this.kind,
+    this.emoji,
+    this.icon,
+  });
 }
 
 /// Achievement model

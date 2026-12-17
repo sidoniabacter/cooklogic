@@ -659,3 +659,50 @@ analyze` only reports zero deprecation notices with this import, not the
   the settled rank-colors decision — semantic and rank colors must stay
   recognizable and rank-driven); animating the chip in and out on season
   change (a once-per-3-months event nobody will ever see animate).
+
+## 2026-12-17: Chef titles derived from level
+
+- Decision: Show a chef title under the level in the game header, derived
+  purely from level ranges (Novice Chopper 1-4, Junior Cook 5-9, Line Cook
+  10-19, Sous Chef 20-29, Head Chef 30+).
+- Why: Near-zero cost (one pure function in GameState) but big flavor; it
+  reinforces progression without any new state to persist. The cost is that
+  the title strings are hardcoded in the utility, so renaming a title is a
+  code change, not data.
+- Rejected: Letting players pick a title - would overlap with the shop's
+  cosmetics and could show titles the level does not justify; persisting the
+  title as its own saved field - redundant since it is always derivable from
+  the level and would risk drifting out of sync.
+
+## 2026-12-17: Coins as a cosmetic-only currency with a small shop
+
+- Decision: Add coins earned on three events only (1 per newly selected
+  ingredient, 10 per completed recipe, 25 per achievement), persisted with
+  the per-user progress, and a shop screen selling only cosmetics: fridge
+  skins, chef hats and a magnet style.
+- Why: The header already showed a coin figure, so the currency existed but
+  did nothing; a small shop makes it real. The anti-goal is pay-to-win, so
+  nothing in the shop touches matching, XP, ranks or semantic colors, and
+  the Classic fridge skin stays free and always owned. The header XP badge
+  icon changed from the money icon to a star icon so coins remain the only
+  money-flavored symbol. Costs: three new optional persistence keys, a
+  ValueNotifier repaint path in the header and fridge, and one more screen
+  to test.
+- Rejected: Coins buying gameplay advantages (extra XP, hints, faster
+  timers) - rejected explicitly as pay-to-win; coins buying functional
+  items like recipe slots - same anti-goal; spending coins to unequip the
+  free Classic skin - would let a player end up in a broken visual state,
+  so skins switch and never unequip.
+
+## 2026-12-17: Seasonal spotlight from a static season-to-recipe mapping
+
+- Decision: Give the Start Page's decorative seasonal chip a purpose by
+  making it open a SeasonalScreen listing recipes chosen per season via a
+  static map in SampleData, with the season key passed as a route argument.
+- Why: The chip was purely decorative; the spotlight reuses existing recipe
+  detail plumbing and the existing seasonal accent logic, so the cost is
+  just the mapping and one list screen.
+- Rejected: Computing seasonal recipes by ingredient at match time - would
+  couple the spotlight to the match-percentage logic even though these are
+  pre-collection recipes with no selection behind them; a full calendar or
+  date-range system - overkill for four seasons and sample data.

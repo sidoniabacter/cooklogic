@@ -28,68 +28,78 @@ class _GameHeaderState extends State<GameHeader> {
     // Update game state with ingredient count
     GameState.checkIngredientCount(widget.selectedIngredientCount);
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: GameTheme.headerGradient,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(24),
-          bottomRight: Radius.circular(24),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: GameTheme.orange500,
-            blurRadius: 8,
-            spreadRadius: 2,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.only(
-        top: 40,
-        bottom: 16,
-        left: 16,
-        right: 16,
-      ),
-      child: Column(
-        children: [
-          // Level and points row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Level badge
-              _buildLevelBadge(),
-
-              // Coins/points
-              _buildPointsDisplay(),
+    // Se reconstruiește și la schimbări de cosmetice, ca pălăria echipată
+    // să apară imediat după ce utilizatorul revine din magazin
+    return ValueListenableBuilder<int>(
+      valueListenable: GameState.cosmeticsNotifier,
+      builder: (context, _, _) {
+        return Container(
+          decoration: BoxDecoration(
+            gradient: GameTheme.headerGradient,
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(24),
+              bottomRight: Radius.circular(24),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: GameTheme.orange500,
+                blurRadius: 8,
+                spreadRadius: 2,
+                offset: Offset(0, 4),
+              ),
             ],
           ),
+          padding: const EdgeInsets.only(
+            top: 40,
+            bottom: 16,
+            left: 16,
+            right: 16,
+          ),
+          child: Column(
+            children: [
+              // Level and points row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Level badge
+                  _buildLevelBadge(),
 
-          const SizedBox(height: 16),
+                  // Monedele reale: badge care deschide magazinul
+                  _buildCoinBadge(),
 
-          // XP progress bar
-          _buildXPBar(),
+                  // Coins/points
+                  _buildPointsDisplay(),
+                ],
+              ),
 
-          const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
-          // Ingredient count
-          _buildIngredientCount(widget.selectedIngredientCount),
+              // XP progress bar
+              _buildXPBar(),
 
-          // Banner „bucătărie nouă deblocată” la schimbarea rangului
-          if (GameState.announcedRank != null &&
-              GameState.announcedRank == GameTheme.active.name) ...[
-            const SizedBox(height: 8),
+              const SizedBox(height: 12),
 
-            _buildRankBadgeBanner(),
-          ],
+              // Ingredient count
+              _buildIngredientCount(widget.selectedIngredientCount),
 
-          // New achievements banner
-          if (GameState.unlockedAchievements.isNotEmpty) ...[
-            const SizedBox(height: 8),
+              // Banner „bucătărie nouă deblocată” la schimbarea rangului
+              if (GameState.announcedRank != null &&
+                  GameState.announcedRank == GameTheme.active.name) ...[
+                const SizedBox(height: 8),
 
-            _buildAchievementBanner(),
-          ],
-        ],
-      ),
+                _buildRankBadgeBanner(),
+              ],
+
+              // New achievements banner
+              if (GameState.unlockedAchievements.isNotEmpty) ...[
+                const SizedBox(height: 8),
+
+                _buildAchievementBanner(),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -108,38 +118,65 @@ class _GameHeaderState extends State<GameHeader> {
           ),
         ],
       ),
-      child: Row(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.star, color: GameTheme.starColor, size: 24),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Pălăria echipată din magazin, lângă nume/nivel
+              if (GameState.equippedHatId != null) ...[
+                Text(
+                  GameState.findShopItem(GameState.equippedHatId!)?.emoji ?? '',
+                  style: const TextStyle(fontSize: 18),
+                ),
 
-          const SizedBox(width: 8),
+                const SizedBox(width: 6),
+              ],
 
-          Text(
-            'Level ${GameState.level}',
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
+              const Icon(Icons.star, color: GameTheme.starColor, size: 24),
+
+              const SizedBox(width: 8),
+
+              Text(
+                'Level ${GameState.level}',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              // Current kitchen rank name, colored by the active palette
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: GameTheme.active.tint100,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  GameTheme.active.name,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: GameTheme.active.deep700,
+                  ),
+                ),
+              ),
+            ],
           ),
 
-          const SizedBox(width: 8),
+          const SizedBox(height: 2),
 
-          // Current kitchen rank name, colored by the active palette
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: GameTheme.active.tint100,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              GameTheme.active.name,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: GameTheme.active.deep700,
-              ),
+          // Titlul de bucătar, derivat din nivel
+          Text(
+            GameState.chefTitle,
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: Colors.black54,
             ),
           ),
         ],
@@ -168,7 +205,7 @@ class _GameHeaderState extends State<GameHeader> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.monetization_on, color: GameTheme.coinColor, size: 24),
+            Icon(Icons.stars, color: GameTheme.orange500, size: 24),
 
             const SizedBox(width: 8),
 
@@ -193,6 +230,64 @@ class _GameHeaderState extends State<GameHeader> {
           ],
         ),
       ),
+    );
+  }
+
+  /// Builds the coin badge; tapping it opens the cosmetic shop.
+  /// Ascultă coinsNotifier ca soldul să fie corect și după cumpărături.
+  Widget _buildCoinBadge() {
+    return ValueListenableBuilder<int>(
+      valueListenable: GameState.coinsNotifier,
+      builder: (context, coins, _) {
+        // Badge-ul "sare" de fiecare dată când se câștigă/ cheltuiesc monede
+        return PopOnChange(
+          trigger: coins,
+          child: Tooltip(
+            message: 'Your coins — tap to open the shop',
+            child: GestureDetector(
+              onTap: () => Navigator.pushNamed(context, '/shop'),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 4,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.monetization_on,
+                      color: GameTheme.coinColor,
+                      size: 20,
+                    ),
+
+                    const SizedBox(width: 6),
+
+                    Text(
+                      '$coins',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
