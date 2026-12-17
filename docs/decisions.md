@@ -736,3 +736,24 @@ analyze` only reports zero deprecation notices with this import, not the
 - Rejected: A global pointer Listener on MaterialApp — it would also click
   on every scroll-start and drag; putting the toggle in the shop — it is a
   setting, not a cosmetic; vibrating on clicks — too heavy for routine taps.
+
+## 2026-12-17: Center the ingredient list inside the shopping receipt
+
+- Decision: The receipt view's ingredient rows render as a centered block
+  (Center + ConstrainedBox, 420px max width) inside the full-width receipt
+  card, with names kept left-aligned and quantities right-aligned within
+  that block.
+- Why: The receipt stretches the full screen width, so on wide windows each
+  row's name sat at the far left edge and its quantity at the far right,
+  connected by empty space — a screenshot showed "1. Salt" and "to taste" at
+  opposite ends of the card. A centered narrow block reads like the text of
+  a real paper receipt and keeps the quantities visually grouped. Cost: the
+  420px width is a hand-picked constant that may need tuning on very wide
+  or very narrow screens, and the centered layout is not pinned by any test
+  (the receipt tests still pass but assert nothing about centering).
+- Rejected: Centering each line's text separately (`textAlign: center` per
+  row) — the quantities would no longer line up with each other, which was
+  the point of the table-like rows; making the whole receipt card narrower
+  — the wide perforation dot rows are part of the receipt look and were not
+  requested to change; aligning names and quantities into a dotted-leader
+  line (name .... quantity) — beyond the request, which was centering only.
