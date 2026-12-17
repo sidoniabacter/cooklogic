@@ -101,33 +101,45 @@ class ShoppingReceipt extends StatelessWidget {
 
           const SizedBox(height: 8),
 
-          for (var i = 0; i < missingIngredients.length; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          // Lista de ingrediente, centrată ca un bloc îngust, ca textul
+          // unui bon de casă real; numele rămân la stânga și cantitățile
+          // la dreapta în interiorul blocului.
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
                 children: [
-                  Expanded(
-                    child: Text(
-                      '${i + 1}. ${missingIngredients[i].name}',
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 13,
-                        color: Colors.grey.shade900,
+                  for (var i = 0; i < missingIngredients.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${i + 1}. ${missingIngredients[i].name}',
+                              style: TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 13,
+                                color: Colors.grey.shade900,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            quantities[missingIngredients[i].id] ?? '—',
+                            style: TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 13,
+                              color: Colors.grey.shade700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  Text(
-                    quantities[missingIngredients[i].id] ?? '—',
-                    style: TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 13,
-                      color: Colors.grey.shade700,
-                    ),
-                  ),
                 ],
               ),
             ),
+          ),
 
           const SizedBox(height: 8),
 
