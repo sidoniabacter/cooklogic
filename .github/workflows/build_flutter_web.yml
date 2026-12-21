@@ -29,10 +29,6 @@ jobs:
           channel: stable
           version: latest
           cache: true
-      - name: Configure Flutter environment
-        run: |
-          echo "FLUTTER_ROOT=$(cd "$(dirname "$(which flutter)")/.." && pwd)" >> "$GITHUB_ENV"
-          flutter precache --universal
       - name: Pub Get
         run: flutter pub get
       - name: Analyze

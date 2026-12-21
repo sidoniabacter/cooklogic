@@ -19,10 +19,9 @@ import 'package:flutter_application_cooklogic/widgets/streak_calendar.dart';
 
 const _captureKey = Key('capture');
 
-/// Încarcă fonturile Roboto și MaterialIcons din cache-ul artifactelor Flutter.
+/// Încarcă fonturile Roboto și MaterialIcons din test/fonts/ (incluse în repo).
 Future<void> _loadFonts() async {
-  final root = Platform.environment['FLUTTER_ROOT'] ?? 'C:/flutter';
-  final dir = '$root/bin/cache/artifacts/material_fonts/';
+  const dir = 'test/fonts/';
   await _loadFamily('Roboto', [
     '${dir}roboto-regular.ttf',
     '${dir}roboto-bold.ttf',
