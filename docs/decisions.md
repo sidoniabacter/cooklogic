@@ -763,3 +763,21 @@ analyze` only reports zero deprecation notices with this import, not the
 - Decision: Keep built-in UI and catalog translations in the existing local Romanian dictionary, preserve user-entered source text, and use lightweight MyMemory requests for user-added ingredients, recipes and quantities in the selected language.
 - Why: This covers built-in content, favorites and custom contributions without persistent translation storage or chunking. Cost: translations are session-only and may be fetched again after restart; failures and text over 500 UTF-8 bytes remain in the original language; Romanian detection uses diacritics and common words; user text is sent to MyMemory with rate-limit and privacy trade-offs.
 - Rejected: Persistent SharedPreferences caching with chunking and request lifecycle machinery — too much complexity for the approved requirement; rewriting Romanian input to English on save — would change the user's saved source text; dictionary-only handling of arbitrary user content — it cannot translate text not already listed; automatically translating every missing UI string — unnecessary network requests for built-in UI already covered by the dictionary.
+
+## 2026-12-21: Ship a debug-signed release APK as version 0.1.0+1
+
+- Decision: Build and distribute the release APK signed with the debug
+  keystore, named from the current uncommitted pubspec.yaml version
+  0.1.0+1 (dist/CookLogic_0.1.0+1_android_release.apk), instead of
+  blocking the release on release signing or a version correction.
+- Why: The release build succeeded and the APK was needed now for
+  sideloading/testing; no release keystore is configured, and the committed
+  pubspec said 1.0.0+1 while the working tree said 0.1.0+1. Cost: the APK
+  is not Play Store ready (debug signature), and its version does not
+  match the last committed version — both must be fixed before any public
+  distribution.
+- Rejected: Stopping to configure a proper release keystore/signing config
+  first — declined with "Build anyway", acceptable for sideload and
+  testing; holding the build until pubspec.yaml is corrected back to
+  1.0.0+1 — declined with "Use 0.1.0+1 as-is", keeping your uncommitted
+  version change untouched.
