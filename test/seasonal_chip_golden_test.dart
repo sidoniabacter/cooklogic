@@ -1,11 +1,11 @@
-// Visualization capture, not a behavioral test: renders the Start Page's
-// seasonal chip using the real GameTheme.seasonalAccentFor(month) for all
-// four seasons and writes PNGs to build/seasonal_previews/.
+// Captură de vizualizare, nu un test behavioral: randează cipul seasonal al
+// paginii de start folosind GameTheme.seasonalAccentFor(month) real pentru
+// toate cele patru anotimpuri și scrie PNG-uri în build/seasonal_previews/.
 //
-// Run with: flutter test test/seasonal_chip_golden_test.dart
-// The chip widget below is copied verbatim from the Container in
-// lib/screens/start_page.dart (the PressableScale/StaggeredEntrance wrappers
-// are omitted because they only affect interaction and entrance animation).
+// Rulează cu: flutter test test/seasonal_chip_golden_test.dart
+// Widget-ul de cip de mai jos este copiat verbatim din Container-ul din
+// lib/screens/start_page.dart (wrapper-ele PressableScale/StaggeredEntrance
+// sunt omise pentru că afectează doar interacțiunea și animația de apariție).
 import 'dart:io';
 import 'dart:ui' show ImageByteFormat;
 
@@ -17,6 +17,7 @@ import 'package:flutter_application_cooklogic/theme/game_theme.dart';
 
 const _chipKey = Key('seasonal-chip');
 
+/// Încarcă fonturile Roboto și MaterialIcons din cache-ul artifactelor Flutter.
 Future<void> _loadFonts() async {
   final root =
       Platform.environment['FLUTTER_ROOT'] ?? 'C:/flutter';
@@ -30,6 +31,7 @@ Future<void> _loadFonts() async {
   ]);
 }
 
+/// Încarcă familia de font [family] din fișierele [files].
 Future<void> _loadFamily(String family, List<String> files) async {
   final loader = FontLoader(family);
   for (final path in files) {
@@ -39,6 +41,7 @@ Future<void> _loadFamily(String family, List<String> files) async {
   await loader.load();
 }
 
+/// Construiește widget-ul de cip seasonal (copiat din start_page.dart).
 Widget _buildChip(SeasonalAccent accent) {
   return Container(
     key: _chipKey,

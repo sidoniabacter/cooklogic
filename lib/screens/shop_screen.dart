@@ -196,7 +196,7 @@ class _ShopScreenState extends State<ShopScreen> with ArrowKeyScrolling<ShopScre
         ),
         child: Row(
           children: [
-            // Preview: emoji pentru pălării, iconă pentru restul
+            // Previzualizare: emoji pentru pălării, iconă pentru restul
             Container(
               width: 44,
               height: 44,

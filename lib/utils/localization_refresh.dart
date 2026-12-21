@@ -3,10 +3,11 @@ import 'package:flutter/widgets.dart';
 import 'app_localization.dart';
 import 'my_memory_translation.dart';
 
-/// Rebuilds a screen when the language or a cached translation changes.
+/// Reconstruiește un ecran când limba sau o traducere din cache se schimbă.
 ///
-/// Add this mixin to a screen's State. Screens that derive display state from
-/// localized content can override [onLocalizationChanged] to recompute it.
+/// Adaugă acest mixin la State-ul unui ecran. Ecranele care derivă starea de
+/// afișare din conținut localizat pot suprascrie [onLocalizationChanged] pentru
+/// a o recalcula.
 mixin LocalizationRefreshMixin<T extends StatefulWidget> on State<T> {
   @override
   void initState() {
@@ -22,12 +23,14 @@ mixin LocalizationRefreshMixin<T extends StatefulWidget> on State<T> {
     super.dispose();
   }
 
+  /// Reacționează la schimbarea limbii sau a unei traduceri: apelează
+  /// [onLocalizationChanged] și reconstruiește ecranul
   void _handleLocalizationChanged() {
     if (!mounted) return;
     onLocalizationChanged();
     setState(() {});
   }
 
-  /// Recomputes derived display state before the screen rebuilds.
+  /// Recalculează starea de afișare derivată înainte de reconstrucția ecranului.
   void onLocalizationChanged() {}
 }

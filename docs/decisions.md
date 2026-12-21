@@ -781,3 +781,9 @@ analyze` only reports zero deprecation notices with this import, not the
   testing; holding the build until pubspec.yaml is corrected back to
   1.0.0+1 — declined with "Use 0.1.0+1 as-is", keeping your uncommitted
   version change untouched.
+
+## 2026-12-21: Romanian comments extended to lib/ and test/, with full documentation
+
+- Decision: All Dart files in lib/ and test/ now carry Romanian comments: existing English // and /// comments were translated, and every class, named function and widget (including private helpers) gained a /// doc comment in Romanian. This extends the 2026-12-15 decision, which covered lib/ only.
+- Why: Consistent documentation for Romanian-speaking maintainers across the whole codebase, tests included. Cost: a large one-time comments-only diff across 56 files, and every future contribution must keep comments in Romanian; pre-existing dart format drift was left untouched to avoid changing code lines.
+- Rejected: lib/ only (the 2026-12-15 scope) — the user explicitly asked for lib/ and test/; translating existing comments only — the user chose translate + document all; running dart format repo-wide — it would reformat pre-existing drift and touch code beyond comments.

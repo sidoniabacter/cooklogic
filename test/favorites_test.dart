@@ -105,7 +105,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Log in to save favorites'), findsOneWidget);
-      // Still shows the unfilled bookmark
+      // Încă arată marcajul necompletat
       expect(find.byIcon(Icons.bookmark), findsNothing);
     });
 
@@ -128,7 +128,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Tap once: recipe becomes a favorite, icon fills
+      // O atingere: rețeta devine favorit, iar icoana se completează
       await tester.tap(find.byIcon(Icons.bookmark_border));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.bookmark), findsOneWidget);
@@ -138,7 +138,7 @@ void main() {
         isTrue,
       );
 
-      // Tap again: favorite removed, icon unfills
+      // Încă o atingere: favoritul este șters, iar icoana se golește
       await tester.tap(find.byIcon(Icons.bookmark));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.bookmark_border), findsOneWidget);

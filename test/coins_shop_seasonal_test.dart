@@ -1,9 +1,9 @@
-// Widget and unit tests for the coins shop, chef titles and the seasonal
-// recipe spotlight.
+// Teste widget și unitare pentru magazinul de monede, titlurile de bucătar
+// și reflectorul de rețete seasonale.
 //
-// Coins are a new cosmetic currency earned alongside XP; the shop sells
-// fridge skins, hats and a magnet style; the start page seasonal chip
-// opens a seasonal recipe list.
+// Monedele sunt o nouă monedă cosmetică, câștigată alături de XP; magazinul
+// vinde skin-uri de frigider, pălării și un stil de magnet; cipul seasonal
+// de pe pagina de start deschide o listă de rețete seasonale.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +18,7 @@ import 'package:flutter_application_cooklogic/utils/game_state.dart';
 import 'package:flutter_application_cooklogic/widgets/game_header.dart';
 import 'package:flutter_application_cooklogic/widgets/visual_fridge.dart';
 
+/// Înfășoară [child] într-un MaterialApp cu tema jocului și rute opționale.
 Widget _wrap(Widget child, {Map<String, WidgetBuilder> routes = const {}}) {
   return MaterialApp(theme: GameTheme.themeData, home: child, routes: routes);
 }
@@ -350,7 +351,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // December: the winter chip
+      // Decembrie: cipul de iarnă
       await tester.tap(find.text('Cozy Winter'));
       await tester.pumpAndSettle();
 

@@ -1,5 +1,5 @@
-// Tests for the rank-change badge in the game header and for the daily
-// streak tracking behind the achievements-screen calendar.
+// Teste pentru insigna de schimbare a rangului din antetul jocului și pentru
+// urmărirea seriilor zilnice din spatele calendarului ecranului de realizări.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +10,7 @@ import 'package:flutter_application_cooklogic/theme/game_theme.dart';
 import 'package:flutter_application_cooklogic/utils/game_state.dart';
 import 'package:flutter_application_cooklogic/widgets/game_header.dart';
 
+/// Înfășoară [child] într-un MaterialApp cu tema jocului.
 Widget _wrap(Widget child) {
   return MaterialApp(theme: GameTheme.themeData, home: Scaffold(body: child));
 }

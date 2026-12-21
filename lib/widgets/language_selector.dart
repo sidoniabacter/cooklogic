@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../utils/app_localization.dart';
 
-/// Compact RO/EN selector for app bars and other header controls.
+/// Selector compact RO/EN pentru app bar-uri și alte controale de antet.
 class LanguageSelector extends StatelessWidget {
   const LanguageSelector({super.key});
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     return ValueListenableBuilder<String>(
       valueListenable: AppLocalization.localeNotifier,

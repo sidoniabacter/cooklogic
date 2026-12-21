@@ -1,9 +1,9 @@
-// Widget tests for the visual fridge, its magnets and the use-it-up filter.
+// Teste widget pentru frigiderul vizual, magneții săi și filtrul use-it-up.
 //
-// The fridge is a live mirror of the ingredient selection: selected
-// ingredients appear as items on drawn shelves, tapping an item removes it
-// from the selection and long-pressing starts the "cook with this" filter
-// on the recipes screen.
+// Frigiderul este o oglindă live a selecției de ingrediente: ingredientele
+// selectate apar ca obiecte pe rafturile desenate, atingerea unui obiect îl
+// scoate din selecție, iar apăsarea lungă pornește filtrul "cook with this"
+// de pe ecranul rețetelor.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +17,7 @@ import 'package:flutter_application_cooklogic/utils/game_state.dart';
 import 'package:flutter_application_cooklogic/utils/recipe_matcher.dart';
 import 'package:flutter_application_cooklogic/widgets/visual_fridge.dart';
 
+/// Înfășoară [child] într-un MaterialApp cu tema jocului.
 Widget _wrap(Widget child) {
   return MaterialApp(theme: GameTheme.themeData, home: Scaffold(body: child));
 }
@@ -124,7 +125,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 3 shelves x 6 slots = 18 visible, so 2 remain as a count note
+      // 3 rafturi x 6 locuri = 18 vizibile, deci 2 rămân ca notă de numărare
       expect(find.text('+2 more in the fridge'), findsOneWidget);
     });
 
@@ -207,6 +208,7 @@ void main() {
   });
 
   group('RecipesScreen use-it-up filter', () {
+    /// Pompă RecipesScreen cu filtrul use-it-up configurat.
     Future<void> pumpRecipes(
       WidgetTester tester, {
       required String? useItUpIngredientId,

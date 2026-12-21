@@ -14,22 +14,24 @@ import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
 import '../widgets/visual_fridge.dart';
 
-/// Screen for selecting ingredients that the user has available
+/// Ecran pentru selectarea ingredientelor disponibile utilizatorului
 ///
-/// This screen allows users to browse and select ingredients from a categorized list.
-/// Selected ingredients are used to find matching recipes.
-/// This version has a game-like appearance with animations and visual feedback.
+/// Acest ecran permite utilizatorilor să răsfoiască și să selecteze ingrediente
+/// dintr-o listă pe categorii.
+/// Ingredientele selectate sunt folosite pentru a găsi rețete potrivite.
+/// Această versiune are un aspect de joc, cu animații și feedback vizual.
 class IngredientsScreen extends StatefulWidget {
   final List<String> selectedIngredientIds;
 
   final Function(List<String>) onIngredientsChanged;
 
   /// Apelat la apăsarea lungă pe un obiect din frigiderul vizual:
-  /// comută pe ecranul de rețete în modul „gătește cu acest ingredient”.
+  /// comută pe ecranul de rețete în modul „gătește cu acest ingredient".
   final ValueChanged<String> onCookWithIngredient;
 
-  /// Whether this tab is the selected one. Screens in the IndexedStack stay
-  /// alive while hidden and must not react to arrow keys then.
+  /// Indică dacă această filă este cea selectată. Ecranele din IndexedStack
+  /// rămân în viață când sunt ascunse și nu trebuie să reacționeze atunci la
+  /// tastele săgeată.
   final bool isActive;
 
   const IngredientsScreen({
@@ -55,7 +57,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
   final ScrollController _categoryScrollController = ScrollController();
   final FocusNode _searchFocusNode = FocusNode();
 
-  // Animation controllers
+  // Controleri de animație
   final Map<String, bool> _animateIngredient = {};
 
   @override
@@ -121,13 +123,15 @@ class _IngredientsScreenState extends State<IngredientsScreen>
     super.dispose();
   }
 
-  /// Scrolls the category chip bar horizontally for mouse wheel input
+  /// Derulează orizontal bara de chip-uri de categorii pentru intrarea de la
+  /// rotița mouse-ului
   ///
-  /// Vertical wheel movement over the bar is converted into horizontal
-  /// scrolling so the bar can be reached without dragging sideways. The
-  /// event is claimed through the PointerSignalResolver so the outer
-  /// ingredient list does not also scroll. When the bar has nothing to
-  /// scroll (all chips fit) the event is left for the outer list.
+  /// Mișcarea pe verticală a rotiței, deasupra barei, este convertită în
+  /// derulare pe orizontală, pentru ca bara să poată fi atinsă fără a trage
+  /// lateral. Evenimentul este revendicat prin PointerSignalResolver, pentru
+  /// ca lista exterioară de ingrediente să nu deruleze și ea. Când bara nu
+  /// are ce să deruleze (toate chip-urile încap), evenimentul este lăsat
+  /// listei exterioare.
   void _handleCategoryPointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent || event.scrollDelta.dy == 0) return;
     final controller = _categoryScrollController;
@@ -153,11 +157,11 @@ class _IngredientsScreenState extends State<IngredientsScreen>
     );
   }
 
-  /// Toggles an ingredient in the selection
+  /// Comută selectarea unui ingredient
   void _toggleIngredient(String ingredientId) {
     GameFeedback.tap();
     setState(() {
-      // Track animation
+      // Urmărește animația
       _animateIngredient[ingredientId] = true;
 
       if (_selectedIngredientIds.contains(ingredientId)) {
@@ -168,30 +172,30 @@ class _IngredientsScreenState extends State<IngredientsScreen>
         GameState.addCoins(GameState.coinsPerIngredientSelected);
       }
 
-      // Update game state
+      // Actualizează starea de joc
       GameState.checkIngredientCount(_selectedIngredientIds.length);
 
       widget.onIngredientsChanged(_selectedIngredientIds);
 
-      // Remove animation after it completes
+      // Șterge animația după ce se încheie
       Future.delayed(const Duration(milliseconds: 500), () {
         _animateIngredient[ingredientId] = false;
       });
     });
   }
 
-  /// Filters ingredients based on search query and category
+  /// Filtrează ingredientele după interogarea de căutare și categorie
   List<Ingredient> _getFilteredIngredients() {
     var ingredients = SampleData.ingredients;
 
-    // Filter by category if selected
+    // Filtrează după categorie, dacă este selectată
     if (_selectedCategory != null) {
       ingredients = ingredients
           .where((ingredient) => ingredient.category == _selectedCategory)
           .toList();
     }
 
-    // Filter by search query
+    // Filtrează după interogarea de căutare
     if (_searchQuery.isNotEmpty) {
       ingredients = ingredients
           .where(
@@ -212,7 +216,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
     return ingredients;
   }
 
-  /// Gets the count of selected ingredients
+  /// Obține numărul de ingrediente selectate
   int get _selectedCount => _selectedIngredientIds.length;
 
   @override
@@ -257,7 +261,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                       onCookWithIngredient: widget.onCookWithIngredient,
                     ),
 
-                    // Search bar with game style
+                    // Bare de căutare cu stil de joc
                     Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Container(
@@ -308,7 +312,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                       ),
                     ),
 
-                    // Category filter chips with game style
+                    // Chip-uri de filtrare pe categorii, cu stil de joc
                     if (categories.isNotEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -319,7 +323,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                             scrollDirection: Axis.horizontal,
                             child: Row(
                               children: [
-                                // All category
+                                // Categoria „Toate"
                                 Padding(
                                   padding: const EdgeInsets.only(right: 8),
                                   child: FilterChip(
@@ -350,7 +354,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                                     ),
                                   ),
                                 ),
-                                // Other categories
+                                // Celelalte categorii
                                 ...categories.map(
                                   (category) => Padding(
                                     padding: const EdgeInsets.only(right: 8),
@@ -381,7 +385,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                       ),
                     ],
 
-                    // Selected count with game style
+                    // Numărul de ingrediente selectate, cu stil de joc
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,

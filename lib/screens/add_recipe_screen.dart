@@ -13,9 +13,9 @@ import '../utils/game_state.dart';
 import '../utils/recipe_storage.dart';
 import '../widgets/arrow_key_scrolling.dart';
 
-/// Screen for users to add a new recipe
+/// Ecran pentru adăugarea unei rețete noi de către utilizatori
 ///
-/// Allows users to create custom recipes with their own ingredients
+/// Permite utilizatorilor să creeze rețete personalizate, cu ingrediente proprii
 class AddRecipeScreen extends StatefulWidget {
   final String userId;
 
@@ -31,21 +31,21 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
     with ArrowKeyScrolling<AddRecipeScreen>, LocalizationRefreshMixin<AddRecipeScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  // Scroll controller so the arrow keys can move the form when no text
-  // field holds the cursor
+  // Controler de scroll, pentru ca tastele săgeată să poată derula formularul
+  // când niciun câmp de text nu are cursorul
   final ScrollController _scrollController = ScrollController();
 
-  // Form controllers
+  // Controleri ai câmpurilor formularului
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _instructionsController = TextEditingController();
   final _prepTimeController = TextEditingController();
   final _servingsController = TextEditingController();
 
-  // Ingredient selection
+  // Selectarea ingredientelor
   final List<IngredientItem> _ingredientItems = [];
 
-  // Recipe metadata
+  // Metadatele rețetei
   String _selectedCategory = 'breakfast';
   double _difficulty = 1.0;
 
@@ -107,7 +107,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Title
+              // Titlu
               TextFormField(
                 controller: _titleController,
                 decoration: InputDecoration(
@@ -125,7 +125,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
 
               const SizedBox(height: 16),
 
-              // Description
+              // Descriere
               TextFormField(
                 controller: _descriptionController,
                 decoration: InputDecoration(
@@ -144,7 +144,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
 
               const SizedBox(height: 16),
 
-              // Ingredients section
+              // Secțiunea de ingrediente
               Text(
                 tr('Ingredients'),
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -152,7 +152,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
 
               const SizedBox(height: 8),
 
-              // Add ingredient button
+              // Butonul de adăugare a unui ingredient
               ElevatedButton.icon(
                 onPressed: _addIngredientItem,
                 icon: const Icon(Icons.add),
@@ -165,7 +165,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
 
               const SizedBox(height: 8),
 
-              // Ingredients list
+              // Lista de ingrediente
               ..._ingredientItems.asMap().entries.map((entry) {
                 final index = entry.key;
                 final item = entry.value;
@@ -184,7 +184,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
 
               const SizedBox(height: 16),
 
-              // Instructions
+              // Instrucțiuni
               TextFormField(
                 controller: _instructionsController,
                 decoration: InputDecoration(
@@ -203,7 +203,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
 
               const SizedBox(height: 16),
 
-              // Recipe metadata
+              // Metadatele rețetei
               Text(
                 tr('Recipe Details'),
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -211,7 +211,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
 
               const SizedBox(height: 8),
 
-              // Row for prep time and servings
+              // Rând pentru timpul de preparare și porții
               Row(
                 children: [
                   Expanded(
@@ -264,7 +264,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
 
               const SizedBox(height: 16),
 
-              // Category
+              // Categorie
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: _selectedCategory,
@@ -285,7 +285,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
 
               const SizedBox(height: 16),
 
-              // Difficulty
+              // Dificultate
               Text(
                 tr('Difficulty: {difficulty}', {'difficulty': _difficulty.toStringAsFixed(1)}),
                 style: const TextStyle(fontSize: 16),
@@ -304,7 +304,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
 
               const SizedBox(height: 24),
 
-              // Submit button
+              // Butonul de trimitere
               SizedBox(
                 height: 50,
                 child: ElevatedButton(
@@ -326,28 +326,28 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
     );
   }
 
-  /// Adds a new ingredient item to the list
+  /// Adaugă un element nou de ingredient în listă
   void _addIngredientItem() {
     setState(() {
       _ingredientItems.add(IngredientItem());
     });
   }
 
-  /// Removes an ingredient item from the list
+  /// Șterge un element de ingredient din listă
   void _removeIngredientItem(int index) {
     setState(() {
       _ingredientItems.removeAt(index);
     });
   }
 
-  /// Updates an ingredient item
+  /// Actualizează un element de ingredient
   void _updateIngredientItem(int index, IngredientItem item) {
     setState(() {
       _ingredientItems[index] = item;
     });
   }
 
-  /// Common quantity units offered in the ingredient form
+  /// Unități de cantitate uzuale oferite în formularul de ingredient
   static const _quantityUnits = [
     'pieces',
     'tsp',
@@ -363,7 +363,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
     'to taste',
   ];
 
-  /// Builds a single ingredient item widget
+  /// Construiește widget-ul pentru un singur element de ingredient
   Widget _buildIngredientItem(int index, IngredientItem item) {
     final compact =
         MediaQuery.sizeOf(context).width < 480 || MediaQuery.textScalerOf(context).scale(14) > 18;
@@ -485,7 +485,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
     );
   }
 
-  /// Submits the recipe
+  /// Trimite rețeta
   Future<void> _submitRecipe() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -499,18 +499,18 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
       return;
     }
 
-    // Collect all ingredients
+    // Adună toate ingredientele
     final ingredientIds = <String>[];
     final ingredientQuantities = <String, String>{};
     final newIngredients = <Ingredient>[];
     for (final item in _ingredientItems) {
       if (item.name.trim().isEmpty) continue;
 
-      // Check whether this will be a brand-new ingredient so it can be
-      // persisted along with the recipe
+      // Verifică dacă acesta va fi un ingredient cu totul nou, pentru a fi
+      // persista împreună cu rețeta
       final existing = SampleData.findSimilarIngredient(item.name.trim());
 
-      // Add ingredient (automatically handles duplicates)
+      // Adaugă ingredientul (gestionează automatic duplicatele)
       final ingredient = SampleData.addIngredient(
         item.name.trim(),
         item.category ?? 'other',
@@ -521,7 +521,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
       if (existing == null) newIngredients.add(ingredient);
     }
 
-    // Create new recipe
+    // Creează o rețetă nouă
     final newRecipe = Recipe(
       id: const Uuid().v4(),
       title: _titleController.text.trim(),
@@ -535,17 +535,17 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
       difficulty: _difficulty,
     );
 
-    // Add to SampleData
+    // Adaugă în SampleData
     SampleData.addRecipe(newRecipe);
 
-    // Persist the contribution so it survives an app restart
+    // Persistează contribuția, pentru a supraviețui unei reporniri a aplicației
     await RecipeStorage.saveRecipe(newRecipe);
     for (final ingredient in newIngredients) {
       await RecipeStorage.saveIngredient(ingredient);
     }
 
-    // Award XP for contributing (same once-per-recipe rule as finding one;
-    // counts toward achievements like First Recipe Found)
+    // Acordă XP pentru contribuție (aceeași regulă o dată pe rețetă ca la
+    // găsirea uneia; contează spre realizări precum First Recipe Found)
     GameState.completeRecipe(
       recipeId: newRecipe.id,
       difficulty: newRecipe.difficulty,
@@ -555,7 +555,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
       isPerfectMatch: false,
     );
 
-    // Show success message
+    // Afișează mesajul de succes
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -569,19 +569,20 @@ class _AddRecipeScreenState extends State<AddRecipeScreen>
         ),
       );
 
-      // Navigate back to profile
+      // Revine la ecranul de profil
       Navigator.pop(context, newRecipe);
     }
   }
 }
 
-/// Formats accepted in the amount box: a plain number (2, 0.5, 0,5),
-/// a fraction (1/3), or a mixed number (1 1/3)
+/// Formate acceptate în câmpul de cantitate: un număr simplu (2, 0.5, 0,5),
+/// o fracție (1/3) sau un număr mixt (1 1/3)
 final RegExp _amountPattern = RegExp(r'^(\d+([.,]\d+)?|\d+/\d+|\d+ \d+/\d+)$');
 
-/// Validator for the recipe form's amount box. Empty is allowed (an
-/// ingredient may have no quantity); anything typed must be a number,
-/// a fraction, or a mixed number, and a fraction's denominator cannot be 0.
+/// Validatore pentru câmpul de cantitate al formularului de rețetă. Golul este
+/// permis (un ingredient poate să nu aibă cantitate); orice text introdus
+/// trebuie să fie un număr, o fracție sau un număr mixt, iar numitorul unei
+/// fracții nu poate fi 0.
 String? validateQuantityAmount(String? value) {
   final text = (value ?? '').trim();
   if (text.isEmpty) return null;
@@ -595,16 +596,16 @@ String? validateQuantityAmount(String? value) {
   return null;
 }
 
-/// Helper class for ingredient items in the form
+/// Clasă helper pentru elementele de ingredient din formular
 class IngredientItem {
   String name;
   String? category;
-  String amount; // Quantity amount as typed by the user, e.g. "2"
-  String unit; // Quantity unit, e.g. "tbsp"; "to taste" needs no amount
+  String amount; // Cantitatea introdusă de utilizator, ex. "2"
+  String unit; // Unitatea de cantitate, ex. "tbsp"; "to taste" nu necesită cantitate
 
   IngredientItem({this.name = '', this.category, this.amount = '', this.unit = 'pieces'});
 
-  /// Builds the quantity string for this item, or null when none was entered
+  /// Construiește șirul de cantitate pentru acest element, sau null dacă nu s-a introdus
   String? get quantity {
     if (unit == 'to taste') return 'to taste';
     final trimmedAmount = amount.trim();

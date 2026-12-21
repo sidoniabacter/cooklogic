@@ -4,25 +4,25 @@ import 'dart:convert';
 
 import '../models/user.dart';
 
-/// Service for storing and retrieving users using SharedPreferences
+/// Serviciu pentru stocarea și recuperarea utilizatorilor cu SharedPreferences
 ///
-/// Provides local storage for user data without requiring a backend
+/// Oferă stocare locală pentru datele utilizatorilor, fără a cere un backend
 class UserStorage {
   static const String _currentUserIdKey = 'current_user_id';
   static const String _usersKeyPrefix = 'user_';
   static const String _allUsersKey = 'all_users';
 
-  /// Saves a user to storage
+  /// Salvează un utilizator în stocare
   static Future<void> saveUser(User user) async {
     final prefs = await SharedPreferences.getInstance();
     final userJson = jsonEncode(user.toJson());
     await prefs.setString('$_usersKeyPrefix${user.id}', userJson);
   }
 
-  /// Saves a user and marks them as logged in
+  /// Salvează un utilizator și îl marchează ca autentificat
   ///
-  /// Registers the user in the all-users list (so the profile button finds
-  /// them) and stores their ID as the current user
+  /// Înregistrează utilizatorul în lista tuturor utilizatorilor (astfel încât
+  /// butonul de profil să îl găsească) și îi salvează ID-ul ca utilizator curent
   static Future<void> loginUser(User user) async {
     await saveUser(user);
 
@@ -39,7 +39,7 @@ class UserStorage {
     await saveCurrentUserId(user.id);
   }
 
-  /// Loads a user by ID
+  /// Încarcă un utilizator după ID
   static Future<User?> loadUser(String userId) async {
     final prefs = await SharedPreferences.getInstance();
     final userJson = prefs.getString('$_usersKeyPrefix$userId');
@@ -47,19 +47,19 @@ class UserStorage {
     return User.fromJson(jsonDecode(userJson) as Map<String, dynamic>);
   }
 
-  /// Saves the current user ID
+  /// Salvează ID-ul utilizatorului curent
   static Future<void> saveCurrentUserId(String userId) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_currentUserIdKey, userId);
   }
 
-  /// Loads the current user ID
+  /// Încarcă ID-ul utilizatorului curent
   static Future<String?> loadCurrentUserId() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_currentUserIdKey);
   }
 
-  /// Loads the current user
+  /// Încarcă utilizatorul curent
   static Future<User?> loadCurrentUser() async {
     final userId = await loadCurrentUserId();
     if (userId == null) return null;
@@ -67,20 +67,20 @@ class UserStorage {
     return loadUser(userId);
   }
 
-  /// Clears the current user
+  /// Șterge utilizatorul curent
   static Future<void> clearCurrentUser() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_currentUserIdKey);
   }
 
-  /// Saves all users at once
+  /// Salvează toți utilizatorii deodată
   static Future<void> saveAllUsers(List<User> users) async {
     final prefs = await SharedPreferences.getInstance();
     final usersJson = users.map((u) => jsonEncode(u.toJson())).toList();
     await prefs.setStringList(_allUsersKey, usersJson);
   }
 
-  /// Loads all users
+  /// Încarcă toți utilizatorii
   static Future<List<User>> loadAllUsers() async {
     final prefs = await SharedPreferences.getInstance();
     final usersJson = prefs.getStringList(_allUsersKey) ?? [];
@@ -89,28 +89,28 @@ class UserStorage {
         .toList();
   }
 
-  /// Gets all users (alias for loadAllUsers)
+  /// Ia toți utilizatorii (alias pentru loadAllUsers)
   static Future<List<User>> getAllUsers() async => loadAllUsers();
 
-  /// Deletes a user by ID
+  /// Șterge un utilizator după ID
   static Future<void> deleteUser(String userId) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('$_usersKeyPrefix$userId');
 
-    // Remove from all users list if present
+    // Șterge din lista tuturor utilizatorilor, dacă există
     final allUsers = await loadAllUsers();
     final filteredUsers = allUsers.where((u) => u.id != userId).toList();
 
     await saveAllUsers(filteredUsers);
 
-    // If this was the current user, clear it
+    // Dacă acesta era utilizatorul curent, îl șterge
     final currentUserId = await loadCurrentUserId();
     if (currentUserId == userId) {
       await clearCurrentUser();
     }
   }
 
-  /// Clears all user data
+  /// Șterge toate datele utilizatorilor
   static Future<void> clearAll() async {
     final prefs = await SharedPreferences.getInstance();
     final keys = prefs.getKeys();

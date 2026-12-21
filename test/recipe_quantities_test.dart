@@ -4,6 +4,7 @@ import 'package:flutter_application_cooklogic/models/recipe.dart';
 import 'package:flutter_application_cooklogic/screens/add_recipe_screen.dart';
 
 void main() {
+  /// Creează o rețetă de test, cu cantitățile opționale [quantities].
   Recipe buildRecipe({Map<String, String>? quantities}) {
     return Recipe(
       id: 'r1',

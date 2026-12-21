@@ -1,38 +1,39 @@
 import '../models/ingredient.dart';
 import '../data/sample_data.dart';
 
-/// Utility class for ingredient substitutions in CookLogic
+/// Clasă utilitară pentru substituenții de ingrediente din CookLogic
 ///
-/// Provides methods to find and work with ingredient substitutes,
-/// allowing users to make recipes even when they're missing some ingredients.
+/// Oferă metode pentru găsirea și lucrul cu substituenți de ingrediente,
+/// permițând utilizatorilor să prepare rețete chiar și atunci când le lipsesc
+/// anumite ingrediente.
 class IngredientSubstitutes {
-  /// Manual mapping of ingredient IDs to their substitutes
-  /// Only includes RELEVANT, culinary-appropriate substitutions
+  /// Corespondență manuală de la ID-urile ingredientelor la substituenții lor
+  /// Include doar substituenți RELEVANȚI, potriviți din punct de vedere culinar
   static const Map<String, List<String>> _substitutionMap = {
-    // Dairy - realistic swaps
+    // Lactate - înlocuiri realiste
     'butter': ['margarine', 'olive_oil', 'vegetable_oil', 'ghee'],
     'milk': ['yogurt', 'cream', 'evaporated_milk'],
     'yogurt': ['milk', 'cream', 'sour_cream'],
     'cream': ['milk', 'evaporated_milk'],
-    // Equal parts Greek yogurt can replace sour cream in recipes.
+    // Iaurtul grecesc, în părți egale, poate înlocui smântâna acră în rețete.
     'sour_cream': ['extra_greek_yogurt'],
 
-    // Meat - realistic swaps
+    // Carne - înlocuiri realiste
     'chicken': ['turkey'],
     'beef': ['lamb'],
     'pork': ['chicken'],
     'bacon': ['pork', 'ham'],
 
-    // Oils & fats
+    // Uleiuri și grăsimi
     'olive_oil': ['vegetable_oil', 'butter', 'sunflower_oil'],
     'vegetable_oil': ['olive_oil', 'sunflower_oil', 'butter'],
     'sunflower_oil': ['olive_oil', 'vegetable_oil'],
 
-    // Flour & grains
+    // Făină și cereale
     'rice': ['quinoa', 'couscous'],
     'pasta': ['rice', 'quinoa'],
 
-    // Vegetables
+    // Legume
     'tomato': ['tomato_sauce'],
     'onion': ['shallot', 'leek'],
     'garlic': ['shallot', 'garlic_powder'],
@@ -42,42 +43,42 @@ class IngredientSubstitutes {
     'lettuce': ['spinach', 'cabbage'],
     'bell_pepper': ['tomato', 'zucchini'],
 
-    // Fruits
+    // Fructe
     'apple': ['pear'],
     'banana': ['mango'],
     'lemon': ['lime'],
     'orange': ['lemon', 'grapefruit'],
 
-    // Sweeteners
+    // Îndulcitori
     'sugar': ['honey', 'maple_syrup'],
     'honey': ['sugar', 'maple_syrup'],
     'maple_syrup': ['honey', 'sugar'],
 
-    // Spices & herbs
+    // Condimente și ierburi
     'oregano': ['thyme', 'basil', 'marjoram'],
     'cinnamon': ['nutmeg', 'allspice'],
 
-    // Condiments
+    // Condimente
     'vinegar': ['lemon', 'lime'],
 
-    // Other
-    'water': [], // No substitutes for water
+    // Altele
+    'water': [], // Fără substituenți pentru apă
   };
 
-  /// Gets substitutes for a specific ingredient ID
+  /// Întoarce substituenții pentru un ID de ingredient specific
   ///
-  /// [ingredientId] - The ID of the ingredient to find substitutes for
+  /// [ingredientId] - ID-ul ingredientului pentru care se caută substituenți
   ///
-  /// Returns a list of substitute ingredient IDs, or empty list if none exist
+  /// Întoarce o listă de ID-uri de ingrediente substituente, sau o listă goală dacă nu există
   static List<String> getSubstitutes(String ingredientId) {
     return _substitutionMap[ingredientId] ?? [];
   }
 
-  /// Gets substitute Ingredient objects for a specific ingredient ID
+  /// Întoarce obiectele Ingredient substituente pentru un ID de ingredient specific
   ///
-  /// [ingredientId] - The ID of the ingredient to find substitutes for
+  /// [ingredientId] - ID-ul ingredientului pentru care se caută substituenți
   ///
-  /// Returns a list of Ingredient objects that can substitute the given ingredient
+  /// Întoarce o listă de obiecte Ingredient care pot înlocui ingredientul dat
   static List<Ingredient> getSubstituteIngredients(String ingredientId) {
     final substituteIds = getSubstitutes(ingredientId);
     return substituteIds
@@ -87,20 +88,20 @@ class IngredientSubstitutes {
         .toList();
   }
 
-  /// Checks if an ingredient has any substitutes defined
+  /// Verifică dacă un ingredient are substituenți definiți
   ///
-  /// [ingredientId] - The ID of the ingredient to check
+  /// [ingredientId] - ID-ul ingredientului de verificat
   ///
-  /// Returns true if substitutes exist, false otherwise
+  /// Întoarce true dacă există substituenți, false altfel
   static bool hasSubstitutes(String ingredientId) {
     return _substitutionMap.containsKey(ingredientId) && _substitutionMap[ingredientId]!.isNotEmpty;
   }
 
-  /// Gets substitutes for a list of missing ingredients
+  /// Întoarce substituenții pentru o listă de ingrediente lipsă
   ///
-  /// [missingIngredients] - List of missing Ingredient objects
+  /// [missingIngredients] - Lista obiectelor Ingredient lipsă
   ///
-  /// Returns a map of missing Ingredient to its available substitutes
+  /// Întoarce o hartă de la Ingredient lipsă la substituenții săi disponibili
   static Map<Ingredient, List<Ingredient>> getSubstitutesForMissingIngredients(
     List<Ingredient> missingIngredients,
   ) {
@@ -116,41 +117,41 @@ class IngredientSubstitutes {
     return result;
   }
 
-  /// Checks if all missing ingredients have substitutes
+  /// Verifică dacă toate ingredientele lipsă au substituenți
   ///
-  /// [missingIngredients] - List of missing Ingredient objects
+  /// [missingIngredients] - Lista obiectelor Ingredient lipsă
   ///
-  /// Returns true if ALL missing ingredients have at least one substitute
+  /// Întoarce true dacă TOATE ingredientele lipsă au cel puțin un substituent
   static bool allMissingHaveSubstitutes(List<Ingredient> missingIngredients) {
-    if (missingIngredients.isEmpty) return true; // Already have all ingredients
+    if (missingIngredients.isEmpty) return true; // Le are deja pe toate
 
-    // Check if ALL missing ingredients have substitutes
+    // Verifică dacă TOATE ingredientele lipsă au substituenți
     return missingIngredients.every((ingredient) => hasSubstitutes(ingredient.id));
   }
 
-  /// Gets the number of missing ingredients that have substitutes
+  /// Întoarce numărul de ingrediente lipsă care au substituenți
   ///
-  /// [missingIngredients] - List of missing Ingredient objects
+  /// [missingIngredients] - Lista obiectelor Ingredient lipsă
   ///
-  /// Returns the count of missing ingredients with available substitutes
+  /// Întoarce numărul ingredientelor lipsă cu substituenți disponibili
   static int getMissingWithSubstitutesCount(List<Ingredient> missingIngredients) {
     return missingIngredients.where((ingredient) => hasSubstitutes(ingredient.id)).length;
   }
 
-  /// Gets the number of missing ingredients without substitutes
+  /// Întoarce numărul de ingrediente lipsă fără substituenți
   ///
-  /// [missingIngredients] - List of missing Ingredient objects
+  /// [missingIngredients] - Lista obiectelor Ingredient lipsă
   ///
-  /// Returns the count of missing ingredients with NO substitutes
+  /// Întoarce numărul ingredientelor lipsă care NU au substituenți
   static int getMissingWithoutSubstitutesCount(List<Ingredient> missingIngredients) {
     return missingIngredients.where((ingredient) => !hasSubstitutes(ingredient.id)).length;
   }
 
-  /// Checks if a specific ingredient ID has substitutes
+  /// Verifică dacă un ID de ingredient specific are substituenți
   ///
-  /// [ingredientId] - The ingredient ID to check
+  /// [ingredientId] - ID-ul ingredientului de verificat
   ///
-  /// Returns true if substitutes exist
+  /// Întoarce true dacă există substituenți
   static bool ingredientHasSubstitutes(String ingredientId) {
     return hasSubstitutes(ingredientId);
   }

@@ -18,6 +18,7 @@ import 'package:flutter_application_cooklogic/utils/app_localization.dart';
 import 'package:flutter_application_cooklogic/utils/game_state.dart';
 import 'package:flutter_application_cooklogic/utils/my_memory_translation.dart';
 
+/// Înfășoară [child] într-un MaterialApp cu tema jocului.
 Widget _wrap(Widget child) {
   return MaterialApp(
     theme: GameTheme.themeData,
@@ -229,6 +230,7 @@ void main() {
   });
 }
 
+/// Pompă cadre până când [condition] devine adevărată (cu timeout).
 Future<void> pumpUntilTranslation(
   WidgetTester tester,
   bool Function() condition,

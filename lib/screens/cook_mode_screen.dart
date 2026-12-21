@@ -25,10 +25,11 @@ class CookModeScreen extends StatefulWidget {
   /// Instrucțiunile (posibil modificate) care se împart în pași
   final String instructions;
 
-  /// Canonical recipe used to recompute localized content on locale changes.
+  /// Rețeta canonică, folosită pentru a recalcula conținutul localizat la
+  /// schimbarea localei.
   final Recipe? recipe;
 
-  /// Substitutes selected in RecipeDetailScreen.
+  /// Substituenții selectați în RecipeDetailScreen.
   final Set<String> selectedSubstitutes;
 
   const CookModeScreen({

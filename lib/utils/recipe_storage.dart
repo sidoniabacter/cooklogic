@@ -5,18 +5,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/ingredient.dart';
 import '../models/recipe.dart';
 
-/// Service for persisting user-contributed recipes and the ingredients
-/// that were automatically created along with them.
+/// Serviciu pentru persistarea rețetelor adăugate de utilizatori și a
+/// ingredientelor create automat odată cu ele.
 ///
-/// `SampleData` starts from a fixed in-memory list, so anything a user adds
-/// through the Add Recipe screen would be lost on an app restart. This class
-/// keeps those contributions in SharedPreferences and is read back at
-/// startup (see IngredientsPage.initState in main.dart).
+/// `SampleData` pornește de la o listă fixă în memorie, astfel că orice lucru
+/// adaugă un utilizator prin ecranul Add Recipe s-ar pierde la repornirea
+/// aplicației. Clasa păstrează aceste contribuții în SharedPreferences și este
+/// recitită la pornire (vezi IngredientsPage.initState din main.dart).
 class RecipeStorage {
   static const String _contributedRecipesKey = 'contributed_recipes';
   static const String _contributedIngredientsKey = 'contributed_ingredients';
 
-  /// Loads all contributed recipes from storage
+  /// Încarcă toate rețetele contribuite din stocare
   static Future<List<Recipe>> loadRecipes() async {
     final prefs = await SharedPreferences.getInstance();
     final recipesJson = prefs.getStringList(_contributedRecipesKey) ?? [];
@@ -29,14 +29,14 @@ class RecipeStorage {
         .toList();
   }
 
-  /// Adds a contributed recipe to storage, replacing any recipe with the
-  /// same ID
+  /// Adaugă o rețetă contribuita în stocare, înlocuind orice rețetă cu
+  /// același ID
   static Future<void> saveRecipe(Recipe recipe) async {
     final prefs = await SharedPreferences.getInstance();
     final recipes = prefs.getStringList(_contributedRecipesKey) ?? [];
     final recipeJson = jsonEncode(recipe.toJson());
 
-    // Replace an existing entry with the same ID, otherwise append
+    // Înlocuiește o intrare existentă cu același ID, altfel adaugă la final
     final existingIndex = recipes.indexWhere((json) {
       final decoded = jsonDecode(json) as Map<String, dynamic>;
       return decoded['id'] == recipe.id;
@@ -50,7 +50,7 @@ class RecipeStorage {
     await prefs.setStringList(_contributedRecipesKey, recipes);
   }
 
-  /// Loads all contributed ingredients from storage
+  /// Încarcă toate ingredientele contribuite din stocare
   static Future<List<Ingredient>> loadIngredients() async {
     final prefs = await SharedPreferences.getInstance();
     final ingredientsJson = prefs.getStringList(_contributedIngredientsKey) ?? [];
@@ -63,8 +63,8 @@ class RecipeStorage {
         .toList();
   }
 
-  /// Adds a contributed ingredient to storage, skipping one that is already
-  /// stored (ingredients have unique IDs and unique normalized names)
+  /// Adaugă un ingredient contribuita în stocare, sărind peste cel care este
+  /// deja stocat (ingredientele au ID-uri unice și nume normalizate unice)
   static Future<void> saveIngredient(Ingredient ingredient) async {
     final prefs = await SharedPreferences.getInstance();
     final ingredients = prefs.getStringList(_contributedIngredientsKey) ?? [];

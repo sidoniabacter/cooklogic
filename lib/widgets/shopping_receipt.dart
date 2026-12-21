@@ -129,9 +129,9 @@ class ShoppingReceipt extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            // Stored quantity unchanged; only the display
-                            // string is localized (known quantity or unit).
-                            // The '—' placeholder passes through as-is.
+                            // Cantitatea stocată rămâne neschimbată; doar
+                            // șirul afișat e localizat (cantitate cunoscută
+                            // sau unitate). Placeholder-ul '—' trece ca atare.
                             trQuantity(quantities[missingIngredients[i].id] ?? '—'),
                             style: TextStyle(
                               fontFamily: 'monospace',

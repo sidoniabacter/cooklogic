@@ -1,6 +1,7 @@
 import '../models/ingredient.dart';
 import '../models/recipe.dart';
 
+/// Construiește o rețetă din catalogul extins, din parametri numiți.
 Recipe _catalogRecipe({
   required String id,
   required String title,
@@ -27,15 +28,16 @@ Recipe _catalogRecipe({
   );
 }
 
-/// Sample data for the CookLogic app
+/// Date de exemplu pentru aplicația CookLogic
 ///
-/// This file contains hardcoded ingredients and recipes for testing
-/// and development purposes.
+/// Acest fișier conține ingrediente și rețete fixe, pentru testare
+/// și dezvoltare.
 class SampleData {
-  /// List of all available ingredients
-  /// Note: This list is now mutable to support adding new ingredients from user recipes
+  /// Listă cu toate ingredientele disponibile
+  /// Notă: Lista este acum mutabilă, pentru a permite adăugarea de ingrediente
+  /// din rețetele utilizatorilor
   static List<Ingredient> ingredients = [
-    // Dairy
+    // Produse lactate
     const Ingredient(id: 'egg', name: 'Egg', category: 'dairy'),
 
     const Ingredient(id: 'milk', name: 'Milk', category: 'dairy'),
@@ -62,7 +64,7 @@ class SampleData {
 
     const Ingredient(id: 'sour_cream', name: 'Sour Cream', category: 'dairy'),
 
-    // Vegetables
+    // Legume
     const Ingredient(id: 'tomato', name: 'Tomato', category: 'vegetables'),
 
     const Ingredient(id: 'onion', name: 'Onion', category: 'vegetables'),
@@ -97,7 +99,7 @@ class SampleData {
 
     const Ingredient(id: 'cucumber', name: 'Cucumber', category: 'vegetables'),
 
-    // Meat
+    // Carne
     const Ingredient(id: 'chicken', name: 'Chicken Breast', category: 'meat'),
 
     const Ingredient(id: 'beef', name: 'Ground Beef', category: 'meat'),
@@ -112,7 +114,7 @@ class SampleData {
 
     const Ingredient(id: 'ham', name: 'Ham', category: 'meat'),
 
-    // Grains
+    // Cereale
     const Ingredient(id: 'flour', name: 'All-Purpose Flour', category: 'grains'),
 
     const Ingredient(id: 'rice', name: 'White Rice', category: 'grains'),
@@ -127,7 +129,7 @@ class SampleData {
 
     const Ingredient(id: 'couscous', name: 'Couscous', category: 'grains'),
 
-    // Oils & Condiments
+    // Uleiuri și condimente
     const Ingredient(id: 'olive_oil', name: 'Olive Oil', category: 'condiments'),
 
     const Ingredient(id: 'salt', name: 'Salt', category: 'condiments'),
@@ -150,7 +152,7 @@ class SampleData {
 
     const Ingredient(id: 'tomato_sauce', name: 'Tomato Sauce', category: 'condiments'),
 
-    // Fruits
+    // Fructe
     const Ingredient(id: 'apple', name: 'Apple', category: 'fruits'),
 
     const Ingredient(id: 'banana', name: 'Banana', category: 'fruits'),
@@ -167,7 +169,7 @@ class SampleData {
 
     const Ingredient(id: 'grapefruit', name: 'Grapefruit', category: 'fruits'),
 
-    // Spices
+    // Espeții
     const Ingredient(id: 'paprika', name: 'Paprika', category: 'spices'),
 
     const Ingredient(id: 'cinnamon', name: 'Cinnamon', category: 'spices'),
@@ -190,7 +192,7 @@ class SampleData {
 
     const Ingredient(id: 'garlic_powder', name: 'Garlic Powder', category: 'spices'),
 
-    // Other
+    // Altele
     const Ingredient(id: 'water', name: 'Water', category: 'other'),
 
     const Ingredient(id: 'vinegar', name: 'Vinegar', category: 'other'),
@@ -199,7 +201,7 @@ class SampleData {
 
     const Ingredient(id: 'baking_soda', name: 'Baking Soda', category: 'other'),
 
-    // Expanded recipe catalog
+    // Catalog extins de rețete
     const Ingredient(id: 'extra_greek_yogurt', name: 'Greek Yogurt', category: 'dairy'),
     const Ingredient(id: 'extra_parmesan', name: 'Parmesan', category: 'dairy'),
     const Ingredient(id: 'extra_ricotta', name: 'Ricotta', category: 'dairy'),
@@ -259,10 +261,11 @@ class SampleData {
     const Ingredient(id: 'extra_coffee', name: 'Coffee', category: 'other'),
   ];
 
-  /// List of all available recipes
-  /// Note: This list is now mutable to support adding new recipes from users
+  /// Listă cu toate rețetele disponibile
+  /// Notă: Lista este acum mutabilă, pentru a permite adăugarea de rețete
+  /// de către utilizatori
   static List<Recipe> recipes = [
-    // Breakfast recipes
+    // Rețete de mic dejun
     const Recipe(
       id: 'scrambled_eggs',
       title: 'Scrambled Eggs',
@@ -339,7 +342,7 @@ class SampleData {
       difficulty: 2.0,
     ),
 
-    // Lunch recipes
+    // Rețete de prânz
     const Recipe(
       id: 'grilled_cheese',
       title: 'Grilled Cheese Sandwich',
@@ -473,7 +476,7 @@ class SampleData {
       difficulty: 1.0,
     ),
 
-    // Expanded breakfast recipes
+    // Rețete extinse de mic dejun
     _catalogRecipe(
       id: 'catalog_shakshuka',
       title: 'Pepper and Tomato Shakshuka',
@@ -715,7 +718,7 @@ class SampleData {
       difficulty: 2.0,
     ),
 
-    // Expanded lunch recipes
+    // Rețete extinse de prânz
     _catalogRecipe(
       id: 'catalog_lentil_carrot_soup',
       title: 'Carrot and Lentil Soup',
@@ -956,7 +959,7 @@ class SampleData {
       category: 'lunch',
       difficulty: 1.0,
     ),
-    // Expanded dinner recipes
+    // Rețete extinse de cină
     _catalogRecipe(
       id: 'catalog_lemon_garlic_salmon',
       title: 'Lemon Garlic Salmon',
@@ -1317,7 +1320,7 @@ class SampleData {
       category: 'dinner',
       difficulty: 2.0,
     ),
-    // Expanded dessert recipes
+    // Rețete extinse de desert
     _catalogRecipe(
       id: 'catalog_blueberry_muffins',
       title: 'Blueberry Breakfast Muffins',
@@ -1558,7 +1561,7 @@ class SampleData {
       category: 'dessert',
       difficulty: 2.0,
     ),
-    // Expanded drinks
+    // Băuturi extinse
     _catalogRecipe(
       id: 'catalog_mango_lassi',
       title: 'Mango Yogurt Lassi',
@@ -1859,7 +1862,7 @@ class SampleData {
       difficulty: 2.0,
     ),
 
-    // Dessert recipes
+    // Rețete de desert
     const Recipe(
       id: 'apple_pie',
       title: 'Apple Pie',
@@ -1900,7 +1903,7 @@ class SampleData {
       difficulty: 2.5,
     ),
 
-    // Drinks
+    // Băuturi
     const Recipe(
       id: 'lemonade',
       title: 'Fresh Lemonade',
@@ -1919,9 +1922,9 @@ class SampleData {
     ),
   ];
 
-  // Fixed catalog IDs used by display localization. Runtime contributions
-  // are never added to these sets, even when their text matches a built-in
-  // English string.
+  // ID-uri fixe din catalog, folosite de localizarea afișării. Contribuțiile
+  // din rulare nu sunt niciodată adăugate în aceste mulțimi, chiar dacă
+  // textul lor corespunde unui șir încorporat în engleză.
   static const Set<String> _builtInIngredientIds = {
     'egg',
     'milk',
@@ -2180,16 +2183,18 @@ class SampleData {
     'catalog_fruit_yogurt_bowl',
   };
 
+  /// Spune dacă ID-ul aparține unui ingredient încorporat în catalog
   static bool isBuiltInIngredient(String id) => _builtInIngredientIds.contains(id);
 
+  /// Spune dacă ID-ul aparține unei rețete încorporate în catalog
   static bool isBuiltInRecipe(String id) => _builtInRecipeIds.contains(id);
 
-  /// Gets ingredients by category
+  /// Obține ingredientele după categorie
   static List<Ingredient> getIngredientsByCategory(String category) {
     return ingredients.where((ingredient) => ingredient.category == category).toList();
   }
 
-  /// Gets recipes by category
+  /// Obține rețetele după categorie
   static List<Recipe> getRecipesByCategory(String category) {
     return recipes.where((recipe) => recipe.category == category).toList();
   }
@@ -2236,7 +2241,7 @@ class SampleData {
     return ids.map(findRecipeById).whereType<Recipe>().toList();
   }
 
-  /// Gets all available categories for ingredients
+  /// Obține toate categoriile disponibile pentru ingrediente
   static List<String> getIngredientCategories() {
     return ingredients
         .map((ingredient) => ingredient.category)
@@ -2246,12 +2251,12 @@ class SampleData {
         .toList();
   }
 
-  /// Gets all available categories for recipes
+  /// Obține toate categoriile disponibile pentru rețete
   static List<String> getRecipeCategories() {
     return recipes.map((recipe) => recipe.category).toSet().toList();
   }
 
-  /// Finds an ingredient by ID
+  /// Găsește un ingredient după ID
   static Ingredient? findIngredientById(String id) {
     try {
       return ingredients.firstWhere((ingredient) => ingredient.id == id);
@@ -2260,7 +2265,7 @@ class SampleData {
     }
   }
 
-  /// Finds a recipe by ID
+  /// Găsește o rețetă după ID
   static Recipe? findRecipeById(String id) {
     try {
       return recipes.firstWhere((recipe) => recipe.id == id);
@@ -2269,7 +2274,7 @@ class SampleData {
     }
   }
 
-  /// Plural/Singular mapping for ingredient matching
+  /// Corespondență plural/singular pentru potrivirea ingredientelor
   static final Map<String, String> _pluralMap = {
     'tomato': 'tomatoes',
     'potato': 'potatoes',
@@ -2294,20 +2299,21 @@ class SampleData {
     'moose': 'moose',
   };
 
-  /// Normalizes ingredient name by converting plural to singular
+  /// Normalizează numele unui ingredient, convertind pluralul la singular
   static String _normalizeIngredientName(String name) {
     final lowerName = name.toLowerCase().trim();
-    // Check if it's a plural form
+    // Verifică dacă este o formă de plural
     for (final entry in _pluralMap.entries) {
       if (entry.value == lowerName) {
-        return entry.key; // Return singular form
+        return entry.key; // Returnează forma de singular
       }
     }
-    return lowerName; // Return as-is if not found in map
+    return lowerName; // Returnează neschimbat dacă nu este găsit în corespondență
   }
 
-  /// Checks if an ingredient with a similar name already exists
-  /// Uses case-insensitive comparison and plural/singular matching
+  /// Verifică dacă există deja un ingredient cu un nume similar
+  /// Folosește compararea fără distincție între majuscule/minuscule și
+  /// potrivirea plural/singular
   static Ingredient? findSimilarIngredient(String name) {
     final normalizedName = _normalizeIngredientName(name);
 
@@ -2320,16 +2326,16 @@ class SampleData {
     return null;
   }
 
-  /// Adds a new ingredient if it doesn't already exist
-  /// Returns the existing ingredient if found, or the new one if added
+  /// Adaugă un ingredient nou, dacă acesta nu există deja
+  /// Returnează ingredientul existent dacă este găsit, sau cel nou dacă a fost adăugat
   static Ingredient addIngredient(String name, String category) {
-    // Check if ingredient already exists (case-insensitive, plural-aware)
+    // Verifică dacă ingredientul există deja (fără distincție majuscule/minuscule, ținând cont de plural)
     final existing = findSimilarIngredient(name);
     if (existing != null) {
-      return existing; // Return existing ingredient
+      return existing; // Returnează ingredientul existent
     }
 
-    // Create new ingredient with unique ID
+    // Creează un ingredient nou cu un ID unic
     final newIngredient = Ingredient(
       id: 'ing_${DateTime.now().millisecondsSinceEpoch}',
       name: name,
@@ -2340,10 +2346,10 @@ class SampleData {
     return newIngredient;
   }
 
-  /// Restores a previously contributed ingredient with its original ID,
-  /// used when loading saved contributions at startup so recipes keep
-  /// pointing at the same ingredient. Does nothing if an ingredient with
-  /// the same ID or a similar name already exists.
+  /// Restaurează un ingredient contribuit anterior, cu ID-ul său original,
+  /// folosit la încărcarea contribuțiilor salvate la pornire, pentru ca
+  /// rețetele să continue să indice același ingredient. Nu face nimic dacă
+  /// există deja un ingredient cu același ID sau cu un nume similar.
   static void restoreIngredient(Ingredient ingredient) {
     final existsById = ingredients.any((i) => i.id == ingredient.id);
     if (existsById) return;
@@ -2354,22 +2360,22 @@ class SampleData {
     ingredients.add(ingredient);
   }
 
-  /// Adds a new recipe
+  /// Adaugă o rețetă nouă
   static Recipe addRecipe(Recipe recipe) {
-    // Check if recipe with same ID already exists
+    // Verifică dacă există deja o rețetă cu același ID
     final existingIndex = recipes.indexWhere((r) => r.id == recipe.id);
     if (existingIndex >= 0) {
-      // Update existing recipe
+      // Actualizează rețeta existentă
       recipes[existingIndex] = recipe;
       return recipes[existingIndex];
     }
 
-    // Add new recipe
+    // Adaugă rețeta nouă
     recipes.add(recipe);
     return recipe;
   }
 
-  /// Removes an ingredient by ID
+  /// Șterge un ingredient după ID
   static bool removeIngredient(String id) {
     final index = ingredients.indexWhere((i) => i.id == id);
     if (index >= 0) {
@@ -2379,7 +2385,7 @@ class SampleData {
     return false;
   }
 
-  /// Removes a recipe by ID
+  /// Șterge o rețetă după ID
   static bool removeRecipe(String id) {
     final index = recipes.indexWhere((r) => r.id == id);
     if (index >= 0) {

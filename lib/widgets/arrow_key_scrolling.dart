@@ -1,21 +1,21 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Mixin for screens whose content scrolls with the arrow keys without the
-/// screen holding the focus.
+/// Mixin pentru ecranele al căror conținut se derulează cu tastele săgeată,
+/// fără ca ecranul să dețină focusul.
 ///
-/// Registers a global HardwareKeyboard handler (call
-/// [registerArrowKeyScrolling] in initState and [unregisterArrowKeyScrolling]
-/// in dispose). Each mapped key scrolls its controller with a fixed step,
-/// clamped to the scroll range; keys without a usable target are not
-/// consumed, so other handlers keep seeing them.
+/// Înregistrează un handler global HardwareKeyboard (apelează
+/// [registerArrowKeyScrolling] în initState și [unregisterArrowKeyScrolling]
+/// în dispose). Fiecare tastă asociată derulează controller-ul cu un pas
+/// fix, limitat la intervalul de derulare; tastele fără o țintă utilizabilă
+/// nu sunt consumate, ca să vadă și alte handler-e.
 ///
-/// Screens that host text fields bind the field's FocusNode with
-/// [bindInputFocusNode]: while the user deliberately works in that field
-/// (tapped into it and has not tapped elsewhere since), the arrows are left
-/// to the text cursor. The flag-based guard is deliberate — the framework
-/// can move the primary focus into a field on its own, which must not count
-/// as "the user is typing".
+/// Ecranele care găzduiesc câmpuri de text își leagă FocusNode-ul câmpului
+/// cu [bindInputFocusNode]: cât timp utilizatorul lucrează deliberat în acel
+/// câmp (a dat tap în el și nu a dat tap în altă parte de atunci), săgețile
+/// sunt lăsate cursorului de text. Garda bazată pe flag e deliberată —
+/// framework-ul poate muta singur focusul primar într-un câmp, ceea ce nu
+/// trebuie numărat ca „utilizatorul tastează".
 mixin ArrowKeyScrolling<T extends StatefulWidget> on State<T> {
   final Map<LogicalKeyboardKey, ScrollController> _arrowScrollTargets = {};
   final Map<LogicalKeyboardKey, double> _arrowScrollSteps = {};
@@ -23,26 +23,29 @@ mixin ArrowKeyScrolling<T extends StatefulWidget> on State<T> {
   FocusNode? _inputFocusNode;
   bool _inputIntentionalFocus = false;
 
-  /// Whether this screen is on screen and should react to the arrow keys.
-  /// Screens hosted in an IndexedStack set this when their tab is selected;
-  /// full-screen routes can leave it true and rely on the route check.
+  /// Dacă ecranul e afișat și trebuie să reacționeze la tastele săgeată.
+  /// Ecranele găzduite într-un IndexedStack setează valoarea când fila lor
+  /// e selectată; rutele full-screen pot lăsa true și se bazează pe
+  /// verificarea rutei.
   bool arrowKeysActive = true;
 
-  /// Deltas for each arrow key. Left/Up scroll backwards, Right/Down
-  /// forwards, using each target's registered step.
+  /// Delta de derulare pentru fiecare tastă săgeată. Stânga/Sus derulează
+  /// înapoi, Dreapta/Jos înainte, folosind pasul înregistrat al fiecărei
+  /// ținte.
   static const double _defaultStep = 150.0;
 
-  /// Registers the global key handler. Call from initState.
+  /// Înregistrează handler-ul global de taste. Apelează din initState.
   void registerArrowKeyScrolling() {
     HardwareKeyboard.instance.addHandler(_handleArrowKeyEvent);
   }
 
-  /// Removes the global key handler. Call from dispose.
+  /// Îndepărtează handler-ul global de taste. Apelează din dispose.
   void unregisterArrowKeyScrolling() {
     HardwareKeyboard.instance.removeHandler(_handleArrowKeyEvent);
   }
 
-  /// Makes [key] scroll [controller] by [step] pixels per press.
+  /// Face ca [key] să deruleze [controller] cu [step] pixeli la fiecare
+  /// apăsare.
   void mapArrowKeyToScrollable(
     LogicalKeyboardKey key,
     ScrollController controller, {
@@ -52,8 +55,8 @@ mixin ArrowKeyScrolling<T extends StatefulWidget> on State<T> {
     _arrowScrollSteps[key] = step;
   }
 
-  /// Lets the mixin hand the arrows to the text cursor while the user
-  /// deliberately works in the field owning [node].
+  /// Lasă mixin-ul să predea săgețile cursorului de text cât timp
+  /// utilizatorul lucrează deliberat în câmpul care deține [node].
   void bindInputFocusNode(FocusNode node) {
     _inputFocusNode?.removeListener(_onInputFocusChanged);
     _inputFocusNode = node;
@@ -61,47 +64,53 @@ mixin ArrowKeyScrolling<T extends StatefulWidget> on State<T> {
     node.addListener(_onInputFocusChanged);
   }
 
-  /// Detaches the bound field. Call before disposing the node.
+  /// Detasează câmpul legat. Apelează înainte de a distruge nodul.
   void unbindInputFocusNode() {
     _inputFocusNode?.removeListener(_onInputFocusChanged);
     _inputFocusNode = null;
     _inputIntentionalFocus = false;
   }
 
+  /// Resetează flag-ul de focus intenționat când câmpul legat își pierde
+  /// focusul.
   void _onInputFocusChanged() {
     if (!(_inputFocusNode?.hasFocus ?? false)) {
       _inputIntentionalFocus = false;
     }
   }
 
-  /// The screen's field should call this on tap to enter "typing" mode.
+  /// Câmpul ecranului trebuie să apeleze metoda la tap, pentru a intra în
+  /// modul „tastare".
   void onInputFieldTapped() {
     _inputIntentionalFocus = true;
   }
 
-  /// The screen's field should call this when a tap lands outside it.
+  /// Câmpul ecranului trebuie să apeleze metoda când un tap cade în afara
+  /// lui.
   void onInputFieldTapOutside(PointerDownEvent event) {
     _inputIntentionalFocus = false;
   }
 
+  /// Handler-ul global de taste; întoarce true când a consumat evenimentul.
   bool _handleArrowKeyEvent(KeyEvent event) {
     if (!arrowKeysActive) return false;
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) return false;
-    // Only react when this screen is actually the one on top.
+    // Reacționează doar când ecranul acesta e efectiv cel de deasupra.
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
-    // While the user deliberately works in the bound field, leave the
-    // arrows to the text cursor.
+    // Cât timp utilizatorul lucrează deliberat în câmpul legat, lasă
+    // săgețile cursorului de text.
     if (_inputIntentionalFocus && (_inputFocusNode?.hasFocus ?? false)) {
       return false;
     }
-    // Forms that never bind a field (Add Recipe, Login) still need the
-    // arrows handed to the text cursor whenever one holds the primary
-    // focus, so they get an automatic check: the focus node sits on a Focus
-    // widget, so the editable text is found via the ancestor chain, not the
-    // node's own context. Screens that DO bind a field manage this
-    // themselves with the flag above — the flag is more precise, because
-    // the field can keep the primary focus after the user taps elsewhere
-    // (e.g. onto a chip) and the arrows must scroll again then.
+    // Formularele care nu leagă niciun câmp (Add Recipe, Login) au tot
+    // nevoie ca săgețile să fie predate cursorului de text ori de câte ori
+    // unul deține focusul primar, deci au o verificare automată: nodul de
+    // focus stă pe un widget Focus, deci textul editabil e găsit prin
+    // lanțul de strămoși, nu prin contextul propriu al nodului. Ecranele
+    // care DO leagă un câmp își gestionează singure cazul cu flag-ul de
+    // mai sus — flag-ul e mai precis, pentru că câmpul poate păstra focusul
+    // primar după ce utilizatorul dă tap în altă parte (de ex. pe un chip),
+    // iar atunci săgețile trebuie să deruleze din nou.
     if (_inputFocusNode == null) {
       final focusContext = FocusManager.instance.primaryFocus?.context;
       if (focusContext != null &&
@@ -126,8 +135,9 @@ mixin ArrowKeyScrolling<T extends StatefulWidget> on State<T> {
       duration: const Duration(milliseconds: 150),
       curve: Curves.easeOut,
     );
-    // Consume the arrows we handled so Flutter's default arrow-key focus
-    // traversal cannot move the focus into a text field afterwards.
+    // Consumă săgețile gestionate, ca traversarea implicită a focusului cu
+    // tastele săgeată a Flutter să nu poată muta focusul într-un câmp de
+    // text după aceea.
     return true;
   }
 }

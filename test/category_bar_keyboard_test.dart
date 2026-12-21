@@ -6,11 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_cooklogic/screens/ingredients_screen.dart';
 
 void main() {
-  // Wide enough that the selected-count banner fits (the test font renders
-  // every glyph at full size), narrow enough that the category chips
-  // overflow and the bar can scroll.
+  // Destul de lată pentru ca bannerul cu numărul de selectate să încapă
+  // (fontul de test redă fiecare semn la dimensiunea întreagă), destul de
+  // îngustă pentru ca cip-urile de categorie să depășească și bara să deruleze.
   const surface = Size(700, 900);
 
+  /// Afișează IngredientsScreen într-o suprafață de test și așteaptă stabilizarea.
   Future<void> pumpScreen(WidgetTester tester) async {
     await tester.binding.setSurfaceSize(surface);
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -30,8 +31,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// The horizontal scrollable of the category chip bar, anchored on one of
-  /// the chips so the search box's internal text scrollable is not matched.
+  /// Derulantul orizontal al barei de cip-uri de categorie, ancorat pe unul
+  /// dintre cip-uri, pentru ca derulantul intern de text al câmpului de
+  /// căutare să nu fie potrivit.
   Finder chipBar() => find.ancestor(
     of: find.widgetWithText(FilterChip, 'dairy'),
     matching: find.byWidgetPredicate(
@@ -39,7 +41,7 @@ void main() {
     ),
   );
 
-  /// The vertical scrollable of the whole page (search + chips + list).
+  /// Derulantul vertical al întregii pagini (căutare + cip-uri + listă).
   Finder pageScrollable() => find.byWidgetPredicate(
     (widget) => widget is Scrollable && widget.axis == Axis.vertical,
   );
@@ -120,8 +122,8 @@ void main() {
     await tester.tap(find.byType(TextField));
     await tester.pumpAndSettle();
 
-    // Tapping a chip is outside the search box, so search mode ends even
-    // though the field may keep the primary focus.
+    // Atingerea unui cip este în afara câmpului de căutare, așa că modul de
+    // căutare se încheie, chiar dacă câmpul poate păstra focusul principal.
     await tester.tap(find.widgetWithText(FilterChip, 'dairy'));
     await tester.pumpAndSettle();
 
@@ -137,7 +139,7 @@ void main() {
     await pumpScreen(tester);
     final controller = tester.widget<Scrollable>(chipBar()).controller!;
 
-    // Simulate clicking around the app: the screen no longer holds focus.
+    // Simulează clicuri prin aplicație: ecranul nu mai are focusul.
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
 
@@ -154,7 +156,7 @@ void main() {
     final controller = tester.widget<Scrollable>(chipBar()).controller!;
     final barCenter = tester.getCenter(chipBar());
 
-    // Move a mouse over the bar so the Listener receives pointer signals.
+    // Mută un mouse deasupra barei, pentru ca Listener-ul să primească semnale.
     final pointer = TestPointer(1, PointerDeviceKind.mouse);
     pointer.hover(barCenter);
     await tester.pump();

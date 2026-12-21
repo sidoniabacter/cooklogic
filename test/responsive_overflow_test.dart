@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _phoneSize = Size(360, 800);
 const _locales = <String>[englishLocale, romanianLocale];
 
+/// Înfășoară [home] într-un MaterialApp cu text mărit (scalare 1.3×).
 Widget _phoneApp(Widget home) {
   return MaterialApp(
     theme: GameTheme.themeData,
@@ -28,6 +29,8 @@ Widget _phoneApp(Widget home) {
   );
 }
 
+/// Înregistrează un test care verifică că ecranul [name] încape pe lățimea
+/// unui telefon, în localizarea [locale], fără erori de overflow.
 void _testScreenFits(
   String name,
   String locale,

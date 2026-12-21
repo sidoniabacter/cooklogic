@@ -7,16 +7,17 @@ const String englishLocale = 'en';
 const String romanianLocale = 'ro';
 const List<String> supportedLocales = <String>[englishLocale, romanianLocale];
 
-/// Translates a user-facing English source string into the active locale.
+/// Traduce un text englezesc destinat utilizatorului în limba activă.
 ///
-/// English source strings are used as keys so the default UI remains unchanged.
-/// Romanian overrides live in [AppLocalization._romanianMessages]. Placeholders
-/// use the form {name} and are replaced from [arguments].
+/// Șirurile sursă în engleză sunt folosite ca chei, pentru ca interfața implicită
+/// să rămână neschimbată.
+/// Suprascrierile în română se află în [AppLocalization._romanianMessages]. Marker-ii
+/// de poziție au forma {name} și sunt înlocuiți cu valorile din [arguments].
 String tr(String english, [Map<String, Object?> arguments = const <String, Object?>{}]) {
   return AppLocalization.translate(english, arguments);
 }
 
-/// Translates user-added content while preserving its saved source text.
+/// Traduce conținutul adăugat de utilizator, păstrând textul sursă salvat.
 String trCustomContent(String text) {
   if (AppLocalization.hasDictionaryEntry(text)) {
     return AppLocalization.translateDictionary(text);
@@ -24,10 +25,11 @@ String trCustomContent(String text) {
   return MyMemoryTranslation.translate(text, AppLocalization.locale);
 }
 
-/// Localizes a quantity for display without changing its stored value.
+/// Localizează o cantitate pentru afișare, fără a-i modifica valoarea salvată.
 ///
-/// Known complete quantities and unit tokens use the synchronous dictionary.
-/// Unknown custom quantities use one simple translation request.
+/// Cantitățile complete cunoscute și jetoanele de unitate folosesc dicționarul
+/// sincron. Cantitățile personalizate necunoscute folosesc o singură cerere
+/// simplă de traducere.
 String trQuantity(String quantity) {
   if (AppLocalization.hasDictionaryEntry(quantity)) {
     return AppLocalization.translateDictionary(quantity);
@@ -44,29 +46,28 @@ String trQuantity(String quantity) {
   return trCustomContent(quantity);
 }
 
-/// Owns CookLogic's persisted language preference and translation lookup.
+/// Gestionează preferința de limbă persistată și căutarea de traduceri din CookLogic.
 class AppLocalization {
   static const String _storageKey = 'cooklogic_language';
 
   static String _locale = englishLocale;
 
-  /// Notifies listeners when the active language changes.
+  /// Notifică ascultătorii când se schimbă limba activă.
   static final ValueNotifier<String> localeNotifier = ValueNotifier<String>(englishLocale);
 
   static String get locale => _locale;
 
-  /// Returns a dictionary translation without starting a background request.
+  /// Întoarce o traducere din dicționar, fără a porni o cerere în fundal.
   static String translateDictionary(String english) {
     return _locale == romanianLocale ? _romanianMessages[english] ?? english : english;
   }
 
-  /// Whether the exact source string has a synchronous dictionary entry.
+  /// Indică dacă șirul sursă exact are o intrare sincronă în dicționar.
   static bool hasDictionaryEntry(String english) {
     return _romanianMessages.containsKey(english);
   }
 
-  /// Loads the saved language, falling back to English for missing or invalid
-  /// values.
+  /// Încarcă limba salvată, revenind la engleză pentru valori lipsă sau invalide.
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final savedLocale = prefs.getString(_storageKey);
@@ -75,7 +76,7 @@ class AppLocalization {
     );
   }
 
-  /// Changes the active language and persists the choice on the device.
+  /// Schimbă limba activă și salvează alegerea pe dispozitiv.
   static Future<void> setLocale(String locale) async {
     if (!supportedLocales.contains(locale)) {
       throw ArgumentError.value(locale, 'locale', 'Unsupported language');
@@ -86,13 +87,14 @@ class AppLocalization {
     await prefs.setString(_storageKey, locale);
   }
 
+  /// Setează limba activă și notifică ascultătorii, fără a persista alegerea.
   static void _setLocale(String locale) {
     if (_locale == locale) return;
     _locale = locale;
     localeNotifier.value = locale;
   }
 
-  /// Returns the dictionary translation, falling back to the source string.
+  /// Întoarce traducerea din dicționar, cu revenire la șirul sursă.
   static String translate(
     String english, [
     Map<String, Object?> arguments = const <String, Object?>{},
@@ -105,12 +107,13 @@ class AppLocalization {
     return text;
   }
 
-  // Romanian overrides are keyed by the exact English source string. The dictionary
-  // covers the built-in UI text plus the built-in recipe and ingredient catalog
-  // (lib/data/sample_data.dart), achievements, cosmetics, rank names, chef titles
-  // and season labels (lib/utils/game_state.dart, lib/theme/game_theme.dart).
-  // Custom user-contributed text uses the lightweight session translator and
-  // keeps its original saved source until a translation is available.
+  // Suprascrierile în română sunt indexate după șirul sursă englezesc exact. Dicționarul
+  // acoperă textul interfeței integrate, plus catalogul integrat de rețete și
+  // ingrediente (lib/data/sample_data.dart), realizările, cosmeticele, numele
+  // rangurilor, titlurile de bucătar și etichetele de sezon (lib/utils/game_state.dart,
+  // lib/theme/game_theme.dart).
+  // Textul personalizat, contribuit de utilizator, folosește translatorul ușor de
+  // sesiune și păstrează sursa salvată originală până la apariția unei traduceri.
   static const Map<String, String> _romanianMessages = <String, String>{
     'Select language': 'Selectează limba',
     'CookLogic': 'CookLogic',
@@ -296,7 +299,7 @@ class AppLocalization {
     'Add ingredients below to fill it': 'Adaugă ingrediente mai jos pentru a-l umple',
     'Tap an item to put it back · hold to cook with it':
         'Atinge un articol pentru a-l pune la loc · ține apăsat pentru a găti cu el',
-    // --- Built-in ingredient names (lib/data/sample_data.dart) ---
+    // --- Numele ingredientelor integrate (lib/data/sample_data.dart) ---
     'Egg': 'Ou',
     'Milk': 'Lapte',
     'Butter': 'Unt',
@@ -376,7 +379,7 @@ class AppLocalization {
     'Baking Powder': 'Praf de copt',
     'Baking Soda': 'Bicarbonat de sodiu',
 
-    // --- Ingredient categories ---
+    // --- Categorii de ingrediente ---
     'condiments': 'Uleiuri și condimente',
     'dairy': 'Lactate',
     'fruits': 'Fructe',
@@ -386,14 +389,14 @@ class AppLocalization {
     'spices': 'Condimente',
     'vegetables': 'Legume',
 
-    // --- Recipe categories ---
+    // --- Categorii de rețete ---
     'breakfast': 'Mic dejun',
     'dessert': 'Desert',
     'dinner': 'Cină',
     'drinks': 'Băuturi',
     'lunch': 'Prânz',
 
-    // --- Recipe titles ---
+    // --- Titluri de rețete ---
     'Scrambled Eggs': 'Ouă amestecate',
     'French Omelette': 'Omletă franțuzească',
     'Fluffy Pancakes': 'Clătite pufoase',
@@ -413,7 +416,7 @@ class AppLocalization {
     'Banana Bread': 'Chec cu banane',
     'Fresh Lemonade': 'Limonadă proaspătă',
 
-    // --- Recipe descriptions ---
+    // --- Descrieri de rețete ---
     'Classic scrambled eggs with a creamy texture': 'Ouă amestecate clasice, cu textură cremoasă',
     'A simple yet elegant French-style omelette': 'O omletă franțuzească simplă, dar elegantă',
     'Light and fluffy pancakes perfect for breakfast':
@@ -439,7 +442,7 @@ class AppLocalization {
     'Moist and delicious banana bread': 'Chec cu banane, umed și delicios',
     'Refreshing homemade lemonade': 'Limonadă de casă, răcoritoare',
 
-    // --- Recipe instructions (full strings) ---
+    // --- Instrucțiuni de rețete (șiruri complete) ---
     '1. Whisk eggs with salt and pepper. 2. Melt butter in a pan. 3. Pour eggs and cook on low heat, stirring gently. 4. Serve when eggs are softly set.': '1. Bate ouăle cu sare și piper. 2. Topește unt în tigaie. 3. Toarnă ouăle și gătește la foc mic, amestecând ușor. 4. Servește când ouăle sunt moi și închegate.',
     '1. Whisk eggs with salt and pepper. 2. Melt butter in a non-stick pan. 3. Pour eggs and cook without stirring. 4. Fold and serve.': '1. Bate ouăle cu sare și piper. 2. Topește unt într-o tigaie antiaderentă. 3. Toarnă ouăle și gătește fără să amesteci. 4. Împăturește și servește.',
     '1. Mix dry ingredients. 2. Add wet ingredients and mix. 3. Cook on buttered pan until bubbles form. 4. Flip and cook other side.': '1. Amestecă ingredientele uscate. 2. Adaugă ingredientele lichide și amestecă. 3. Gătește în tigaia unsă cu unt până apar bule. 4. Întoarce și gătește și cealaltă parte.',
@@ -459,14 +462,14 @@ class AppLocalization {
     '1. Mash bananas. 2. Mix with other ingredients. 3. Pour into pan. 4. Bake for 1 hour.': '1. Zdrobește bananele. 2. Amestecă cu celelalte ingrediente. 3. Toarnă în tavă. 4. Coace 1 oră.',
     '1. Squeeze lemon juice. 2. Mix with sugar and water. 3. Stir until sugar dissolves. 4. Chill and serve.': '1. Stoarce sucul de lămâie. 2. Amestecă cu zahăr și apă. 3. Amestecă bine până nu se mai vede zahăr. 4. Răcește și servește.',
 
-    // --- Complex quantity strings (trQuantity full match) ---
+    // --- Șiruri complexe de cantități (potrivire completă trQuantity) ---
     '1 can (400 g)': '1 conservă (400 g)',
     '1 can (226 g)': '1 conservă (226 g)',
     '1 piece (1.8 kg)': '1 bucată (1,8 kg)',
     '1/2 lemon': '1/2 lămâie',
     'to taste': 'după gust',
 
-    // --- Quantity unit tokens (trQuantity fallback + unit dropdown) ---
+    // --- Jetoane de unitate pentru cantități (rezervă trQuantity + meniul derulant de unități) ---
     'pieces': 'bucăți',
     'piece': 'bucată',
     'tsp': 'linguriță',
@@ -483,7 +486,7 @@ class AppLocalization {
     'slice': 'felie',
     'slices': 'felii',
 
-    // --- Achievement names and descriptions (lib/utils/game_state.dart) ---
+    // --- Numele și descrierile realizărilor (lib/utils/game_state.dart) ---
     'First Recipe Found': 'Prima rețetă găsită',
     'Find your first matching recipe': 'Găsește prima ta rețetă potrivită',
     'Perfect Match': 'Potrivire perfectă',
@@ -500,7 +503,7 @@ class AppLocalization {
     'Advanced Chef': 'Bucătar avansat',
     'Find a recipe with difficulty 4.0+': 'Găsește o rețetă cu dificultatea 4.0+',
 
-    // --- Cosmetic names and descriptions (lib/utils/game_state.dart) ---
+    // --- Numele și descrierile cosmeticelor (lib/utils/game_state.dart) ---
     'Classic Fridge': 'Frigider clasic',
     'The original orange shelves': 'Rafturile originale portocalii',
     'Mint Shelf': 'Raft mentă',
@@ -514,27 +517,27 @@ class AppLocalization {
     'Star Magnets': 'Magneti stea',
     'Golden achievement magnets': 'Magneti aurii pentru realizări',
 
-    // --- Rank names (lib/theme/game_theme.dart) ---
+    // --- Numele rangurilor (lib/theme/game_theme.dart) ---
     'Sunset Orange': 'Portocaliu apus',
     'Basil & Herb': 'Busuioc și ierburi',
     'Tomato Harvest': 'Recoltă de roșii',
     'Ceramic Tile': 'Placă ceramică',
     'Saffron Gold': 'Aur de șofran',
 
-    // --- Chef titles (lib/utils/game_state.dart) ---
+    // --- Titlurile de bucătar (lib/utils/game_state.dart) ---
     'Head Chef': 'Bucătar șef',
     'Sous Chef': 'Sous-chef',
     'Line Cook': 'Bucătar de linie',
     'Junior Cook': 'Bucătar junior',
     'Novice Chopper': 'Ucenic tocător',
 
-    // --- Season labels (lib/theme/game_theme.dart) ---
+    // --- Etichetele de sezon (lib/theme/game_theme.dart) ---
     'Fresh Spring': 'Primăvară proaspătă',
     'Summer Harvest': 'Recoltă de vară',
     'Autumn Harvest': 'Recoltă de toamnă',
     'Cozy Winter': 'Iarnă primititoare',
 
-    // --- XP and lowercase substitution terms (recipe_detail_screen.dart) ---
+    // --- XP și termenii de substituție cu literă mică (recipe_detail_screen.dart) ---
     'XP': 'XP',
     'butter': 'unt',
     'margarine': 'margarină',
@@ -548,7 +551,7 @@ class AppLocalization {
     'soy milk': 'lapte de soia',
     'oat milk': 'lapte de ovăz',
 
-    // --- Expanded built-in ingredient catalog ---
+    // --- Catalogul extins de ingrediente integrate ---
     'Greek Yogurt': 'Iaurt grecesc',
     'Parmesan': 'Parmezan',
     'Ricotta': 'Ricotta',
@@ -607,7 +610,7 @@ class AppLocalization {
     'Black Tea': 'Ceai negru',
     'Coffee': 'Cafea',
 
-    // --- Expanded recipe catalog translations ---
+    // --- Traducerile catalogului extins de rețete ---
     'Pepper and Tomato Shakshuka': 'Shakshuka cu ardei și roșii',
     'Eggs gently set in a warmly spiced tomato and pepper sauce.': 'Ouă gătite ușor într-un sos de roșii și ardei cu mirodenii.',
     '1. Soften onion and pepper in olive oil, then stir in garlic and spices. 2. Add chopped tomatoes and simmer until thick. 3. Make wells, add eggs, cover, and cook until the whites are set.': '1. Înmoaie ceapa și ardeiul în ulei de măsline, apoi adaugă usturoiul și condimentele. 2. Pune roșiile tocate și fierbe până când sosul se îngroașă. 3. Fă adâncituri, adaugă ouăle, acoperă și gătește până se încheagă albușurile.',
@@ -909,7 +912,7 @@ class AppLocalization {
     'A cool bowl of Greek yogurt topped with fruit, honey, and oats.': 'Un bol rece cu iaurt grecesc, fructe, miere și ovăz.',
     '1. Spoon Greek yogurt into bowls. 2. Top with sliced peach, strawberries, and blueberries. 3. Drizzle with honey and scatter oats over the fruit.': '1. Pune iaurtul grecesc în boluri. 2. Adaugă felii de piersică, căpșuni și afine. 3. Stropește cu miere și presară ovăz peste fructe.',
 
-    // --- New direct substitution wording and quantity units ---
+    // --- Formulări noi pentru substituții directe și unități de cantitate ---
     'sour cream': 'smântână',
     'Greek yogurt': 'iaurt grecesc',
     'can': 'conservă',

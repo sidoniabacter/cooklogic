@@ -23,6 +23,7 @@ class StreakCalendar extends StatelessWidget {
   }
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     final resolvedMonth = month ?? DateTime.now();
     final activeDayKeys = GameState.activeDays.toSet();

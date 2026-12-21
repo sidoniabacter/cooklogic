@@ -7,6 +7,7 @@ import 'package:flutter_application_cooklogic/utils/recipe_matcher.dart';
 void main() {
   final userIngredients = <String>['egg', 'butter', 'milk', 'flour', 'tomato'];
 
+  /// Creează o rețetă de test cu [id] și [requiredIngredientIds] date.
   Recipe buildRecipe({
     required String id,
     required List<String> requiredIngredientIds,

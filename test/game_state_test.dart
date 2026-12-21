@@ -41,13 +41,13 @@ void main() {
         isTrue,
       );
 
-      // Give the fire-and-forget save time to land
+      // Lasă timp salvării fire-and-forget să se finalizeze
       await GameState.saveProgress();
 
-      // A reload restores the saved state
+      // O reîncărcare restaurează starea salvată
       await GameState.loadProgress('user-a');
-      // 50 base + 20 difficulty (1.0) + 20 ingredients (4x5) + first_recipe
-      // (50) + perfect_match (100); prep time 30 is not quick, so no bonus
+      // 50 bază + 20 dificultate (1.0) + 20 ingrediente (4x5) + first_recipe
+      // (50) + perfect_match (100); timpul de pregătire 30 nu e rapid, deci fără bonus
       expect(GameState.points, pointsBefore + 240);
       expect(GameState.isRecipeCompleted('r1'), isTrue);
     });
@@ -61,7 +61,7 @@ void main() {
       expect(GameState.points, 0);
       expect(GameState.level, 1);
 
-      // User A's progress is untouched
+      // Progresul utilizatorului A este neatins
       await GameState.loadProgress('user-a');
       expect(GameState.points, 300);
     });
@@ -121,15 +121,15 @@ void main() {
         const MaterialApp(home: AchievementsScreen()),
       );
 
-      // All 7 achievement names are visible
+      // Toate cele 7 nume de realizări sunt vizibile
       for (final achievement in GameState.achievements.values) {
         expect(find.text(achievement.name), findsOneWidget);
       }
 
-      // Counter shows 0 unlocked out of 7
+      // Contorul arată 0 deblocate din 7
       expect(find.text('Achievements (0/7)'), findsOneWidget);
 
-      // Locked label on every card
+      // Eticheta Locked pe fiecare card
       expect(find.text('Locked'), findsNWidgets(7));
       expect(find.text('Unlocked'), findsNothing);
     });

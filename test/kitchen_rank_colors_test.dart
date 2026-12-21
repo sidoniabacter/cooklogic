@@ -66,8 +66,8 @@ void main() {
     });
 
     testWidgets('a higher level shows its rank name', (tester) async {
-      // Level N costs 1000*N cumulative XP, so level 11 needs 55,000
-      GameState.addPoints(55 * 1000); // reach level 11
+      // Nivelul N costă 1000*N XP cumulat, așa că nivelul 11 necesită 55.000
+      GameState.addPoints(55 * 1000); // ajunge la nivelul 11
       GameTheme.syncLevel(GameState.level);
 
       await tester.pumpWidget(

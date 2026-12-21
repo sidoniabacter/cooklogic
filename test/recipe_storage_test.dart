@@ -10,6 +10,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  /// Creează o rețetă de test cu [id]-ul dat.
   Recipe buildRecipe({String id = 'r1'}) {
     return Recipe(
       id: id,

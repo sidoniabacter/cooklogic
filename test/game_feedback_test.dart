@@ -1,10 +1,10 @@
-// Unit and widget tests for the sound/haptic feedback utility.
+// Teste unitare și widget pentru utilitarul de feedback sonor și haptic.
 //
-// The real audio playback cannot run in tests, so GameFeedback exposes an
-// eventSink hook: when it is set, the feedback methods only report the event
-// name and skip the sound and vibration. These tests drive the real trigger
-// sites (level-up, achievement unlock, perfect match) and assert on the
-// reported events.
+// Redarea audio reală nu poate rula în teste, așa că GameFeedback expune un
+// cârlig eventSink: atunci când este setat, metodele de feedback raportează
+// doar numele evenimentului și sar peste sunet și vibrație. Testele acestea
+// acționează asupra locurilor reale de declanșare (urcare de nivel, deblocare
+// de realizare, potrivire perfectă) și verifică evenimentele raportate.
 
 import 'dart:convert';
 
@@ -20,6 +20,7 @@ import 'package:flutter_application_cooklogic/utils/game_feedback.dart';
 import 'package:flutter_application_cooklogic/utils/game_state.dart';
 import 'package:flutter_application_cooklogic/widgets/game_header.dart';
 
+/// Înfășoară [child] într-un MaterialApp cu tema jocului.
 Widget _wrap(Widget child) {
   return MaterialApp(theme: GameTheme.themeData, home: child);
 }

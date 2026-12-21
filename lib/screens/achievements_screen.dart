@@ -8,9 +8,9 @@ import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
 import '../widgets/streak_calendar.dart';
 
-/// Screen showing all achievements with their unlocked/locked state
+/// Ecran care afișează toate realizările, cu starea deblocat/blocat.
 ///
-/// Opened from the "N Badges" stat on the Recipes screen
+/// Se deschide din statistica "N Badges" de pe ecranul Rețete
 class AchievementsScreen extends StatefulWidget {
   const AchievementsScreen({super.key});
 
@@ -23,7 +23,7 @@ class AchievementsScreen extends StatefulWidget {
 class _AchievementsScreenState extends State<AchievementsScreen>
     with ArrowKeyScrolling<AchievementsScreen>,
     LocalizationRefreshMixin<AchievementsScreen> {
-  // Scroll controller so the arrow keys can move the achievement list
+  // Controler de scroll, pentru ca tastele săgeată să poată derula lista de realizări
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -95,7 +95,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
     );
   }
 
-  /// Builds one achievement card, greyed out when locked
+  /// Construiește un card de realizare, estompat atunci când este blocată
   Widget _buildAchievementCard(Achievement achievement, bool isUnlocked) {
     final color = isUnlocked ? achievement.color : Colors.grey;
 

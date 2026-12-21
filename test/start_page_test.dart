@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_cooklogic/screens/start_page.dart';
 
 void main() {
-  // Test the main StartPage widget structure
+  // Testează structura widget-ului principal StartPage
   testWidgets('StartPage has correct Scaffold structure', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -11,20 +11,20 @@ void main() {
       ),
     );
 
-    // Verify Scaffold exists
+    // Verifică că Scaffold există
     expect(find.byType(Scaffold), findsOneWidget);
 
-    // Verify AppBar exists
+    // Verifică că AppBar există
     expect(find.byType(AppBar), findsOneWidget);
 
-    // Verify AppBar has title "CookLogic"
+    // Verifică că AppBar are titlul "CookLogic"
     expect(
       find.descendant(of: find.byType(AppBar), matching: find.text('CookLogic')),
       findsOneWidget,
     );
   });
 
-  // Test the title display
+  // Testează afișarea titlului
   testWidgets('StartPage displays main title "CookLogic"', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -32,11 +32,11 @@ void main() {
       ),
     );
 
-    // The main title appears in AppBar and as a styled Text widget
+    // Titlul principal apare în AppBar și ca widget Text stilizat
     expect(find.text('CookLogic'), findsWidgets);
   });
 
-  // Test the subtitle
+  // Testează subtitlul
   testWidgets('StartPage displays subtitle', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -50,7 +50,7 @@ void main() {
     );
   });
 
-  // Test the description text
+  // Testează textul descrierii
   testWidgets('StartPage displays description', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -66,7 +66,7 @@ void main() {
     );
   });
 
-  // Test the restaurant menu icon
+  // Testează icoana restaurant_menu
   testWidgets('StartPage displays restaurant menu icon', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -74,12 +74,12 @@ void main() {
       ),
     );
 
-    // There's one restaurant_menu icon in the logo
+    // Există o icoană restaurant_menu în logo
     final restaurantIcons = tester.widgetList<Icon>(find.byIcon(Icons.restaurant_menu));
     expect(restaurantIcons.length, greaterThanOrEqualTo(1));
   });
 
-  // Test the PLAY NOW button
+  // Testează butonul PLAY NOW
   testWidgets('StartPage displays PLAY NOW button', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -91,7 +91,7 @@ void main() {
     expect(find.byIcon(Icons.play_arrow), findsOneWidget);
   });
 
-  // Test the feature chips
+  // Testează cipurile de funcționalități
   testWidgets('StartPage displays all feature chips', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -99,19 +99,19 @@ void main() {
       ),
     );
 
-    // Check for feature chip text
+    // Verifică textele cipurilor de funcționalități
     expect(find.text('⭐ Earn XP'), findsOneWidget);
     expect(find.text('🏆 Achievements'), findsOneWidget);
     expect(find.text('🎮 Game Mode'), findsOneWidget);
     expect(find.text('👨‍🍳 Level Up'), findsOneWidget);
 
-    // Check for feature chip icons - there are multiple star icons (feature chip + decorative)
+    // Verifică icoanele cipurilor de funcționalități - există mai multe icoane stea (cip de funcționalitate + decorativă)
     expect(find.byIcon(Icons.emoji_events), findsOneWidget);
     expect(find.byIcon(Icons.games), findsOneWidget);
     expect(find.byIcon(Icons.emoji_food_beverage), findsOneWidget);
   });
 
-  // Test the container decorations
+  // Testează decorațiunile containerelor
   testWidgets('StartPage has gradient background', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -119,11 +119,11 @@ void main() {
       ),
     );
 
-    // Verify Container with BoxDecoration exists
+    // Verifică că există un Container cu BoxDecoration
     expect(find.byType(Container), findsWidgets);
   });
 
-  // Test the logo stack (outer ring and inner icon)
+  // Testează Stack-ul logo-ului (inel exterior și icoană interioară)
   testWidgets('StartPage displays logo Stack', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -131,11 +131,11 @@ void main() {
       ),
     );
 
-    // Verify Stack for the logo - there may be multiple Stacks
+    // Verifică Stack-ul pentru logo - pot exista mai multe Stack-uri
     expect(find.byType(Stack), findsWidgets);
   });
 
-  // Test SingleChildScrollView
+  // Testează SingleChildScrollView
   testWidgets('StartPage has scrollable content', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -146,7 +146,7 @@ void main() {
     expect(find.byType(SingleChildScrollView), findsOneWidget);
   });
 
-  // Test decorative stars
+  // Testează stelele decorative
   testWidgets('StartPage displays decorative stars', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -154,12 +154,12 @@ void main() {
       ),
     );
 
-    // There should be 5 decorative stars + 1 in feature chip = 6 total
+    // Ar trebui să fie 5 stele decorative + 1 în cipul de funcționalitate = 6 în total
     final starIcons = tester.widgetList<Icon>(find.byIcon(Icons.star));
     expect(starIcons.length, greaterThanOrEqualTo(5));
   });
 
-  // Test Column structure
+  // Testează structura Column
   testWidgets('StartPage has proper Column layout', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -170,7 +170,7 @@ void main() {
     expect(find.byType(Column), findsOneWidget);
   });
 
-  // Test navigation on button press
+  // Testează navigarea la apăsarea butonului
   testWidgets('PLAY NOW button has onPressed callback', (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -182,17 +182,17 @@ void main() {
       ),
     );
 
-    // Find the ElevatedButton
+    // Găsește ElevatedButton-ul
     final button = find.byType(ElevatedButton);
     expect(button, findsOneWidget);
 
-    // Verify the button has an onPressed callback
+    // Verifică că butonul are un callback onPressed
     final elevatedButtons = tester.widgetList<ElevatedButton>(button);
     expect(elevatedButtons.length, 1);
     expect(elevatedButtons.first.onPressed, isNotNull);
   });
 
-  // Test FeatureChip widget
+  // Testează widget-ul FeatureChip
   testWidgets('FeatureChip displays text and icon', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -206,7 +206,7 @@ void main() {
     expect(find.byIcon(Icons.info), findsOneWidget);
   });
 
-  // Test the outer ring container
+  // Testează containerul inelului exterior
   testWidgets('Logo has containers with decoration', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -214,13 +214,13 @@ void main() {
       ),
     );
 
-    // The outer ring is a Container with BoxDecoration
+    // Inelul exterior este un Container cu BoxDecoration
     final containers = tester.widgetList<Container>(find.byType(Container));
-    // We should have multiple containers
+    // Ar trebui să avem mai multe containere
     expect(containers.length, greaterThanOrEqualTo(5));
   });
 
-  // Test padding
+  // Testează padding-ul
   testWidgets('StartPage has proper padding', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -231,7 +231,7 @@ void main() {
     expect(find.byType(Padding), findsWidgets);
   });
 
-  // Test SizedBox spacers
+  // Testează spațiile SizedBox
   testWidgets('StartPage has proper spacing with SizedBox', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -242,7 +242,7 @@ void main() {
     expect(find.byType(SizedBox), findsWidgets);
   });
 
-  // Test Row widgets for feature chips
+  // Testează widget-urile Row pentru cipurile de funcționalități
   testWidgets('StartPage has Rows for feature chips', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -250,11 +250,11 @@ void main() {
       ),
     );
 
-    // We have 2 rows for feature chips + 1 for stars = at least 2 rows
+    // Avem 2 rânduri pentru cipurile de funcționalități + 1 pentru stele = cel puțin 2 rânduri
     expect(find.byType(Row), findsWidgets);
   });
 
-  // Test Center widget usage
+  // Testează utilizarea widget-ului Center
   testWidgets('StartPage uses Center widget for alignment', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -265,7 +265,7 @@ void main() {
     expect(find.byType(Center), findsWidgets);
   });
 
-  // Test gradient colors in background
+  // Testează culorile gradientului din fundal
   testWidgets('StartPage has gradient background decoration', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -273,7 +273,7 @@ void main() {
       ),
     );
 
-    // The background has a LinearGradient
+    // Fundalul are un LinearGradient
     final containers = tester.widgetList<Container>(find.byType(Container));
     bool hasGradient = false;
     for (final container in containers) {
@@ -288,7 +288,7 @@ void main() {
     expect(hasGradient, true);
   });
 
-  // Test icon colors
+  // Testează culorile icoanelor
   testWidgets('Restaurant menu icon has color', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -296,13 +296,13 @@ void main() {
       ),
     );
 
-    // The restaurant menu icon should be colored
+    // Icoana restaurant_menu ar trebui să aibă culoare
     final icons = tester.widgetList<Icon>(find.byIcon(Icons.restaurant_menu));
     expect(icons.isNotEmpty, true);
     expect(icons.first.color, isNotNull);
   });
 
-  // Test shadow effects
+  // Testează efectele de umbră
   testWidgets('Containers have shadow decorations', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -310,7 +310,7 @@ void main() {
       ),
     );
 
-    // Multiple containers have BoxShadow
+    // Mai multe containere au BoxShadow
     final containers = tester.widgetList<Container>(find.byType(Container));
     bool hasShadow = false;
     for (final container in containers) {

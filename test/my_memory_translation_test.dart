@@ -117,6 +117,7 @@ void main() {
   });
 }
 
+/// Așteaptă până când [condition] devine adevărată (cu timeout).
 Future<void> waitUntil(bool Function() condition) async {
   for (var attempt = 0; attempt < 200; attempt++) {
     if (condition()) return;

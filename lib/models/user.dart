@@ -1,18 +1,18 @@
-/// User model for CookLogic
+/// Model de utilizator pentru CookLogic
 ///
-/// Represents a user who can create and save recipes
+/// Reprezintă un utilizator care poate crea și salva rețete
 class User {
   final String id;
   final String name;
-  final List<String> recipeIds; // IDs of recipes this user created
+  final List<String> recipeIds; // ID-urile rețetelor create de acest utilizator
   final DateTime createdAt;
 
-  /// Creates a new User
+  /// Creează un nou utilizator
   ///
-  /// [id] - Unique identifier for the user
-  /// [name] - Display name of the user
-  /// [recipeIds] - List of recipe IDs created by this user
-  /// [createdAt] - When the user was created
+  /// [id] - Identificator unic pentru utilizator
+  /// [name] - Numele afișat al utilizatorului
+  /// [recipeIds] - Lista ID-urilor de rețete create de acest utilizator
+  /// [createdAt] - Momentul în care a fost creat utilizatorul
   User({
     required this.id,
     required this.name,
@@ -21,7 +21,7 @@ class User {
   }) : recipeIds = recipeIds ?? [],
        createdAt = createdAt ?? DateTime.now();
 
-  /// Creates a User from JSON data
+  /// Creează un utilizator din date JSON
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       id: json['id'] as String,
@@ -31,7 +31,7 @@ class User {
     );
   }
 
-  /// Converts this User to JSON
+  /// Convertește acest utilizator în JSON
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
@@ -39,7 +39,7 @@ class User {
     'createdAt': createdAt.toIso8601String(),
   };
 
-  /// Creates a copy of this User with optional changes
+  /// Creează o copie a acestui utilizator cu modificări opționale
   User copyWith({
     String? id,
     String? name,
@@ -54,7 +54,7 @@ class User {
     );
   }
 
-  /// Adds a recipe ID to this user's created recipes
+  /// Adaugă un ID de rețetă la rețetele create de acest utilizator
   User addRecipeId(String recipeId) {
     if (!recipeIds.contains(recipeId)) {
       final newRecipeIds = List<String>.from(recipeIds)..add(recipeId);
@@ -64,7 +64,7 @@ class User {
     return this;
   }
 
-  /// Removes a recipe ID from this user's created recipes
+  /// Șterge un ID de rețetă din rețetele create de acest utilizator
   User removeRecipeId(String recipeId) {
     final newRecipeIds = List<String>.from(recipeIds)..removeWhere((id) => id == recipeId);
 

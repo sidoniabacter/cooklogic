@@ -1,10 +1,10 @@
-// Visualization capture, not a behavioral test: renders the StreakCalendar
-// widget from lib/widgets/streak_calendar.dart in three realistic states and
-// writes PNGs to build/seasonal_previews/.
+// Captură de vizualizare, nu un test behavioral: randează widget-ul
+// StreakCalendar din lib/widgets/streak_calendar.dart în trei stări realiste
+// și scrie PNG-uri în build/seasonal_previews/.
 //
-// Run with: flutter test test/streak_calendar_capture_test.dart
-// The state is driven through the real public API (GameState.reset and
-// recordDailyActivity) exactly as rank_badge_streak_test.dart does.
+// Rulează cu: flutter test test/streak_calendar_capture_test.dart
+// Starea este condusă prin API-ul public real (GameState.reset și
+// recordDailyActivity), exact ca în rank_badge_streak_test.dart.
 import 'dart:io';
 import 'dart:ui' show ImageByteFormat;
 
@@ -19,6 +19,7 @@ import 'package:flutter_application_cooklogic/widgets/streak_calendar.dart';
 
 const _captureKey = Key('capture');
 
+/// Încarcă fonturile Roboto și MaterialIcons din cache-ul artifactelor Flutter.
 Future<void> _loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT'] ?? 'C:/flutter';
   final dir = '$root/bin/cache/artifacts/material_fonts/';
@@ -31,6 +32,7 @@ Future<void> _loadFonts() async {
   ]);
 }
 
+/// Încarcă familia de font [family] din fișierele [files].
 Future<void> _loadFamily(String family, List<String> files) async {
   final loader = FontLoader(family);
   for (final path in files) {
@@ -40,7 +42,9 @@ Future<void> _loadFamily(String family, List<String> files) async {
   await loader.load();
 }
 
+/// Randează calendarul și scrie captura PNG în fișierul [fileName].
 Future<void> _capture(WidgetTester tester, String fileName) async {
+  Directory('build/seasonal_previews').createSync(recursive: true);
   await tester.binding.setSurfaceSize(const Size(360, 360));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 

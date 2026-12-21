@@ -20,46 +20,49 @@ import 'utils/localization_refresh.dart';
 import 'widgets/language_selector.dart';
 import 'data/sample_data.dart';
 
-/// Main entry point for the CookLogic application
+/// Pointul de intrare principal pentru aplicația CookLogic
 ///
-/// CookLogic is a recipe app that helps users find recipes they can make
-/// with the ingredients they have on hand. This version has a game-like theme!
+/// CookLogic este o aplicație de rețete care îi ajută pe utilizatori să găsească
+/// rețete pe care le pot prepara cu ingredientele pe care le au la îndemână.
+/// Această versiune are o temă asemănătoare unui joc!
 
+/// Pornește aplicația: inițializează binding-ul Flutter, încarcă localizarea
+/// și rulează widget-ul rădăcină [CookLogicApp].
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLocalization.load();
   runApp(const CookLogicApp());
 }
 
-///DEBUG: COLOR PALETTE PREVIEW
+///DEBUG: previzualizarea paletei de culori
 
 //void main() {
-// DEBUG: temporary XP boost to preview the Basil & Herb palette — green
+// DEBUG: boost temporar de XP pentru previzualizarea paletei Basil & Herb — verde
 // GameState.addPoints(9999);
 // GameTheme.syncLevel(GameState.level);
 
 // runApp(const CookLogicApp());
 
-//Debug temporary for Tomato Herb (red)
+//Debug temporar pentru Tomato Herb (roșu)
 // GameState.addPoints(44999);
 // GameTheme.syncLevel(GameState.level);
 
 // runApp(const CookLogicApp());
 
-// //Debug temporary for Ceramic Tile (blue)
+// //Debug temporar pentru Ceramic Tile (albastru)
 // GameState.addPoints(189999);
 // GameTheme.syncLevel(GameState.level);
 
 // runApp(const CookLogicApp());
 
-// //Debug temporary for Saffron Gold (yellow)
+// //Debug temporar pentru Saffron Gold (galben)
 // GameState.addPoints(434999);
 // GameTheme.syncLevel(GameState.level);
 
 // runApp(const CookLogicApp());
 //}
 
-/// The root widget for the CookLogic application
+/// Widget-ul rădăcină pentru aplicația CookLogic
 class CookLogicApp extends StatefulWidget {
   const CookLogicApp({super.key});
 
@@ -87,7 +90,7 @@ class _CookLogicAppState extends State<CookLogicApp> with LocalizationRefreshMix
     super.dispose();
   }
 
-  /// Updates the active rank palette and rebuilds the whole app
+  /// Actualizează paleta rangului activ și reconstruiește întreaga aplicație
   void _onLevelChanged() {
     GameTheme.syncLevel(GameState.level);
     if (mounted) setState(() {});
@@ -124,8 +127,8 @@ class _CookLogicAppState extends State<CookLogicApp> with LocalizationRefreshMix
   }
 }
 
-/// Main page that manages the state of selected ingredients
-/// and coordinates between the ingredients and recipes screens
+/// Pagina principală care gestionează starea ingredientelor selectate
+/// și coordonează între ecranele de ingrediente și rețete
 class IngredientsPage extends StatefulWidget {
   const IngredientsPage({super.key});
 
@@ -137,16 +140,16 @@ class IngredientsPage extends StatefulWidget {
 /// Clasa _IngredientsPageState encapsulează datele sau comportamentul asociate acestei entități.
 class _IngredientsPageState extends State<IngredientsPage>
     with LocalizationRefreshMixin<IngredientsPage> {
-  // State for selected ingredient IDs
+  // Starea ID-urilor ingredientelor selectate
   List<String> _selectedIngredientIds = [];
 
-  // Current screen index (0 = ingredients, 1 = recipes)
+  // Indicele ecranului curent (0 = ingrediente, 1 = rețete)
   int _currentIndex = 0;
 
   // Ingredientul ales din frigider pentru modul „gătește cu acesta”
   String? _useItUpIngredientId;
 
-  // Ensures the route-argument tab index is applied only once
+  // Asigură aplicarea o singură dată a indexului de tab din argumentul rutei
   bool _initialTabApplied = false;
 
   @override
@@ -157,11 +160,12 @@ class _IngredientsPageState extends State<IngredientsPage>
     _loadStartupData();
   }
 
-  /// Restores contributed recipes and ingredients, then loads the
-  /// logged-in user's saved game progress so both survive an app restart
+  /// Restaurează rețetele și ingredientele contribuite, apoi încarcă
+  /// progresul salvat al jocului pentru utilizatorul autentificat, pentru ca
+  /// ambele să supraviețuiască unei reporniri a aplicației
   Future<void> _loadStartupData() async {
-    // Put saved contributions back into SampleData before the recipe and
-    // ingredient lists are read by the UI
+    // Readuce contribuțiile salvate în SampleData, înainte ca listele de
+    // rețete și ingrediente să fie citite de interfață
     final savedIngredients = await RecipeStorage.loadIngredients();
     for (final ingredient in savedIngredients) {
       SampleData.restoreIngredient(ingredient);
@@ -188,8 +192,8 @@ class _IngredientsPageState extends State<IngredientsPage>
     super.didChangeDependencies();
     if (!_initialTabApplied) {
       _initialTabApplied = true;
-      // Optional int argument = tab to start on (used when reopening the
-      // main screens from the profile screen after login)
+      // Argument int opțional = tab-ul de la care se pornește (folosit la
+      // redeschiderea ecranelor principale din ecranul de profil, după autentificare)
       final arg = ModalRoute.of(context)?.settings.arguments;
       if (arg is int && arg == 1) {
         _currentIndex = arg;
@@ -217,7 +221,7 @@ class _IngredientsPageState extends State<IngredientsPage>
             padding: EdgeInsets.only(right: 8),
             child: LanguageSelector(),
           ),
-          // Add profile button
+          // Adaugă butonul de profil
           IconButton(
             icon: const Icon(Icons.person),
             onPressed: () => _navigateToLogin(context),
@@ -227,15 +231,15 @@ class _IngredientsPageState extends State<IngredientsPage>
       ),
       body: Column(
         children: [
-          // Game header
+          // Antetul jocului
           GameHeader(selectedIngredientCount: _selectedIngredientIds.length),
 
-          // Main content
+          // Conținutul principal
           Expanded(
             child: IndexedStack(
               index: _currentIndex,
               children: [
-                // Ingredients screen
+                // Ecranul de ingrediente
                 IngredientsScreen(
                   selectedIngredientIds: _selectedIngredientIds,
                   isActive: _currentIndex == 0,
@@ -251,7 +255,7 @@ class _IngredientsPageState extends State<IngredientsPage>
                     });
                   },
                 ),
-                // Recipes screen
+                // Ecranul de rețete
                 RecipesScreen(
                   selectedIngredientIds: _selectedIngredientIds,
                   isActive: _currentIndex == 1,
@@ -288,7 +292,7 @@ class _IngredientsPageState extends State<IngredientsPage>
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) {
-          // Don't allow switching to recipes if no ingredients selected
+          // Nu permite comutarea la rețete dacă nu e selectat niciun ingredient
           if (index == 1 && _selectedIngredientIds.isEmpty) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -319,7 +323,7 @@ class _IngredientsPageState extends State<IngredientsPage>
     );
   }
 
-  /// Navigates to login screen, then to profile if user exists
+  /// Navighează la ecranul de autentificare, apoi la profil dacă utilizatorul există
   Future<void> _navigateToLogin(BuildContext context) async {
     final user = await UserStorage.loadCurrentUser();
 
@@ -335,7 +339,7 @@ class _IngredientsPageState extends State<IngredientsPage>
       '/profile',
       arguments: user,
     );
-    // Returning with `true` means "back to recipes", still logged in
+    // Întoarcerea cu `true` înseamnă „înapoi la rețete", utilizatorul rămânând autentificat
     if (result == true && mounted) {
       setState(() {
         _currentIndex = 1;

@@ -135,6 +135,7 @@ class VisualFridge extends StatelessWidget {
   }
 
   @override
+  /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     // Se reconstruiește la echiparea unui cosmetic, ca skinul și stilul de
     // magnet să se vadă imediat după cumpărare

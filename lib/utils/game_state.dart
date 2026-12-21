@@ -8,16 +8,18 @@ import '../data/sample_data.dart';
 import '../theme/game_theme.dart';
 import 'game_feedback.dart';
 
-/// Game state manager for CookLogic
+/// Gestionarea stării jocului pentru CookLogic
 ///
-/// Tracks points, level, achievements, and provides game-like rewards.
-/// Progress is persisted to SharedPreferences per logged-in user, so each
-/// username keeps its own XP, level and badges.
+/// Urmărește punctele, nivelul și realizările și oferă recompense asemănătoare
+/// jocurilor.
+/// Progresul este persistat în SharedPreferences, pe fiecare utilizator
+/// autentificat, astfel încât fiecare nume de utilizator își păstrează propriile
+/// XP, nivel și insigne.
 class GameState {
-  /// XP multiplier when using substitutions (75% of normal XP)
+  /// Multiplicatorul de XP la folosirea substituenților (75% din XP-ul normal)
   static const double substitutionXpMultiplier = 0.75;
 
-  /// SharedPreferences key prefix for per-user game progress
+  /// Prefixul cheii SharedPreferences pentru progresul fiecărui utilizator
   static const String _progressKeyPrefix = 'game_progress_';
 
   static int _points = 0;
@@ -56,10 +58,10 @@ class GameState {
   /// Cel mai lung șir de zile consecutive (persistat)
   static int _bestStreak = 0;
 
-  /// The user whose progress is currently loaded (null = no save target)
+  /// Utilizatorul al cărui progres este încărcat momentan (null = fără țintă de salvare)
   static String? _currentUserId;
 
-  /// Notifies listeners whenever the level changes (load, reset, level-up)
+  /// Notifică ascultătorii de fiecare dată când se schimbă nivelul (încărcare, resetare, urcare de nivel)
   static final ValueNotifier<int> levelNotifier = ValueNotifier<int>(1);
 
   /// Notifică ascultătorii când soldul de monede se schimbă
@@ -71,7 +73,7 @@ class GameState {
   /// Notifică ascultătorii când setarea de sunet se schimbă
   static final ValueNotifier<bool> soundNotifier = ValueNotifier<bool>(true);
 
-  // Achievement definitions
+  // Definițiile realizărilor
   static final Map<String, Achievement> achievements = {
     'first_recipe': Achievement(
       id: 'first_recipe',
@@ -131,7 +133,7 @@ class GameState {
     ),
   };
 
-  /// Reset game state (for testing)
+  /// Resetează starea jocului (pentru teste)
   static void reset() {
     _points = 0;
     _level = 1;
@@ -166,10 +168,10 @@ class GameState {
     cosmeticsNotifier.value++;
   }
 
-  /// Loads the saved progress for [userId], replacing everything in memory.
+  /// Încarcă progresul salvat pentru [userId], înlocuind totul în memorie.
   ///
-  /// If the user has no saved progress yet, the state starts fresh
-  /// (0 points, level 1, no achievements).
+  /// Dacă utilizatorul nu are încă progres salvat, starea pornește de la zero
+  /// (0 puncte, nivel 1, nicio realizare deblocată).
   static Future<void> loadProgress(String userId) async {
     final prefs = await SharedPreferences.getInstance();
     final json = prefs.getString('$_progressKeyPrefix$userId');
@@ -222,9 +224,9 @@ class GameState {
     GameFeedback.soundEnabled = _soundEnabled;
   }
 
-  /// Saves the current progress under the loaded user's ID.
+  /// Salvează progresul curent sub ID-ul utilizatorului încărcat.
   ///
-  /// Does nothing when no user progress is loaded.
+  /// Nu face nimic atunci când nu este încărcat niciun progres de utilizator.
   static Future<void> saveProgress() async {
     if (_currentUserId == null) return;
     final prefs = await SharedPreferences.getInstance();
@@ -251,12 +253,12 @@ class GameState {
     );
   }
 
-  /// Fire-and-forget save after every state mutation
+  /// Salvare fără a aștepta rezultatul, după fiecare modificare a stării
   static void _scheduleSave() {
     unawaited(saveProgress());
   }
 
-  /// Get current points
+  /// Punctele curente
   static int get points => _points;
 
   /// Soldul curent de monede
@@ -413,37 +415,37 @@ class GameState {
     ),
   ];
 
-  /// Get current level
+  /// Nivelul curent
   static int get level => _level;
 
-  /// Get XP needed for next level (1000 * level)
+  /// XP necesar pentru nivelul următor (1000 * nivel)
   static int get xpForNextLevel => 1000 * _level;
 
-  /// Get XP progress towards next level (0.0 to 1.0)
+  /// Progresul XP către nivelul următor (de la 0.0 la 1.0)
   static double get xpProgress => (_points % xpForNextLevel) / xpForNextLevel;
 
-  /// Get all unlocked achievements
+  /// Toate realizările deblocate
   static List<Achievement> get unlockedAchievements =>
       _unlockedAchievements.map((id) => achievements[id]!).toList();
 
-  /// Get all locked achievements
+  /// Toate realizările blocate
   static List<Achievement> get lockedAchievements =>
       achievements.values.where((a) => !_unlockedAchievements.contains(a.id)).toList();
 
-  /// Check for ingredient hunter achievement
+  /// Verifică realizarea „Ingredient Hunter”
   static void checkIngredientCount(int count) {
     if (!_unlockedAchievements.contains('ten_ingredients') && count >= 10) {
       _unlockAchievement('ten_ingredients');
     }
   }
 
-  /// Add points and potentially level up
+  /// Adaugă puncte și, posibil, urcă un nivel
   static void addPoints(int points) {
     final levelBefore = _level;
     final rankBefore = GameTheme.paletteFor(_level).name;
     _points += points;
 
-    // Check for level up
+    // Verifică urcarea de nivel
     while (_points >= xpForNextLevel) {
       _points -= xpForNextLevel;
       _level++;
@@ -514,15 +516,15 @@ class GameState {
     return '${date.year.toString().padLeft(4, '0')}-$month-$day';
   }
 
-  /// Check if a recipe has been completed before
+  /// Verifică dacă o rețetă a fost finalizată anterior
   static bool isRecipeCompleted(String recipeId) {
     return _completedRecipes.contains(recipeId);
   }
 
-  /// Get completed recipes count
+  /// Numărul de rețete finalizate
   static int get completedRecipesCount => _completedRecipes.length;
 
-  /// Mark a recipe as completed and award points
+  /// Marchează o rețetă ca finalizată și îi acordă puncte
   static void completeRecipe({
     required String recipeId,
     required double difficulty,
@@ -532,28 +534,28 @@ class GameState {
     required bool isPerfectMatch,
     bool usedSubstitutions = false,
   }) {
-    // Only award points once per recipe
+    // Acordă puncte o singură dată pentru fiecare rețetă
     if (_completedRecipes.contains(recipeId)) {
       return;
     }
 
     _completedRecipes.add(recipeId);
 
-    // Base points for completing a recipe
+    // Puncte de bază pentru finalizarea unei rețete
     int points = 50;
 
-    // Bonus points based on difficulty
+    // Puncte bonus în funcție de dificultate
     points += (difficulty * 20).toInt();
 
-    // Bonus points for more ingredients
+    // Puncte bonus pentru mai multe ingrediente
     points += ingredientCount * 5;
 
-    // Bonus points for quick recipes
+    // Puncte bonus pentru rețete rapide
     if (prepTimeMinutes <= 15) {
       points += 10;
     }
 
-    // Apply substitution penalty if used
+    // Aplică penalizarea de substituție, dacă a fost folosită
     if (usedSubstitutions) {
       points = (points * substitutionXpMultiplier).round();
     }
@@ -561,7 +563,7 @@ class GameState {
     addPoints(points);
     addCoins(coinsPerRecipeCompleted);
 
-    // Check for achievements
+    // Verifică realizările
     _checkAchievements(
       recipeId: recipeId,
       category: category,
@@ -571,7 +573,7 @@ class GameState {
     );
   }
 
-  /// Check for achievements based on the recipe found
+  /// Verifică realizările în funcție de rețeta găsită
   static void _checkAchievements({
     required String recipeId,
     required String category,
@@ -579,22 +581,22 @@ class GameState {
     required double difficulty,
     required bool isPerfectMatch,
   }) {
-    // First recipe achievement
+    // Realizarea pentru prima rețetă
     if (!_unlockedAchievements.contains('first_recipe')) {
       _unlockAchievement('first_recipe');
     }
 
-    // Perfect match achievement
+    // Realizarea pentru potrivire perfectă
     if (isPerfectMatch && !_unlockedAchievements.contains('perfect_match')) {
       _unlockAchievement('perfect_match');
     }
 
-    // Five recipes achievement
+    // Realizarea pentru cinci rețete
     if (!_unlockedAchievements.contains('five_recipes') && _completedRecipes.length >= 5) {
       _unlockAchievement('five_recipes');
     }
 
-    // Breakfast master achievement
+    // Realizarea pentru maestrul micului dejun
     if (!_unlockedAchievements.contains('breakfast_master')) {
       final breakfastCount = _completedRecipes
           .where((id) => _getRecipeCategory(id) == 'breakfast')
@@ -604,7 +606,7 @@ class GameState {
       }
     }
 
-    // Quick cook achievement
+    // Realizarea pentru gătit rapid
     if (!_unlockedAchievements.contains('quick_cook')) {
       final quickCount = _completedRecipes.where((id) => _getRecipePrepTime(id) <= 30).length;
       if (quickCount >= 5) {
@@ -612,25 +614,25 @@ class GameState {
       }
     }
 
-    // Advanced chef achievement
+    // Realizarea pentru bucătar avansat
     if (!_unlockedAchievements.contains('advanced_chef') && difficulty >= 4.0) {
       _unlockAchievement('advanced_chef');
     }
   }
 
-  /// Helper to get recipe category
+  /// Metodă auxiliară pentru categoria rețetei
   static String _getRecipeCategory(String recipeId) {
     final recipe = SampleData.findRecipeById(recipeId);
     return recipe?.category ?? 'other';
   }
 
-  /// Helper to get recipe prep time
+  /// Metodă auxiliară pentru timpul de pregătire al rețetei
   static int _getRecipePrepTime(String recipeId) {
     final recipe = SampleData.findRecipeById(recipeId);
     return recipe?.prepTimeMinutes ?? 30;
   }
 
-  /// Unlock an achievement
+  /// Deblochează o realizare
   static void _unlockAchievement(String achievementId) {
     if (!_unlockedAchievements.contains(achievementId)) {
       _unlockedAchievements.add(achievementId);
@@ -671,7 +673,7 @@ class ShopItem {
   });
 }
 
-/// Achievement model
+/// Modelul unei realizări
 class Achievement {
   final String id;
   final String name;

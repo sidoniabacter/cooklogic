@@ -3,8 +3,9 @@ import '../models/recipe.dart';
 import 'app_localization.dart';
 import 'content_localization.dart';
 
-/// Returns recipe instructions localized for display with the selected
-/// substitutes applied. Canonical recipe data is never modified.
+/// Întoarce instrucțiunile rețetei localizate pentru afișare, cu
+/// substituenții selecționați aplicați. Datele canonice ale rețetei nu sunt
+/// niciodată modificate.
 String localizedRecipeInstructions(
   Recipe recipe,
   Set<String> selectedSubstitutes,
@@ -53,7 +54,8 @@ String localizedRecipeInstructions(
       );
       replaced = true;
     } else if (instructions.contains(entry.key)) {
-      // Replace source terms while no translated dictionary match is available.
+      // Înlocuiește termenii sursă atât timp cât nu există o potrivire
+      // într-un dicționar tradus.
       instructions = instructions.replaceAll(entry.key, entry.value);
       replaced = true;
     }
@@ -69,6 +71,8 @@ String localizedRecipeInstructions(
   return instructions;
 }
 
+/// Aplică direct pe [instructions] (textul canonic în engleză) fiecare
+/// înlocuire din [replacements].
 String _applyEnglishReplacements(
   String instructions,
   Map<String, String> replacements,

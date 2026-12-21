@@ -14,9 +14,9 @@ import '../widgets/arrow_key_scrolling.dart';
 import 'add_recipe_screen.dart';
 import 'recipe_detail_screen.dart';
 
-/// Profile screen showing user's contributed recipes
+/// Ecranul de profil care afișează rețetele contribuite de utilizator
 ///
-/// Displays all recipes added by the current user
+/// Afișează toate rețetele adăugate de utilizatorul curent
 class ProfileScreen extends StatefulWidget {
   final User user;
 
@@ -33,7 +33,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   late User _currentUser;
   List<Recipe> _favoriteRecipes = [];
 
-  // Scroll controller so the arrow keys can move the content list
+  // Controller de derulare pentru navigarea conținutului cu tastele săgeată
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -66,7 +66,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     super.dispose();
   }
 
-  /// Loads the user's favorited recipes from their saved favorites list
+  /// Încarcă rețetele favoritare ale utilizatorului din lista de favorite salvată
   Future<void> _loadFavorites() async {
     final favoriteIds = await FavoritesStorage.getFavorites(_currentUser.id);
     if (!mounted) return;
@@ -81,7 +81,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   @override
   /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
-    // Get user's recipes
+    // Obține rețetele utilizatorului
     final userRecipes = SampleData.recipes
         .where((recipe) => _currentUser.recipeIds.contains(recipe.id))
         .toList();
@@ -110,10 +110,10 @@ class _ProfileScreenState extends State<ProfileScreen>
         ),
         body: Column(
           children: [
-            // Profile header
+            // Antetul profilului
             _buildProfileHeader(userRecipes.length),
 
-            // Recipes and favorites list
+            // Lista de rețete și favorite
             Expanded(
               child: userRecipes.isEmpty && _favoriteRecipes.isEmpty
                   ? _buildEmptyState()
@@ -131,7 +131,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  /// Builds the profile header with user info
+  /// Construiește antetul profilului cu informațiile utilizatorului
   Widget _buildProfileHeader(int recipeCount) {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -171,7 +171,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  /// Builds the empty state when user has no recipes
+  /// Construiește starea goală când utilizatorul nu are rețete
   Widget _buildEmptyState() {
     return Center(
       child: Column(
@@ -200,7 +200,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  /// Builds the combined list of the user's recipes and favorites
+  /// Construiește lista combinată de rețete și favorite ale utilizatorului
   Widget _buildContent(List<Recipe> userRecipes) {
     return ListView(
       controller: _scrollController,
@@ -235,7 +235,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  /// Builds a section heading with an item count
+  /// Construiește un titlu de secțiune cu numărul de elemente
   Widget _buildSectionHeader(String title, int count) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -246,7 +246,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  /// Builds a compact card for a favorited recipe
+  /// Construiește un card compact pentru o rețetă favorită
   Widget _buildFavoriteCard(Recipe recipe) {
     return Card(
       elevation: 3,
@@ -284,7 +284,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  /// Builds a card for a user's recipe
+  /// Construiește un card pentru o rețetă a utilizatorului
   Widget _buildRecipeCard(Recipe recipe) {
     return Card(
       elevation: 3,
@@ -373,7 +373,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  /// Builds an information chip
+  /// Construiește un chip informativ
   Widget _buildInfoChip(IconData icon, String label) {
     return Chip(
       avatar: Icon(icon, size: 16, color: GameTheme.orange500),
@@ -383,9 +383,9 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  /// Navigates to add recipe screen
+  /// Navighează la ecranul de adăugare a unei rețete
   Future<void> _navigateToAddRecipe() async {
-    // Hard cap: a user can contribute at most 5 recipes
+    // Limită strictă: un utilizator poate contribui cu cel mult 5 rețete
     if (_currentUser.recipeIds.length >= 5) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -408,22 +408,22 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
 
     if (newRecipe != null) {
-      // Add recipe ID to user
+      // Adaugă ID-ul rețetei la utilizator
       _currentUser = _currentUser.copyWith(
         recipeIds: [..._currentUser.recipeIds, newRecipe.id],
       );
 
-      // Save updated user
+      // Salvează utilizatorul actualizat
       await UserStorage.loginUser(_currentUser);
 
       if (mounted) {
-        setState(() {}); // Refresh the screen
+        setState(() {}); // Reîmprospătează ecranul
       }
     }
   }
 
-  /// Navigates to recipe detail screen, refreshing favorites on return
-  /// (the user can add or remove the favorite there)
+  /// Navighează la ecranul de detalii al rețetei, reîncărcând favoritele la
+  /// întoarcere (utilizatorul poate adăuga sau șterge un favorit acolo)
   Future<void> _navigateToRecipeDetail(Recipe recipe) async {
     await Navigator.push(
       context,
@@ -439,14 +439,14 @@ class _ProfileScreenState extends State<ProfileScreen>
     await _loadFavorites();
   }
 
-  /// Navigates back to the recipes tab, staying logged in
+  /// Revine la fila de rețete, rămânând autentificat
   void _backToRecipes() {
     if (Navigator.of(context).canPop()) {
-      // Normal flow: the main screens are underneath, pop back to them
+      // Flux normal: ecranele principale sunt dedesubt, dă pop până la ele
       Navigator.pop(context, true);
     } else {
-      // Opened straight after login: nothing is underneath, so rebuild
-      // the main screens directly on the recipes tab
+      // Deschis direct după autentificare: nu este nimic dedesubt, așa că
+      // reconstruiește ecranele principale direct pe fila de rețete
       Navigator.pushNamedAndRemoveUntil(
         context,
         '/ingredients',
@@ -456,11 +456,11 @@ class _ProfileScreenState extends State<ProfileScreen>
     }
   }
 
-  /// Removes a recipe from the user's profile only
+  /// Șterge o rețetă doar din profilul utilizatorului
   ///
-  /// The recipe itself stays in the global recipe list, so it still appears
-  /// on the recipes screen, and its ingredients stay untouched; only the
-  /// user's reference to it is removed, freeing a contribution slot
+  /// Rețeta în sine rămâne în lista globală de rețete, deci apare în continuare
+  /// pe ecranul de rețete, iar ingredientele ei rămân neatinse; se elimină doar
+  /// referința utilizatorului, eliberând un loc de contribuție
   Future<void> _deleteRecipe(Recipe recipe) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -492,12 +492,12 @@ class _ProfileScreenState extends State<ProfileScreen>
       );
       await UserStorage.loginUser(_currentUser);
       if (mounted) {
-        setState(() {}); // Refresh the screen
+        setState(() {}); // Reîmprospătează ecranul
       }
     }
   }
 
-  /// Logs out the user
+  /// Deautentifică utilizatorul
   Future<void> _logout() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -519,7 +519,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
 
     if (confirmed == true) {
-      // Clear current user and navigate back to login
+      // Șterge utilizatorul curent și revino la autentificare
       await UserStorage.clearCurrentUser();
       if (mounted) {
         Navigator.pop(context);

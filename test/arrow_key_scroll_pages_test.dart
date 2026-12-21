@@ -14,16 +14,17 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  // Wide enough that the test-font banners fit, tall enough that the
-  // content overflows and can scroll.
+  // Destul de lată pentru ca bannerele cu fontul de test să încapă, destul
+  // de înaltă pentru ca conținutul să depășească și să poată fi derulat.
   const surface = Size(700, 900);
 
-  // Short enough that the login and add-recipe forms overflow and can
-  // actually scroll (at full height both fit and there is nothing to move).
+  // Destul de mică pentru ca formularele de login și adăugare rețetă să
+  // depășească și să poată fi derulate efectiv (la înălțimea întreagă ambele
+  // încap și nu este nimic de mutat).
   const formSurface = Size(700, 480);
 
-  // With no ingredients the 50% match threshold hides every recipe and the
-  // list has nothing to scroll, so the tests select everything.
+  // Fără ingrediente, pragul de potrivire de 50% ascunde toate rețetele și
+  // lista nu are ce să deruleze, așa că testele selectează totul.
   final allIngredientIds = SampleData.ingredients.map((i) => i.id).toList();
 
   testWidgets('recipes screen: arrow down scrolls the recipe list', (
@@ -40,8 +41,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // The screen's own list scrollable: vertical and controller-attached
-    // (dropdowns and the search field have their own scrollables too).
+    // Derulantul listei ecranului: vertical și atașat la un controller
+    // (dropdown-urile și câmpul de căutare au și ele derulante proprii).
     final scrollable = find.byWidgetPredicate(
       (widget) => widget is Scrollable && widget.axis == Axis.vertical && widget.controller != null,
     );
@@ -75,7 +76,7 @@ void main() {
     );
     final controller = tester.widget<Scrollable>(scrollable.first).controller!;
 
-    // Scroll first so a later no-op is actually detectable.
+    // Derulează întâi, pentru ca o operațiune fără efect să poată fi detectată.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
     final beforeTyping = controller.offset;
@@ -161,16 +162,17 @@ void main() {
     );
     final controller = tester.widget<Scrollable>(scrollable.first).controller!;
 
-    // Scroll first so a later no-op is actually detectable.
+    // Derulează întâi, pentru ca o operațiune fără efect să poată fi detectată.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
     expect(controller.offset, greaterThan(0));
 
-    // Tap the title field: the cursor is in a text field now, so the
-    // arrows belong to it and must not scroll the form. The form was
-    // scrolled down first, so the field is brought back into view before
-    // the tap; the tap itself may re-scroll the form to reveal the field,
-    // so the baseline is taken after the tap, not before it.
+    // Atinge câmpul de titlu: cursorul este acum într-un câmp de text, așa
+    // că săgețile îi aparțin și nu trebuie să deruleze formularul. Formularul
+    // a fost derulat mai întâi în jos, așa că câmpul este adus înapoi în
+    // vizibilitate înainte de atingere; atingerea însăși poate derula din
+    // nou formularul pentru a arăta câmpul, așa că linia de referință este
+    // luată după atingere, nu înainte.
     await tester.ensureVisible(find.byType(TextField).first);
     await tester.pumpAndSettle();
     await tester.tap(find.byType(TextField).first);
@@ -222,8 +224,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.offset, greaterThan(0));
 
-    // The tap itself may re-scroll the form to reveal the field, so the
-    // baseline is taken after the tap, not before it.
+    // Atingerea însăși poate derula din nou formularul pentru a arăta
+    // câmpul, așa că linia de referință este luată după atingere, nu înainte.
     await tester.tap(find.byType(TextField).first);
     await tester.pumpAndSettle();
     final beforeTyping = controller.offset;

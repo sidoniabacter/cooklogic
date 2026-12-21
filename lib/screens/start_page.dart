@@ -8,8 +8,8 @@ import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
 import '../widgets/language_selector.dart';
 
-/// Start page for CookLogic - an app that creates recipes from available ingredients
-/// This version has a game-like theme!
+/// Pagina de start pentru CookLogic - o aplicație care creează rețete din ingredientele disponibile
+/// Această versiune are o temă de joc!
 class StartPage extends StatefulWidget {
   const StartPage({super.key});
 
@@ -21,7 +21,7 @@ class StartPage extends StatefulWidget {
 /// Clasa _StartPageState encapsulează datele sau comportamentul asociate acestei entități.
 class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>,
     LocalizationRefreshMixin<StartPage> {
-  // Scroll controller so the arrow keys can move the page content
+  // Controller de derulare pentru navigarea conținutului paginii cu săgețile
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -85,13 +85,13 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Game logo
+                  // Logo-ul jocului
                   StaggeredEntrance(
                     index: 0,
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        // Outer ring
+                        // Inel exterior
                         Container(
                           width: 150,
                           height: 150,
@@ -112,7 +112,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                             ],
                           ),
                         ),
-                        // Inner icon
+                        // Icona interioară
                         Container(
                           width: 120,
                           height: 120,
@@ -134,7 +134,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
 
                   const SizedBox(height: 32),
 
-                  // Title with game effect
+                  // Titlu cu efect de joc
                   StaggeredEntrance(
                     index: 1,
                     child: Text(
@@ -222,7 +222,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
 
                   const SizedBox(height: 16),
 
-                  // Subtitle
+                  // Subtitlu
                   StaggeredEntrance(
                     index: 2,
                     child: Text(
@@ -238,7 +238,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
 
                   const SizedBox(height: 24),
 
-                  // Description
+                  // Descriere
                   StaggeredEntrance(
                     index: 3,
                     child: Container(
@@ -270,7 +270,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
 
                   const SizedBox(height: 40),
 
-                  // Features list
+                  // Lista de funcționalități
                   StaggeredEntrance(
                     index: 4,
                     child: Row(
@@ -309,7 +309,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
 
                   const SizedBox(height: 40),
 
-                  // Get Started button with game effect
+                  // Butonul „Joacă acum" cu efect de joc
                   StaggeredEntrance(
                     index: 6,
                     child: PressableScale(
@@ -341,7 +341,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                             ),
                           ),
                           onPressed: () {
-                            // Navigate to the main ingredients page
+                            // Navighează la pagina principală de ingrediente
                             Navigator.pushNamed(context, '/ingredients');
                           },
                           style: ElevatedButton.styleFrom(
@@ -358,7 +358,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
 
                   const SizedBox(height: 24),
 
-                  // Decorative elements
+                  // Elemente decorative
                   StaggeredEntrance(
                     index: 7,
                     child: Row(
@@ -385,7 +385,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
   }
 }
 
-/// Feature chip widget
+/// Widget de chip pentru o funcționalitate
 class FeatureChip extends StatelessWidget {
   final String text;
   final IconData icon;

@@ -1,20 +1,22 @@
 import '../models/recipe.dart';
 
-/// Utility class for matching recipes based on available ingredients
+/// Clasă utilitară pentru potrivirea rețetelor în funcție de ingredientele
+/// disponibile
 ///
-/// This class provides methods to find recipes that can be made with
-/// the ingredients a user has available.
+/// Clasa oferă metode pentru găsirea rețetelor care pot fi preparate cu
+/// ingredientele pe care le are la dispoziție utilizatorul.
 class RecipeMatcher {
-  /// Calculates the match percentage for every recipe in one pass
+  /// Calculează procentajul de potrivire pentru fiecare rețetă într-o singură trecere
   ///
-  /// Converts [userIngredientIds] to a Set once and computes each recipe's
-  /// match percentage from it, so callers can filter, sort, and display
-  /// scores without recalculating them per use.
+  /// Convertește [userIngredientIds] într-un Set o singură dată și calculează
+  /// procentajul de potrivire al fiecărei rețete plecând de la el, astfel încât
+  /// apelanții pot filtra, sorta și afișa scorurile fără să le recalculeze la
+  /// fiecare utilizare.
   ///
-  /// [allRecipes] - Complete list of all available recipes
-  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [allRecipes] - Lista completă a tuturor rețetelor disponibile
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
   ///
-  /// Returns each recipe mapped to its match percentage (0.0 to 1.0)
+  /// Întoarce fiecare rețetă asociată cu procentajul de potrivire (0.0 până la 1.0)
   static Map<Recipe, double> calculateMatchPercentages({
     required List<Recipe> allRecipes,
     required List<String> userIngredientIds,
@@ -25,18 +27,18 @@ class RecipeMatcher {
     };
   }
 
-  /// Filters recipes whose score in [matchScores] meets [minMatchThreshold]
-  /// and sorts them by match percentage (descending)
+  /// Filtrează rețetele al căror scor din [matchScores] atinge [minMatchThreshold]
+  /// și le sortează după procentajul de potrivire (descrescător)
   ///
-  /// Companion to [calculateMatchPercentages]; equivalent to
-  /// [findMatchingRecipes] but reuses the precomputed scores instead of
-  /// recalculating them.
+  /// Complement al [calculateMatchPercentages]; echivalent cu
+  /// [findMatchingRecipes], dar reutilizează scorurile precalculat în loc să
+  /// le recalculeze.
   ///
-  /// [matchScores] - Recipes mapped to their match percentage, as returned
-  /// by [calculateMatchPercentages]
-  /// [minMatchThreshold] - Minimum match percentage required (default: 0.5 = 50%)
+  /// [matchScores] - Rețete asociate cu procentajul de potrivire, așa cum sunt
+  /// întoarse de [calculateMatchPercentages]
+  /// [minMatchThreshold] - Procentajul minim de potrivire cerut (implicit: 0.5 = 50%)
   ///
-  /// Returns a list of matching recipes, sorted by match percentage (descending)
+  /// Întoarce o listă de rețete potrivite, sortate după procentajul de potrivire (descrescător)
   static List<Recipe> findMatchingRecipesFromScores(
     Map<Recipe, double> matchScores, {
     double minMatchThreshold = 0.5,
@@ -53,39 +55,39 @@ class RecipeMatcher {
     return matchingRecipes;
   }
 
-  /// Finds all recipes that match the user's ingredients
+  /// Găsește toate rețetele care corespund ingredientelor utilizatorului
   ///
-  /// [allRecipes] - Complete list of all available recipes
-  /// [userIngredientIds] - List of ingredient IDs that the user has
-  /// [minMatchThreshold] - Minimum match percentage required (default: 0.5 = 50%)
+  /// [allRecipes] - Lista completă a tuturor rețetelor disponibile
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
+  /// [minMatchThreshold] - Procentajul minim de potrivire cerut (implicit: 0.5 = 50%)
   ///
-  /// Returns a list of matching recipes, sorted by match percentage (descending)
+  /// Întoarce o listă de rețete potrivite, sortate după procentajul de potrivire (descrescător)
   static List<Recipe> findMatchingRecipes({
     required List<Recipe> allRecipes,
     required List<String> userIngredientIds,
     double minMatchThreshold = 0.5,
   }) {
-    // Filter recipes that meet the minimum threshold
+    // Filtrează rețetele care ating pragul minim
     final matchingRecipes = allRecipes.where((recipe) {
       return recipe.calculateMatchPercentage(userIngredientIds) >= minMatchThreshold;
     }).toList();
 
-    // Sort by match percentage (highest first)
+    // Sortează după procentajul de potrivire (cel mai mare întâi)
     matchingRecipes.sort((a, b) {
       final matchA = a.calculateMatchPercentage(userIngredientIds);
       final matchB = b.calculateMatchPercentage(userIngredientIds);
-      return matchB.compareTo(matchA); // Descending order
+      return matchB.compareTo(matchA); // Ordine descrescătoare
     });
 
     return matchingRecipes;
   }
 
-  /// Finds recipes with exact matches (100% match)
+  /// Găsește rețetele cu potrivire exactă (100%)
   ///
-  /// [allRecipes] - Complete list of all available recipes
-  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [allRecipes] - Lista completă a tuturor rețetelor disponibile
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
   ///
-  /// Returns a list of recipes where the user has ALL required ingredients
+  /// Întoarce o listă de rețete pentru care utilizatorul are TOATE ingredientele cerute
   static List<Recipe> findExactMatches({
     required List<Recipe> allRecipes,
     required List<String> userIngredientIds,
@@ -95,14 +97,14 @@ class RecipeMatcher {
     }).toList();
   }
 
-  /// Finds recipes that can be made with the user's ingredients
-  /// but may be missing some optional ingredients
+  /// Găsește rețetele care pot fi preparate cu ingredientele utilizatorului,
+  /// dar cărora le pot lipsi unele ingrediente opționale
   ///
-  /// [allRecipes] - Complete list of all available recipes
-  /// [userIngredientIds] - List of ingredient IDs that the user has
-  /// [minMatchThreshold] - Minimum match percentage (default: 0.7 = 70%)
+  /// [allRecipes] - Lista completă a tuturor rețetelor disponibile
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
+  /// [minMatchThreshold] - Procentajul minim de potrivire (implicit: 0.7 = 70%)
   ///
-  /// Returns a list of partial matches
+  /// Întoarce o listă de potriviri parțiale
   static List<Recipe> findPartialMatches({
     required List<Recipe> allRecipes,
     required List<String> userIngredientIds,
@@ -114,12 +116,13 @@ class RecipeMatcher {
     }).toList();
   }
 
-  /// Groups recipes by match percentage categories
+  /// Grupează rețetele după categoriile de procentaj de potrivire
   ///
-  /// [allRecipes] - Complete list of all available recipes
-  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [allRecipes] - Lista completă a tuturor rețetelor disponibile
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
   ///
-  /// Returns a map with keys as match percentage ranges and values as lists of recipes
+  /// Întoarce o hartă ale cărei chei sunt intervale de procentaj de potrivire
+  /// și ale cărei valori sunt liste de rețete
   static Map<String, List<Recipe>> groupByMatchQuality({
     required List<Recipe> allRecipes,
     required List<String> userIngredientIds,
@@ -158,13 +161,13 @@ class RecipeMatcher {
     };
   }
 
-  /// Finds the best matching recipe
+  /// Găsește cea mai bună rețetă potrivită
   ///
-  /// [allRecipes] - Complete list of all available recipes
-  /// [userIngredientIds] - List of ingredient IDs that the user has
-  /// [minMatchThreshold] - Minimum match percentage required
+  /// [allRecipes] - Lista completă a tuturor rețetelor disponibile
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
+  /// [minMatchThreshold] - Procentajul minim de potrivire cerut
   ///
-  /// Returns the recipe with the highest match percentage, or null if none match
+  /// Întoarce rețeta cu cel mai mare procentaj de potrivire, sau null dacă niciuna nu se potrivește
   static Recipe? findBestMatch({
     required List<Recipe> allRecipes,
     required List<String> userIngredientIds,
@@ -179,17 +182,17 @@ class RecipeMatcher {
     return matchingRecipes.isNotEmpty ? matchingRecipes.first : null;
   }
 
-  /// Calculates statistics about the matching from precomputed scores
+  /// Calculează statistici despre potrivire plecând de la scoruri precalculat
   ///
-  /// Companion to [calculateMatchPercentages]; equivalent to
-  /// [getMatchingStats] but derives all counts from [matchScores] instead
-  /// of re-running the matching and sorting passes.
+  /// Complement al [calculateMatchPercentages]; echivalent cu
+  /// [getMatchingStats], dar derivă toate valorile din [matchScores] în loc
+  /// să reia trecerile de potrivire și sortare.
   ///
-  /// [allRecipes] - Complete list of all available recipes
-  /// [matchScores] - Recipes mapped to their match percentage, as returned
-  /// by [calculateMatchPercentages]
+  /// [allRecipes] - Lista completă a tuturor rețetelor disponibile
+  /// [matchScores] - Rețete asociate cu procentajul de potrivire, așa cum sunt
+  /// întoarse de [calculateMatchPercentages]
   ///
-  /// Returns a map with matching statistics
+  /// Întoarce o hartă cu statistici de potrivire
   static Map<String, dynamic> getMatchingStatsFromScores({
     required List<Recipe> allRecipes,
     required Map<Recipe, double> matchScores,
@@ -221,12 +224,12 @@ class RecipeMatcher {
     };
   }
 
-  /// Calculates statistics about the matching
+  /// Calculează statistici despre potrivire
   ///
-  /// [allRecipes] - Complete list of all available recipes
-  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [allRecipes] - Lista completă a tuturor rețetelor disponibile
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
   ///
-  /// Returns a map with matching statistics
+  /// Întoarce o hartă cu statistici de potrivire
   static Map<String, dynamic> getMatchingStats({
     required List<Recipe> allRecipes,
     required List<String> userIngredientIds,
@@ -246,7 +249,7 @@ class RecipeMatcher {
     final exactMatchCount = exactMatches.length;
     final matchPercentage = totalRecipes > 0 ? totalMatches / totalRecipes : 0.0;
 
-    // Calculate average match percentage for all recipes
+    // Calculează procentajul mediu de potrivire pentru toate rețetele
     double totalMatchScore = 0.0;
     for (final recipe in allRecipes) {
       totalMatchScore += recipe.calculateMatchPercentage(userIngredientIds);
@@ -266,14 +269,14 @@ class RecipeMatcher {
     };
   }
 
-  /// Finds recipes that can be made with substitutions
+  /// Găsește rețetele care pot fi preparate cu substituenți
   ///
-  /// [allRecipes] - Complete list of all available recipes
-  /// [userIngredientIds] - List of ingredient IDs that the user has
-  /// [minMatchThreshold] - Minimum match percentage required (default: 0.0)
+  /// [allRecipes] - Lista completă a tuturor rețetelor disponibile
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
+  /// [minMatchThreshold] - Procentajul minim de potrivire cerut (implicit: 0.0)
   ///
-  /// Returns a list of recipes where ALL missing ingredients have substitutes,
-  /// sorted by match percentage (descending)
+  /// Întoarce o listă de rețete în care TOATE ingredientele lipsă au substituenți,
+  /// sortate după procentajul de potrivire (descrescător)
   static List<Recipe> findRecipesMakeableWithSubstitutions({
     required List<Recipe> allRecipes,
     required List<String> userIngredientIds,
@@ -285,7 +288,7 @@ class RecipeMatcher {
       return matchPercentage >= minMatchThreshold && canBeMadeWithSubs;
     }).toList();
 
-    // Sort by match percentage (highest first)
+    // Sortează după procentajul de potrivire (cel mai mare întâi)
     matchingRecipes.sort((a, b) {
       final matchA = a.calculateMatchPercentage(userIngredientIds);
       final matchB = b.calculateMatchPercentage(userIngredientIds);
@@ -295,12 +298,13 @@ class RecipeMatcher {
     return matchingRecipes;
   }
 
-  /// Groups recipes by substitution status
+  /// Grupează rețetele după starea substituenților
   ///
-  /// [allRecipes] - Complete list of all available recipes
-  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [allRecipes] - Lista completă a tuturor rețetelor disponibile
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
   ///
-  /// Returns a map with keys as status categories and values as lists of recipes
+  /// Întoarce o hartă ale cărei chei sunt categorii de stare
+  /// și ale cărei valori sunt liste de rețete
   static Map<String, List<Recipe>> groupBySubstitutionStatus({
     required List<Recipe> allRecipes,
     required List<String> userIngredientIds,
@@ -338,17 +342,18 @@ class RecipeMatcher {
     };
   }
 
-  /// Finds the best matching recipe including substitutions
+  /// Găsește cea mai bună rețetă potrivită, luând în calcul și substituenții
   ///
-  /// [allRecipes] - Complete list of all available recipes
-  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [allRecipes] - Lista completă a tuturor rețetelor disponibile
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
   ///
-  /// Returns the best matching recipe (considering substitutions), or null if none
+  /// Întoarce cea mai bună rețetă potrivită (luând în calcul substituenții),
+  /// sau null dacă nu există
   static Recipe? findBestMatchWithSubstitutions({
     required List<Recipe> allRecipes,
     required List<String> userIngredientIds,
   }) {
-    // First try perfect matches
+    // Încearcă mai întâi potrivirile perfecte
     final perfectMatches = findExactMatches(
       allRecipes: allRecipes,
       userIngredientIds: userIngredientIds,
@@ -357,7 +362,7 @@ class RecipeMatcher {
       return perfectMatches.first;
     }
 
-    // Then try makeable with substitutions
+    // Apoi încearcă varianta preparabilă cu substituenți
     final makeableWithSubs = findRecipesMakeableWithSubstitutions(
       allRecipes: allRecipes,
       userIngredientIds: userIngredientIds,
@@ -366,7 +371,7 @@ class RecipeMatcher {
       return makeableWithSubs.first;
     }
 
-    // Then try partial with substitutions
+    // Apoi încearcă varianta parțială cu substituenți
     final partialWithSubs = allRecipes.where((recipe) {
       final status = recipe.getSubstitutionStatus(userIngredientIds);
       return status['status'] == 'partial_with_substitutions';
@@ -375,7 +380,7 @@ class RecipeMatcher {
       return partialWithSubs.first;
     }
 
-    // Finally, return any match
+    // În final, întoarce orice potrivire
     final anyMatches = findMatchingRecipes(
       allRecipes: allRecipes,
       userIngredientIds: userIngredientIds,
@@ -384,12 +389,12 @@ class RecipeMatcher {
     return anyMatches.isNotEmpty ? anyMatches.first : null;
   }
 
-  /// Calculates statistics including substitution information
+  /// Calculează statistici care includ și informații despre substituenți
   ///
-  /// [allRecipes] - Complete list of all available recipes
-  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [allRecipes] - Lista completă a tuturor rețetelor disponibile
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
   ///
-  /// Returns a map with matching and substitution statistics
+  /// Întoarce o hartă cu statistici de potrivire și de substituenți
   static Map<String, dynamic> getMatchingStatsWithSubstitutions({
     required List<Recipe> allRecipes,
     required List<String> userIngredientIds,

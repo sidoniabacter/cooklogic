@@ -11,9 +11,9 @@ import '../utils/user_storage.dart';
 import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
 
-/// Simple login screen that only requires a username
+/// Ecran simplu de autentificare, care cere doar un nume de utilizator
 ///
-/// Creates a user profile if one doesn't exist
+/// Creează un profil de utilizator dacă acesta nu există
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -28,8 +28,8 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
 
-  // Scroll controller so the arrow keys can move the form when the
-  // username field does not hold the cursor
+  // Controler de scroll, pentru ca tastele săgeată să poată derula formularul
+  // când câmpul de nume de utilizator nu are cursorul
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -83,7 +83,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Icon
+                      // Iconiță
                       Icon(
                         Icons.person,
                         size: 80,
@@ -92,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
 
                       const SizedBox(height: 20),
 
-                      // Title
+                      // Titlu
                       Text(
                         tr('Welcome to CookLogic'),
                         style: TextStyle(
@@ -112,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
 
                       const SizedBox(height: 24),
 
-                      // Username field
+                      // Câmpul de nume de utilizator
                       TextFormField(
                         controller: _usernameController,
                         decoration: InputDecoration(
@@ -137,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
 
                       const SizedBox(height: 24),
 
-                      // Login button
+                      // Butonul de autentificare
                       SizedBox(
                         width: double.infinity,
                         height: 50,
@@ -170,37 +170,37 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
     );
   }
 
-  /// Handles login
+  /// Gestionează autentificarea
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
 
     final username = _usernameController.text.trim();
 
-    // Check if user already exists
+    // Verifică dacă utilizatorul există deja
     final existingUsers = await UserStorage.getAllUsers();
     final existingUser = existingUsers.where((user) => user.name == username).firstOrNull;
 
     User user;
     if (existingUser != null) {
-      // Use existing user
+      // Folosește utilizatorul existent
       user = existingUser;
     } else {
-      // Create new user
+      // Creează un utilizator nou
       user = User(
         id: const Uuid().v4(),
         name: username,
       );
     }
     await UserStorage.loginUser(user);
-    // Load this user's saved XP, level and achievements (fresh if new)
+    // Încarcă XP-ul, nivelul și realizările salvate ale utilizatorului (proaspete, dacă e nou)
     await GameState.loadProgress(user.id);
 
     if (mounted) {
-      // Navigate to profile screen
+      // Navighează la ecranul de profil
       Navigator.pushNamedAndRemoveUntil(
         context,
         '/profile',
-        (route) => false, // Remove all previous routes
+        (route) => false, // Șterge toate rutele anterioare
         arguments: user,
       );
     }

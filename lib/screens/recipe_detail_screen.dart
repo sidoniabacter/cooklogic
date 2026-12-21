@@ -16,11 +16,11 @@ import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
 import '../widgets/shopping_receipt.dart';
 
-/// Screen for displaying detailed information about a single recipe
+/// Ecran pentru afișarea informațiilor detaliate despre o singură rețetă
 ///
-/// This screen shows the recipe title, description, ingredients, instructions,
-/// and highlights which ingredients the user has vs. needs to get.
-/// This version has a game-like appearance.
+/// Ecranul arată titlul, descrierea, ingredientele și instrucțiunile rețetei,
+/// evidențiind care ingrediente are utilizatorul și care îi lipsesc.
+/// Această versiune are un aspect de joc.
 class RecipeDetailScreen extends StatefulWidget {
   final Recipe recipe;
   final List<String> userIngredientIds;
@@ -43,13 +43,13 @@ class RecipeDetailScreen extends StatefulWidget {
 class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     with ArrowKeyScrolling<RecipeDetailScreen>,
     LocalizationRefreshMixin<RecipeDetailScreen> {
-  // Scroll controller so the arrow keys can move the recipe content
+  // Controller de derulare pentru navigarea conținutului rețetei cu săgețile
   final ScrollController _scrollController = ScrollController();
 
-  // Track which substitutes the user has selected on this page
+  // Urmărește substituenții selectați de utilizator pe această pagină
   final Set<String> _selectedSubstitutes = {};
 
-  // Favorite state, loaded from the current user's saved favorites
+  // Starea de favorit, încărcată din favoritele salvate ale utilizatorului curent
   bool _isFavorite = false;
   String? _currentUserId;
   bool _favoriteLoaded = false;
@@ -92,7 +92,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     super.dispose();
   }
 
-  /// Loads whether the logged-in user has this recipe favorited
+  /// Încarcă dacă utilizatorul autentificat a marcat rețeta ca favorită
   Future<void> _loadFavoriteState() async {
     final user = await UserStorage.loadCurrentUser();
     if (!mounted) return;
@@ -113,7 +113,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     });
   }
 
-  /// Adds or removes the recipe from the current user's favorites
+  /// Adaugă sau elimină rețeta din favoritele utilizatorului curent
   Future<void> _toggleFavorite() async {
     GameFeedback.tap();
     final userId = _currentUserId;
@@ -147,7 +147,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     );
   }
 
-  // Get effective user ingredients (original + selected substitutes)
+  // Obține ingredientele efective ale utilizatorului (originale + substituenți selectați)
   List<String> get _effectiveUserIngredients {
     final result = List<String>.from(widget.userIngredientIds);
 
@@ -158,11 +158,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
   @override
   /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
-    // Calculate match percentage with current effective ingredients
+    // Calculează procentul de potrivire cu ingredientele efective curente
     final matchPercentage = widget.recipe.calculateMatchPercentage(_effectiveUserIngredients);
     final matchPercentageInt = (matchPercentage * 100).toInt();
 
-    // Get available and missing ingredients with current effective ingredients
+    // Obține ingredientele disponibile și lipsă cu ingredientele efective curente
     final availableIngredients = widget.recipe.getAvailableIngredients(
       _effectiveUserIngredients,
       SampleData.ingredients,
@@ -172,7 +172,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
       SampleData.ingredients,
     );
 
-    // Get all ingredients for this recipe with their status
+    // Obține toate ingredientele rețetei, cu starea fiecăruia
     final allRecipeIngredients = widget.recipe.requiredIngredientIds.map((id) {
       final ingredient = SampleData.findIngredientById(id);
       final hasIngredient = _effectiveUserIngredients.contains(id);
@@ -186,7 +186,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
-          // Bookmark button: saves/removes the recipe in the user's favorites
+          // Butonul de marcare: salvează/elimină rețeta din favoritele utilizatorului
           IconButton(
             icon: Container(
               padding: const EdgeInsets.all(8),
@@ -219,7 +219,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header with image and stats
+            // Antet cu imagine și statistici
             Container(
               padding: const EdgeInsets.only(
                 top: 80,
@@ -245,7 +245,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Recipe image placeholder
+                  // Loc rezervat pentru imaginea rețetei
                   Container(
                     width: double.infinity,
                     height: 180,
@@ -274,7 +274,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                   ),
 
                   const SizedBox(height: 20),
-                  // Recipe title and category
+                  // Titlul și categoria rețetei
                   Text(
                     trRecipeTitle(widget.recipe),
                     style: const TextStyle(
@@ -292,7 +292,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                   ),
 
                   const SizedBox(height: 8),
-                  // Category badge
+                  // Insignă de categorie
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -325,7 +325,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                   ),
 
                   const SizedBox(height: 16),
-                  // Stats row
+                  // Rând de statistici
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
@@ -381,13 +381,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
 
             const SizedBox(height: 16),
 
-            // Content card
+            // Card de conținut
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Description
+                  // Descriere
                   _buildSectionHeader(tr('📝 Description')),
 
                   const SizedBox(height: 8),
@@ -418,7 +418,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
 
                   const SizedBox(height: 20),
 
-                  // Ingredients section
+                  // Secțiunea de ingrediente
                   _buildSectionHeader(tr('🛒 Ingredients')),
 
                   const SizedBox(height: 8),
@@ -440,7 +440,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Summary
+                        // Rezumat
                         Row(
                           children: [
                             Container(
@@ -492,12 +492,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                         ),
 
                         const SizedBox(height: 12),
-                        // Ingredients list
+                        // Lista de ingrediente
                         ...allRecipeIngredients.map((item) {
                           final ingredient = item.ingredient;
                           final hasIngredient = item.hasIngredient;
 
-                          // Check if this ingredient was added as a substitute
+                          // Verifică dacă ingredientul a fost adăugat ca substitut
                           final isSubstitute = _selectedSubstitutes.contains(ingredient?.id);
                           final baseName = ingredient == null
                               ? tr('Unknown')
@@ -604,7 +604,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                     ),
                   ),
 
-                  // Missing ingredients section (if any)
+                  // Secțiunea de ingrediente lipsă (dacă există)
                   if (missingIngredients.isNotEmpty) ...[
                     const SizedBox(height: 20),
 
@@ -726,7 +726,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                                     setState(() {
                                                       if (selected) {
                                                         _selectedSubstitutes.add(sub.id);
-                                                        // Also notify parent if needed
+                                                        // Notifică și părintele, dacă e nevoie
                                                         if (widget.onIngredientAdded != null) {
                                                           widget.onIngredientAdded!(sub.id);
                                                         }
@@ -754,7 +754,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
 
                   const SizedBox(height: 20),
 
-                  // Instructions section
+                  // Secțiunea de instrucțiuni
                   _buildSectionHeader(tr('👨‍🍳 Instructions')),
 
                   const SizedBox(height: 8),
@@ -815,14 +815,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     );
   }
 
-  /// Gets modified instructions based on selected substitutes.
+  /// Obține instrucțiunile modificate în funcție de substituenții selectați.
   ///
-  /// Returns display instructions with the selected substitutes applied.
+  /// Întoarce instrucțiunile de afișare cu substituenții selectați aplicați.
   String _getModifiedInstructions() {
     return localizedRecipeInstructions(widget.recipe, _selectedSubstitutes);
   }
 
-  /// Builds a section header
+  /// Construiește un antet de secțiune
   Widget _buildSectionHeader(String text) {
     return Text(
       text,
@@ -834,7 +834,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     );
   }
 
-  /// Builds a stat item widget for the header
+  /// Construiește un widget de statistică pentru antet
   Widget _buildStatItem(
     BuildContext context,
     IconData icon,
@@ -865,7 +865,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     );
   }
 
-  /// Gets icon for category
+  /// Obține icoana pentru categorie
   IconData _getCategoryIcon(String category) {
     switch (category.toLowerCase()) {
       case 'breakfast':

@@ -14,10 +14,10 @@ import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
 import 'recipe_detail_screen.dart';
 
-/// Screen for displaying recipes that match the user's selected ingredients
+/// Ecran pentru afișarea rețetelor potrivite cu ingredientele selectate de utilizator
 ///
-/// This screen shows recipes sorted by match percentage, with filters and sorting options.
-/// This version has a game-like appearance.
+/// Ecranul arată rețetele sortate după procentul de potrivire, cu filtre și opțiuni de sortare.
+/// Această versiune are un aspect de joc.
 class RecipesScreen extends StatefulWidget {
   final List<String> selectedIngredientIds;
 
@@ -30,8 +30,8 @@ class RecipesScreen extends StatefulWidget {
   /// Apelat când utilizatorul șterge filtrul „gătește cu acesta”.
   final VoidCallback? onUseItUpCleared;
 
-  /// Whether this tab is the selected one. Screens in the IndexedStack stay
-  /// alive while hidden and must not react to arrow keys then.
+  /// Dacă această filă este cea selectată. Ecranele din IndexedStack rămân
+  /// active cât timp sunt ascunse și nu trebuie să reacționeze atunci la săgeți.
   final bool isActive;
 
   const RecipesScreen({
@@ -51,7 +51,7 @@ class RecipesScreen extends StatefulWidget {
 /// Clasa _RecipesScreenState encapsulează datele sau comportamentul asociate acestei entități.
 class _RecipesScreenState extends State<RecipesScreen>
     with ArrowKeyScrolling<RecipesScreen>, LocalizationRefreshMixin<RecipesScreen> {
-  double _minMatchThreshold = 0.5; // Default: show recipes with at least 50% match
+  double _minMatchThreshold = 0.5; // Implicit: afișează rețete cu potrivire de cel puțin 50%
   SortOption _sortOption = SortOption.bestMatch;
   String _searchQuery = '';
   final ScrollController _scrollController = ScrollController();
@@ -111,27 +111,27 @@ class _RecipesScreenState extends State<RecipesScreen>
   @override
   /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
-    // Calculate the match percentage for every recipe once per rebuild,
-    // then reuse the scores for filtering, sorting, stats, and the cards
+    // Calculează procentul de potrivire pentru fiecare rețetă o dată la fiecare
+    // reconstrucție, apoi reutilizează scorurile pentru filtrare, sortare, statistici și carduri
     final matchScores = RecipeMatcher.calculateMatchPercentages(
       allRecipes: SampleData.recipes,
       userIngredientIds: widget.selectedIngredientIds,
     );
 
-    // Get matching recipes
+    // Obține rețetele potrivite
     final matchingRecipes = RecipeMatcher.findMatchingRecipesFromScores(
       matchScores,
       minMatchThreshold: _minMatchThreshold,
     );
 
-    // Apply sorting
+    // Aplică sortarea
     final sortedRecipes = _sortRecipes(matchingRecipes);
 
-    // Apply the "cook with this ingredient" filter, then search
+    // Aplică filtrul „gătește cu acest ingredient", apoi căutarea
     final useItUpRecipes = _filterByUseItUp(sortedRecipes);
     final filteredRecipes = _filterBySearch(useItUpRecipes);
 
-    // Calculate statistics from the precomputed scores
+    // Calculează statisticile din scorurile precalculare
     final stats = RecipeMatcher.getMatchingStatsFromScores(
       allRecipes: SampleData.recipes,
       matchScores: matchScores,
@@ -169,7 +169,7 @@ class _RecipesScreenState extends State<RecipesScreen>
                     // Filtrul „gătește cu acest ingredient”
                     _buildUseItUpBanner(),
 
-                    // Stats banner with game style
+                    // Banner de statistici cu stil de joc
                     if (widget.selectedIngredientIds.isNotEmpty) ...[
                       Container(
                         margin: const EdgeInsets.all(16),
@@ -267,7 +267,7 @@ class _RecipesScreenState extends State<RecipesScreen>
                       ),
                     ],
 
-                    // Search bar with game style
+                    // Bară de căutare cu stil de joc
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -321,7 +321,7 @@ class _RecipesScreenState extends State<RecipesScreen>
                       ),
                     ),
 
-                    // Filters and sort with game style
+                    // Filtre și sortare cu stil de joc
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -443,7 +443,7 @@ class _RecipesScreenState extends State<RecipesScreen>
                       ),
                     ),
 
-                    // Recipe count
+                    // Numărul de rețete
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -554,7 +554,7 @@ class _RecipesScreenState extends State<RecipesScreen>
     );
   }
 
-  /// Builds a stat item for the banner
+  /// Construiește o statistică pentru banner
   Widget _buildStatItem(IconData icon, String text, Color color, {VoidCallback? onTap}) {
     final item = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -587,23 +587,23 @@ class _RecipesScreenState extends State<RecipesScreen>
     return GestureDetector(onTap: onTap, child: item);
   }
 
-  /// Builds a recipe card widget with game style
+  /// Construiește un widget de card pentru rețetă, cu stil de joc
   Widget _buildRecipeCard(
     BuildContext context,
     Recipe recipe,
     double matchPercentage,
     int matchPercentageInt,
   ) {
-    // Get missing ingredients
+    // Obține ingredientele lipsă
     final missingIngredients = recipe.getMissingIngredients(
       widget.selectedIngredientIds,
       SampleData.ingredients,
     );
 
-    // Determine if this is a new recipe for the user
+    // Stabilește dacă rețeta este nouă pentru utilizator
     final isNew = !GameState.isRecipeCompleted(recipe.id);
 
-    // Check substitution status
+    // Verifică starea substituțiilor
     final substitutionStatus = recipe.getSubstitutionStatus(widget.selectedIngredientIds);
     final canBeMadeWithSubs = substitutionStatus['canBeMadeWithSubstitutions'] as bool;
     final isMakeableWithSubs = canBeMadeWithSubs && matchPercentage < 1.0;
@@ -611,7 +611,7 @@ class _RecipesScreenState extends State<RecipesScreen>
     return GestureDetector(
       onTap: () {
         GameFeedback.tap();
-        // Mark recipe as completed when viewed
+        // Marchează rețeta ca finalizată la vizualizare
         if (isNew) {
           GameState.completeRecipe(
             recipeId: recipe.id,
@@ -663,7 +663,7 @@ class _RecipesScreenState extends State<RecipesScreen>
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Recipe image placeholder with game style
+                  // Loc rezervat pentru imaginea rețetei, cu stil de joc
                   Container(
                     width: 70,
                     height: 70,
@@ -687,12 +687,12 @@ class _RecipesScreenState extends State<RecipesScreen>
                   ),
 
                   const SizedBox(width: 16),
-                  // Recipe info
+                  // Informații despre rețetă
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Header row with new badge and substitution badge
+                        // Rând de antet cu insignă de „nou" și insignă de substituție
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -764,13 +764,13 @@ class _RecipesScreenState extends State<RecipesScreen>
                         ),
 
                         const SizedBox(height: 8),
-                        // Stats row
+                        // Rând de statistici
                         Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            // Match percentage badge: "sare" când
+                            // Insignă de potrivire: "sare" când
                             // procentul se schimbă la retragerea unei
                             // selecții de ingrediente
                             PopOnChange(
@@ -795,7 +795,7 @@ class _RecipesScreenState extends State<RecipesScreen>
                               ),
                             ),
 
-                            // Difficulty stars
+                            // Stele de dificultate
                             Row(
                               children: List.generate(5, (index) {
                                 return Icon(
@@ -808,7 +808,7 @@ class _RecipesScreenState extends State<RecipesScreen>
                               }),
                             ),
 
-                            // Prep time
+                            // Timp de preparare
                             Row(
                               children: [
                                 Icon(
@@ -831,7 +831,7 @@ class _RecipesScreenState extends State<RecipesScreen>
                         ),
 
                         const SizedBox(height: 6),
-                        // Missing ingredients (if any)
+                        // Ingrediente lipsă (dacă există)
                         if (missingIngredients.isNotEmpty && matchPercentage < 1.0)
                           Text(
                             tr('➕ Need: {ingredients}', {
@@ -847,7 +847,7 @@ class _RecipesScreenState extends State<RecipesScreen>
                           ),
 
                         const SizedBox(height: 4),
-                        // Category tag
+                        // Etichetă de categorie
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -878,7 +878,7 @@ class _RecipesScreenState extends State<RecipesScreen>
     );
   }
 
-  /// Gets color for match percentage badge
+  /// Obține culoarea pentru insigna de potrivire
   Color _getMatchColor(double matchPercentage) {
     if (matchPercentage >= 0.9) return Colors.green;
     if (matchPercentage >= 0.7) return Colors.lightGreen;
@@ -887,7 +887,7 @@ class _RecipesScreenState extends State<RecipesScreen>
     return Colors.red;
   }
 
-  /// Filters recipes down to those using the use-it-up ingredient
+  /// Filtrează rețetele la cele care folosesc ingredientul din „gătește cu acesta"
   List<Recipe> _filterByUseItUp(List<Recipe> recipes) {
     final ingredientId = widget.useItUpIngredientId;
     if (ingredientId == null) return recipes;
@@ -895,7 +895,7 @@ class _RecipesScreenState extends State<RecipesScreen>
     return recipes.where((recipe) => recipe.requiredIngredientIds.contains(ingredientId)).toList();
   }
 
-  /// Builds the dismissible "Cooking with" banner for the use-it-up filter
+  /// Construiește bannerul „Gătești cu:" care se poate închide, pentru filtrul „gătește cu acesta"
   Widget _buildUseItUpBanner() {
     final ingredientId = widget.useItUpIngredientId;
     if (ingredientId == null) return const SizedBox.shrink();
@@ -940,11 +940,11 @@ class _RecipesScreenState extends State<RecipesScreen>
     );
   }
 
-  /// Sorts recipes based on selected option
+  /// Sortează rețetele în funcție de opțiunea selectată
   List<Recipe> _sortRecipes(List<Recipe> recipes) {
     switch (_sortOption) {
       case SortOption.bestMatch:
-        return List.from(recipes); // Already sorted by match percentage
+        return List.from(recipes); // Deja sortate după procentul de potrivire
       case SortOption.name:
         return [...recipes]..sort((a, b) => trRecipeTitle(a).compareTo(trRecipeTitle(b)));
       case SortOption.prepTime:
@@ -956,7 +956,7 @@ class _RecipesScreenState extends State<RecipesScreen>
     }
   }
 
-  /// Filters recipes by search query
+  /// Filtrează rețetele după interogarea de căutare
   List<Recipe> _filterBySearch(List<Recipe> recipes) {
     if (_searchQuery.isEmpty) return recipes;
 
@@ -972,7 +972,7 @@ class _RecipesScreenState extends State<RecipesScreen>
   }
 }
 
-/// Sort options for recipes
+/// Opțiuni de sortare pentru rețete
 enum SortOption {
   bestMatch('Best Match'),
 

@@ -1,9 +1,9 @@
-// Widget and unit tests for Stage 3: cook mode, shopping receipt and
-// seasonal accents.
+// Teste widget și unitare pentru Etapa 3: modul de gătit, bonul de
+// cumpărături și accentele seasonale.
 //
-// Cook mode navigates from the recipe detail FAB; the receipt is the
-// receipt-styled alternative view of the shopping list; the seasonal accent
-// is the decorative chip on the start page.
+// Modul de gătit se deschide de pe FAB-ul ecranului de detaliu al rețetei;
+// bonul este vederea alternativă, stilizată ca un bon fiscal, a listei de
+// cumpărături; accentul seasonal este cipul decorativ de pe pagina de start.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +17,7 @@ import 'package:flutter_application_cooklogic/theme/game_theme.dart';
 import 'package:flutter_application_cooklogic/models/ingredient.dart';
 import 'package:flutter_application_cooklogic/widgets/shopping_receipt.dart';
 
+/// Înfășoară [child] într-un MaterialApp cu tema jocului.
 Widget _wrap(Widget child) {
   return MaterialApp(theme: GameTheme.themeData, home: Scaffold(body: child));
 }
@@ -125,7 +126,7 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       expect(find.text('00:02'), findsOneWidget);
 
-      // Pausing cancels the periodic timer, so pumpAndSettle can settle
+      // Pauza anulează timerul periodic, pentru ca pumpAndSettle să se stabilizeze
       await tester.tap(find.text('Pause timer'));
       await tester.pumpAndSettle();
       expect(find.text('00:02'), findsOneWidget);
@@ -204,8 +205,9 @@ void main() {
     testWidgets('the shopping list toggle switches chips to the receipt', (
       tester,
     ) async {
-      // Tall surface: the detail screen is long and the toggle would sit
-      // below the fold (or behind the transparent AppBar after scrolling)
+      // Suprafață înaltă: ecranul de detaliu este lung, iar comutatorul ar
+      // cădea sub linia vizibilă (sau în spatele AppBar-ului transparent
+      // după derulare)
       tester.view.physicalSize = const Size(800, 4000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -219,17 +221,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Chips view by default, no receipt
+      // Vederea cu cip-uri este implicită, fără bon
       expect(find.byType(ShoppingReceipt), findsNothing);
       expect(find.byType(Chip), findsWidgets);
 
-      // Toggle to the receipt
+      // Comută la bon
       await tester.tap(find.byIcon(Icons.receipt_long));
       await tester.pumpAndSettle();
       expect(find.byType(ShoppingReceipt), findsOneWidget);
       expect(find.text('COOKLOGIC'), findsOneWidget);
 
-      // Toggle back to the chips
+      // Comută înapoi la cip-uri
       await tester.tap(find.byIcon(Icons.view_list));
       await tester.pumpAndSettle();
       expect(find.byType(ShoppingReceipt), findsNothing);

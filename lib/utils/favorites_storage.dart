@@ -1,26 +1,28 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Service for storing per-user favorite recipes using SharedPreferences
+/// Serviciu pentru stocarea rețetelor favorite ale fiecărui utilizator,
+/// folosind SharedPreferences
 ///
-/// Favorites are bookmark-style: a list of recipe IDs per user with no cap.
-/// Each user's list lives under its own key so profile saves, logout, and
-/// account deletion never touch another user's favorites.
+/// Favoritele sunt ca niște semne de carte: o listă de ID-uri de rețete per
+/// utilizator, fără limită. Fiecare listă a utilizatorului stă sub propria
+/// cheie, astfel încât salveările de profil, deconectarea și ștergerea
+/// contului nu ating favoritele altui utilizator.
 class FavoritesStorage {
   static const String _favoritesKeyPrefix = 'favorites_';
 
-  /// Loads the favorite recipe IDs for [userId]; empty list when none
+  /// Încarcă ID-urile rețetelor favorite pentru [userId]; listă goală dacă nu există
   static Future<List<String>> getFavorites(String userId) async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getStringList('$_favoritesKeyPrefix$userId') ?? [];
   }
 
-  /// Checks whether [recipeId] is in [userId]'s favorites
+  /// Verifică dacă [recipeId] se află în favoritele lui [userId]
   static Future<bool> isFavorite(String userId, String recipeId) async {
     final favorites = await getFavorites(userId);
     return favorites.contains(recipeId);
   }
 
-  /// Adds [recipeId] to [userId]'s favorites (no-op when already there)
+  /// Adaugă [recipeId] la favoritele lui [userId] (fără efect dacă deja există)
   static Future<void> addFavorite(String userId, String recipeId) async {
     final favorites = await getFavorites(userId);
     if (favorites.contains(recipeId)) return;
@@ -30,7 +32,7 @@ class FavoritesStorage {
     await _saveFavorites(userId, favorites);
   }
 
-  /// Removes [recipeId] from [userId]'s favorites (no-op when absent)
+  /// Șterge [recipeId] din favoritele lui [userId] (fără efect dacă lipsește)
   static Future<void> removeFavorite(String userId, String recipeId) async {
     final favorites = await getFavorites(userId);
     if (!favorites.remove(recipeId)) return;
@@ -38,8 +40,8 @@ class FavoritesStorage {
     await _saveFavorites(userId, favorites);
   }
 
-  /// Adds the recipe when not favorited, removes it when it already is;
-  /// returns the new favorite state
+  /// Adaugă rețeta când nu e la favorite, o șterge când deja e;
+  /// întoarce noua stare de favorit
   static Future<bool> toggleFavorite(String userId, String recipeId) async {
     final favorites = await getFavorites(userId);
     if (favorites.contains(recipeId)) {
@@ -55,9 +57,9 @@ class FavoritesStorage {
     return true;
   }
 
-  /// Removes the recipe from every user's favorites list
+  /// Șterge rețeta din lista de favorite a tuturor utilizatorilor
   ///
-  /// Used when a favorited recipe is deleted everywhere.
+  /// Se folosește când o rețetă favorită este ștearsă peste tot.
   static Future<void> removeRecipeFromAllFavorites(String recipeId) async {
     final prefs = await SharedPreferences.getInstance();
     final keys = prefs.getKeys().where((key) => key.startsWith(_favoritesKeyPrefix)).toList();
@@ -69,6 +71,7 @@ class FavoritesStorage {
     }
   }
 
+  /// Salvează lista de favorite a lui [userId] în SharedPreferences
   static Future<void> _saveFavorites(
     String userId,
     List<String> favorites,

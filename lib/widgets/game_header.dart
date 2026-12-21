@@ -7,11 +7,11 @@ import '../utils/game_feedback.dart';
 import '../utils/game_state.dart';
 import 'animations.dart';
 
-/// Game header widget that displays points, level, and achievements
+/// Widget de antet de joc care afișează punctele, nivelul și realizările
 ///
-/// This creates a game-like header with XP bar, level, and points.
-/// The XP bar animates to its new value and the points/ingredient badges
-/// "pop" whenever their values change.
+/// Creează un antet tip joc, cu bară de XP, nivel și puncte.
+/// Barra de XP se animă spre valoarea nouă, iar badge-urile de puncte și
+/// ingrediente „sar" când valorile lor se schimbă.
 class GameHeader extends StatefulWidget {
   final int selectedIngredientCount;
 
@@ -28,7 +28,7 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
   @override
   /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
-    // Update game state with ingredient count
+    // Actualizează starea de joc cu numărul de ingrediente selectate
     GameState.checkIngredientCount(widget.selectedIngredientCount);
 
     // Se reconstruiește și la schimbări de cosmetice, ca pălăria echipată
@@ -60,14 +60,14 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
           ),
           child: Column(
             children: [
-              // Level and points row
+              // Rândul cu nivelul și punctele
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 runAlignment: WrapAlignment.center,
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  // Level badge
+                  // Badge-ul de nivel
                   _buildLevelBadge(),
 
                   // Monedele reale: badge care deschide magazinul
@@ -76,14 +76,14 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
                   // Comutatorul de sunet (chime + clickuri)
                   _buildSoundToggle(),
 
-                  // Coins/points
+                  // Monedele și punctele
                   _buildPointsDisplay(),
                 ],
               ),
 
               const SizedBox(height: 16),
 
-              // XP progress bar
+              // Barra de progres XP
               _buildXPBar(),
 
               const SizedBox(height: 12),
@@ -99,7 +99,7 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
                 _buildRankBadgeBanner(),
               ],
 
-              // New achievements banner
+              // Bannerul de realizări noi
               if (GameState.unlockedAchievements.isNotEmpty) ...[
                 const SizedBox(height: 8),
 
@@ -112,7 +112,7 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
     );
   }
 
-  /// Builds the level badge
+  /// Construiește badge-ul de nivel
   Widget _buildLevelBadge() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -154,7 +154,8 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
                 ),
               ),
 
-              // Current kitchen rank name, colored by the active palette
+              // Numele rangului de bucătărie curent, colorat după paleta
+              // activă
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
@@ -189,7 +190,7 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
     );
   }
 
-  /// Builds the points display
+  /// Construiește afișarea punctelor
   Widget _buildPointsDisplay() {
     // Badge-ul "sare" de fiecare dată când câștigă XP
     return PopOnChange(
@@ -280,7 +281,8 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
     );
   }
 
-  /// Builds the coin badge; tapping it opens the cosmetic shop.
+  /// Construiește badge-ul de monede; un tap pe el deschide magazinul de
+  /// cosmetice.
   /// Ascultă coinsNotifier ca soldul să fie corect și după cumpărături.
   Widget _buildCoinBadge() {
     return ValueListenableBuilder<int>(
@@ -341,7 +343,7 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
     );
   }
 
-  /// Builds the XP progress bar
+  /// Construiește bara de progres XP
   Widget _buildXPBar() {
     final progress = GameState.xpProgress;
     final nextLevelXP = GameState.xpForNextLevel;
@@ -366,7 +368,7 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
 
         Stack(
           children: [
-            // Background bar
+            // Barra de fundal
             Container(
               height: 12,
               decoration: BoxDecoration(
@@ -431,7 +433,7 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
     );
   }
 
-  /// Builds the ingredient count display
+  /// Construiește afișarea numărului de ingrediente
   Widget _buildIngredientCount(int selectedIngredientCount) {
     // Badge-ul "sare" de fiecare dată când se selectează/ deselectează
     // un ingredient
@@ -474,7 +476,8 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
     );
   }
 
-  /// Builds the "new kitchen unlocked" banner shown when the rank changes
+  /// Construiește bannerul „bucătărie nouă deblocată", afișat când rangul
+  /// se schimbă
   Widget _buildRankBadgeBanner() {
     final rankName = GameTheme.active.name;
 
@@ -524,7 +527,7 @@ class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<G
     );
   }
 
-  /// Builds the achievement banner
+  /// Construiește bannerul de realizări
   Widget _buildAchievementBanner() {
     final latestAchievement = GameState.unlockedAchievements.last;
 

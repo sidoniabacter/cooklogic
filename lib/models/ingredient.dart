@@ -1,26 +1,26 @@
-/// Model for an ingredient in the CookLogic app
+/// Model pentru un ingredient în aplicația CookLogic
 ///
-/// This represents a single ingredient that can be used in recipes.
-/// Each ingredient has a unique ID and a display name.
+/// Reprezintă un singur ingredient care poate fi folosit în rețete.
+/// Fiecare ingredient are un ID unic și un nume afișat.
 class Ingredient {
   final String id;
   final String name;
-  final String? category; // Optional: e.g., "vegetables", "proteins", "dairy"
+  final String? category; // Opțional: ex. "vegetables", "proteins", "dairy"
 
-  /// Creates a new Ingredient
+  /// Creează un nou Ingredient
   ///
-  /// [id] - Unique identifier for the ingredient (e.g., "egg", "flour-001")
-  /// [name] - Display name for the ingredient (e.g., "Egg", "All-Purpose Flour")
-  /// [category] - Optional category for grouping ingredients
+  /// [id] - Identificator unic pentru ingredient (ex. "egg", "flour-001")
+  /// [name] - Numele afișat al ingredientului (ex. "Egg", "All-Purpose Flour")
+  /// [category] - Categorie opțională pentru gruparea ingredientelor
   const Ingredient({
     required this.id,
     required this.name,
     this.category,
   });
 
-  /// Creates an Ingredient from JSON data
+  /// Creează un Ingredient din date JSON
   ///
-  /// This is useful for loading ingredients from APIs or files
+  /// Este util pentru încărcarea ingredientelor din API-uri sau fișiere
   factory Ingredient.fromJson(Map<String, dynamic> json) {
     return Ingredient(
       id: json['id'] as String,
@@ -29,16 +29,16 @@ class Ingredient {
     );
   }
 
-  /// Converts this Ingredient to JSON
+  /// Convertește acest Ingredient în JSON
   ///
-  /// This is useful for saving ingredients to files or APIs
+  /// Este util pentru salvarea ingredientelor în fișiere sau API-uri
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
     'category': category,
   };
 
-  /// Creates a copy of this Ingredient with optional changes
+  /// Creează o copie a acestui Ingredient cu modificări opționale
   Ingredient copyWith({
     String? id,
     String? name,

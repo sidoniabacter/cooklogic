@@ -2,36 +2,36 @@ import 'ingredient.dart';
 import '../data/sample_data.dart';
 import '../utils/ingredient_substitutes.dart';
 
-/// Model for a recipe in the CookLogic app
+/// Model pentru o rețetă în aplicația CookLogic
 ///
-/// A recipe contains a list of required ingredients and instructions
-/// for preparing the dish.
+/// O rețetă conține o listă de ingrediente necesare și instrucțiuni
+/// pentru prepararea preparatului.
 class Recipe {
   final String id;
   final String title;
   final String description;
-  final List<String> requiredIngredientIds; // List of ingredient IDs needed
+  final List<String> requiredIngredientIds; // Lista ID-urilor de ingrediente necesare
   final Map<String, String>
-  ingredientQuantities; // Ingredient ID -> quantity, e.g. "2 tbsp", "6 pieces"
+  ingredientQuantities; // ID de ingredient -> cantitate, ex. "2 tbsp", "6 pieces"
   final String instructions;
-  final int prepTimeMinutes; // Preparation time in minutes
-  final int servings; // Number of servings
-  final String? imageUrl; // Optional: URL to recipe image
-  final String category; // e.g., "breakfast", "lunch", "dinner", "dessert"
-  final double difficulty; // 1.0 (easy) to 5.0 (hard)
+  final int prepTimeMinutes; // Timpul de preparare, în minute
+  final int servings; // Numărul de porții
+  final String? imageUrl; // Opțional: URL către imaginea rețetei
+  final String category; // ex. "breakfast", "lunch", "dinner", "dessert"
+  final double difficulty; // 1.0 (ușor) până la 5.0 (greu)
 
-  /// Creates a new Recipe
+  /// Creează o nouă Rețetă
   ///
-  /// [id] - Unique identifier for the recipe
-  /// [title] - Name of the recipe (e.g., "Scrambled Eggs")
-  /// [description] - Brief description of the dish
-  /// [requiredIngredientIds] - List of ingredient IDs needed for this recipe
-  /// [instructions] - Step-by-step instructions for preparing the dish
-  /// [prepTimeMinutes] - Preparation time in minutes
-  /// [servings] - Number of servings this recipe makes
-  /// [imageUrl] - Optional URL to a recipe image
-  /// [category] - Category of the recipe
-  /// [difficulty] - Difficulty level from 1.0 (easy) to 5.0 (hard)
+  /// [id] - Identificator unic pentru rețetă
+  /// [title] - Numele rețetei (ex. "Scrambled Eggs")
+  /// [description] - Descriere scurtă a preparatului
+  /// [requiredIngredientIds] - Lista ID-urilor de ingrediente necesare pentru această rețetă
+  /// [instructions] - Instrucțiuni pas cu pas pentru prepararea preparatului
+  /// [prepTimeMinutes] - Timpul de preparare, în minute
+  /// [servings] - Numărul de porții pe care le obține această rețetă
+  /// [imageUrl] - URL opțional către o imagine a rețetei
+  /// [category] - Categoria rețetei
+  /// [difficulty] - Nivelul de dificultate, de la 1.0 (ușor) la 5.0 (greu)
   const Recipe({
     required this.id,
     required this.title,
@@ -46,7 +46,7 @@ class Recipe {
     this.difficulty = 1.0,
   });
 
-  /// Creates a Recipe from JSON data
+  /// Creează o Rețetă din date JSON
   factory Recipe.fromJson(Map<String, dynamic> json) {
     return Recipe(
       id: json['id'] as String,
@@ -67,7 +67,7 @@ class Recipe {
     );
   }
 
-  /// Converts this Recipe to JSON
+  /// Convertește această Rețetă în JSON
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,
@@ -82,7 +82,7 @@ class Recipe {
     'difficulty': difficulty,
   };
 
-  /// Creates a copy of this Recipe with optional changes
+  /// Creează o copie a acestei Rețete cu modificări opționale
   Recipe copyWith({
     String? id,
     String? title,
@@ -111,47 +111,48 @@ class Recipe {
     );
   }
 
-  /// Calculates the match percentage between user's ingredients and this recipe
+  /// Calculează procentul de potrivire între ingredientele utilizatorului și această rețetă
   ///
-  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
   ///
-  /// Returns a double between 0.0 and 1.0 representing the percentage match
-  /// 0.0 = no ingredients match
-  /// 1.0 = all required ingredients are available
+  /// Întoarce un double între 0.0 și 1.0 care reprezintă procentul de potrivire
+  /// 0.0 = niciun ingredient nu se potrivește
+  /// 1.0 = toate ingredientele necesare sunt disponibile
   double calculateMatchPercentage(List<String> userIngredientIds) {
     return calculateMatchPercentageFromSet(userIngredientIds.toSet());
   }
 
-  /// Calculates the match percentage from a Set of the user's ingredient IDs
+  /// Calculează procentul de potrivire pornind de la un Set de ID-uri de ingrediente ale utilizatorului
   ///
-  /// Same result as [calculateMatchPercentage], but the Set lookup is O(1)
-  /// per required ingredient. Use this when the same ingredient IDs are
-  /// checked against many recipes in one pass (e.g. list filtering/sorting),
-  /// converting the list to a Set once via [calculateMatchPercentages].
+  /// Același rezultat ca [calculateMatchPercentage], dar căutarea în Set este O(1)
+  /// pentru fiecare ingredient necesar. Folosește această metodă când aceleași ID-uri de
+  /// ingrediente sunt verificate împotriva multor rețete într-o singură trecere
+  /// (ex. filtrare/sortare de listă), convertind lista într-un Set o singură dată,
+  /// prin [calculateMatchPercentages].
   ///
-  /// [userIngredientIds] - Set of ingredient IDs that the user has
+  /// [userIngredientIds] - Set de ID-uri de ingrediente pe care le are utilizatorul
   ///
-  /// Returns a double between 0.0 and 1.0 representing the percentage match
-  /// 0.0 = no ingredients match
-  /// 1.0 = all required ingredients are available
+  /// Întoarce un double între 0.0 și 1.0 care reprezintă procentul de potrivire
+  /// 0.0 = niciun ingredient nu se potrivește
+  /// 1.0 = toate ingredientele necesare sunt disponibile
   double calculateMatchPercentageFromSet(Set<String> userIngredientIds) {
     if (requiredIngredientIds.isEmpty) return 0.0;
 
-    // Count how many required ingredients the user has
+    // Numără câte ingrediente necesare are utilizatorul
     final matchingCount = requiredIngredientIds
         .where((ingredientId) => userIngredientIds.contains(ingredientId))
         .length;
 
-    // Calculate percentage
+    // Calculează procentul
     return matchingCount / requiredIngredientIds.length;
   }
 
-  /// Checks if this recipe can be made with the user's ingredients
+  /// Verifică dacă această rețetă poate fi preparată cu ingredientele utilizatorului
   ///
-  /// [userIngredientIds] - List of ingredient IDs that the user has
-  /// [minMatchThreshold] - Minimum match percentage required (default: 1.0 = 100%)
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
+  /// [minMatchThreshold] - Procentul minim de potrivire cerut (implicit: 1.0 = 100%)
   ///
-  /// Returns true if the recipe can be made (meets or exceeds the threshold)
+  /// Întoarce true dacă rețeta poate fi preparată (atinge sau depășește pragul)
   bool canBeMadeWith(
     List<String> userIngredientIds, {
     double minMatchThreshold = 1.0,
@@ -159,12 +160,12 @@ class Recipe {
     return calculateMatchPercentage(userIngredientIds) >= minMatchThreshold;
   }
 
-  /// Gets the list of missing ingredients for this recipe
+  /// Obține lista ingredientelor lipsă pentru această rețetă
   ///
-  /// [userIngredientIds] - List of ingredient IDs that the user has
-  /// [allIngredients] - Complete list of all available ingredients
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
+  /// [allIngredients] - Lista completă a tuturor ingredientelor disponibile
   ///
-  /// Returns a list of Ingredient objects that are required but missing
+  /// Întoarce o listă de obiecte Ingredient care sunt necesare, dar lipsesc
   List<Ingredient> getMissingIngredients(
     List<String> userIngredientIds,
     List<Ingredient> allIngredients,
@@ -176,12 +177,12 @@ class Recipe {
     return allIngredients.where((ingredient) => missingIds.contains(ingredient.id)).toList();
   }
 
-  /// Gets the list of ingredients that the user has for this recipe
+  /// Obține lista ingredientelor pe care le are utilizatorul pentru această rețetă
   ///
-  /// [userIngredientIds] - List of ingredient IDs that the user has
-  /// [allIngredients] - Complete list of all available ingredients
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
+  /// [allIngredients] - Lista completă a tuturor ingredientelor disponibile
   ///
-  /// Returns a list of Ingredient objects that the user has and are required
+  /// Întoarce o listă de obiecte Ingredient pe care le are utilizatorul și sunt necesare
   List<Ingredient> getAvailableIngredients(
     List<String> userIngredientIds,
     List<Ingredient> allIngredients,
@@ -193,12 +194,12 @@ class Recipe {
     return allIngredients.where((ingredient) => availableIds.contains(ingredient.id)).toList();
   }
 
-  /// Gets missing ingredients with their available substitutes
+  /// Obține ingredientele lipsă împreună cu substitutele disponibile
   ///
-  /// [userIngredientIds] - List of ingredient IDs that the user has
-  /// [allIngredients] - Complete list of all available ingredients
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
+  /// [allIngredients] - Lista completă a tuturor ingredientelor disponibile
   ///
-  /// Returns a map of missing Ingredient to list of substitute Ingredients
+  /// Întoarce o hartă de la fiecare Ingredient lipsă la lista de ingrediente de substituție
   Map<Ingredient, List<Ingredient>> getMissingIngredientsWithSubstitutes(
     List<String> userIngredientIds,
     List<Ingredient> allIngredients,
@@ -207,22 +208,22 @@ class Recipe {
     return IngredientSubstitutes.getSubstitutesForMissingIngredients(missing);
   }
 
-  /// Checks if this recipe can be made with substitutions
+  /// Verifică dacă această rețetă poate fi preparată cu substituții
   ///
-  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
   ///
-  /// Returns true if ALL missing ingredients have at least one substitute
+  /// Întoarce true dacă TOATE ingredientele lipsă au cel puțin un substitut
   bool canBeMadeWithSubstitutions(List<String> userIngredientIds) {
     final missing = getMissingIngredients(userIngredientIds, SampleData.ingredients);
     return IngredientSubstitutes.allMissingHaveSubstitutes(missing);
   }
 
-  /// Calculates the match percentage including substitutions
+  /// Calculează procentul de potrivire, incluzând substituțiile
   ///
-  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
   ///
-  /// Returns a double representing the effective match percentage (0.0 to 1.0)
-  /// considering that missing ingredients with substitutes count as partial matches
+  /// Întoarce un double care reprezintă procentul efectiv de potrivire (0.0 până la 1.0),
+  /// ținând cont că ingredientele lipsă cu substitute contează ca potriviri parțiale
   double calculateMatchPercentageWithSubstitutions(List<String> userIngredientIds) {
     if (requiredIngredientIds.isEmpty) return 0.0;
 
@@ -232,26 +233,26 @@ class Recipe {
 
     if (missingCount == 0) return 1.0;
 
-    // Count how many missing ingredients have substitutes
+    // Numără câte ingrediente lipsă au substitute
     final withSubstitutes = missing
         .where((ingredient) => IngredientSubstitutes.hasSubstitutes(ingredient.id))
         .length;
 
-    // Calculate effective match:
-    // - Each ingredient with substitute counts as 0.75 (partial match)
-    // - Each ingredient without substitute counts as 0 (no match)
-    // - Each available ingredient counts as 1.0 (full match)
+    // Calculează potrivirea efectivă:
+    // - Fiecare ingredient cu substitute contează ca 0.75 (potrivire parțială)
+    // - Fiecare ingredient fără substitute contează ca 0 (fără potrivire)
+    // - Fiecare ingredient disponibil contează ca 1.0 (potrivire deplină)
     final availableCount = totalCount - missingCount;
     final effectiveScore = availableCount + (withSubstitutes * 0.75);
 
     return effectiveScore / totalCount;
   }
 
-  /// Gets the substitution status for this recipe
+  /// Obține starea substituțiilor pentru această rețetă
   ///
-  /// [userIngredientIds] - List of ingredient IDs that the user has
+  /// [userIngredientIds] - Lista ID-urilor de ingrediente pe care le are utilizatorul
   ///
-  /// Returns a map with substitution information
+  /// Întoarce o hartă cu informații despre substituții
   Map<String, dynamic> getSubstitutionStatus(List<String> userIngredientIds) {
     final missing = getMissingIngredients(userIngredientIds, SampleData.ingredients);
     final missingCount = missing.length;

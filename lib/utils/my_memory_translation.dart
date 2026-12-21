@@ -4,12 +4,14 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-/// Provides one simple MyMemory translation request for user-added text.
+/// Oferă o singură cerere simplă de traducere MyMemory pentru textul adăugat
+/// de utilizator.
 ///
-/// Translations are kept only in memory for this session. The saved source text
-/// is never changed. Repeated lookups share one request, and failures leave the
-/// original text visible. MyMemory's single-request size limit is about 500
-/// UTF-8 bytes; longer text is left unchanged instead of adding a chunking system.
+/// Traducerile sunt păstrate doar în memorie, pe durata sesiunii. Textul sursă
+/// salvat nu este niciodată modificat. Căutările repetate împart o singură
+/// cerere, iar eșecurile lasă vizibil textul original. Limita de dimensiune a
+/// unei singure cereri la MyMemory este de aproximativ 500 de octeți UTF-8;
+/// textul mai lung rămâne neschimbat, în loc să se adauge un sistem de fragmentare.
 class MyMemoryTranslation {
   static const int _maxSourceBytes = 500;
 
@@ -18,13 +20,14 @@ class MyMemoryTranslation {
   static final Set<String> _requested = <String>{};
   static http.Client _client = http.Client();
 
-  /// Notifies listeners when a translation becomes available.
+  /// Notifică ascultătorii când devine disponibilă o traducere.
   static ValueNotifier<int> get notifier => _notifier;
 
-  /// Returns the translation for [targetLocale], or [source] while it is pending.
+  /// Întoarce traducerea pentru [targetLocale], sau [source] cât timp cererea
+  /// este în așteptare.
   ///
-  /// English and Romanian are detected with a small heuristic so Romanian text
-  /// can also be shown in English without changing the saved value.
+  /// Limba engleză și română sunt detectate cu o mică heuristică, astfel încât
+  /// textul românesc să poată fi afișat și în engleză, fără a modifica valoarea salvată.
   static String translate(String source, String targetLocale) {
     if (source.trim().isEmpty ||
         (targetLocale != 'en' && targetLocale != 'ro') ||
@@ -45,6 +48,8 @@ class MyMemoryTranslation {
     return source;
   }
 
+  /// Estimează limba textului ('ro' sau 'en') după diacritice și cuvinte
+  /// românești comune.
   static String _detectLocale(String text) {
     if (RegExp(r'[ăâîșțĂÂÎȘȚ]').hasMatch(text)) return 'ro';
     final romanianWords = RegExp(
@@ -54,6 +59,8 @@ class MyMemoryTranslation {
     return romanianWords.hasMatch(text) ? 'ro' : 'en';
   }
 
+  /// Trimite cererea de traducere la MyMemory și memorează rezultatul în
+  /// sesiune; eșecurile sunt ignorate, textul sursă rămânând vizibil.
   static Future<void> _request(
     String source,
     String sourceLocale,
@@ -83,16 +90,16 @@ class MyMemoryTranslation {
       _translations[key] = _decodeHtmlEntities(translatedText);
       _notifier.value++;
     } catch (_) {
-      // The original source remains visible when the request fails.
+      // Sursa originală rămâne vizibilă atunci când cererea eșuează.
     }
   }
 
-  /// Overrides the HTTP client, primarily for tests.
+  /// Înlocuiește clientul HTTP, în principal pentru teste.
   static void setClientForTesting(http.Client? client) {
     _client = client ?? http.Client();
   }
 
-  /// Clears session translations and request state, primarily for tests.
+  /// Golește traducerile de sesiune și starea cererilor, în principal pentru teste.
   static void resetForTesting() {
     _translations.clear();
     _requested.clear();
@@ -101,6 +108,7 @@ class MyMemoryTranslation {
     _client = http.Client();
   }
 
+  /// Decodifică entitățile HTML (numerice și numite) din textul tradus.
   static String _decodeHtmlEntities(String text) {
     if (!text.contains('&')) return text;
     return text.replaceAllMapped(
@@ -120,6 +128,8 @@ class MyMemoryTranslation {
     );
   }
 
+  /// Întoarce caracterul Unicode corespunzător lui [code], sau caracterul de
+  /// înlocuire pentru coduri invalide.
   static String _fromCodePoint(int code) {
     if (code <= 0 || code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF)) {
       return '\uFFFD';

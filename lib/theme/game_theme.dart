@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Game theme configuration for CookLogic
+/// Configurația temei de joc pentru CookLogic
 ///
-/// This creates a fun, game-like appearance for the recipe app.
-/// The palette changes with the player's level (kitchen rank colors,
-/// see docs/PRODUCT.md): tier 1 keeps the original Sunset Orange look.
+/// Creează o aparență distractivă, asemănătoare unui joc, pentru aplicația de rețete.
+/// Paleta se schimbă odată cu nivelul jucătorului (culorile rangurilor de bucătărie,
+/// vezi docs/PRODUCT.md): treapta 1 păstrează aspectul original Sunset Orange.
 class GameTheme {
-  /// Active rank palette. Synced from the player's level via [syncLevel];
-  /// defaults to tier 1 so a fresh app looks exactly as before.
+  /// Paleta rangului activ. Sincronizată cu nivelul jucătorului prin [syncLevel];
+  /// implicit este treapta 1, pentru ca o aplicație proaspăt instalată să arate exact ca înainte.
   static RankPalette active = rankPalettes.first;
 
-  /// Palette for the rank that [level] has reached.
+  /// Paleta pentru rangul atins de [level].
   static RankPalette paletteFor(int level) {
     if (level >= 30) return rankPalettes[4];
     if (level >= 20) return rankPalettes[3];
@@ -19,12 +19,12 @@ class GameTheme {
     return rankPalettes[0];
   }
 
-  /// Point GameTheme at the palette for [level].
+  /// Setează GameTheme pe paleta corespunzătoare nivelului [level].
   static void syncLevel(int level) {
     active = paletteFor(level);
   }
 
-  /// The five kitchen rank palettes, in level order.
+  /// Cele cinci palete de ranguri de bucătărie, în ordinea nivelurilor.
   static const List<RankPalette> rankPalettes = [
     RankPalette(
       name: 'Sunset Orange',
@@ -128,25 +128,25 @@ class GameTheme {
     ),
   ];
 
-  /// Brand primary of the active rank, same as [colorScheme]'s primary
+  /// Culoarea primară a brandului pentru rangul activ, identică cu primary din [colorScheme]
   static Color get primaryColor => active.primary;
 
-  /// Brand secondary of the active rank
+  /// Culoarea secundară a brandului pentru rangul activ
   static Color get secondaryColor => active.secondary;
 
-  /// Decorative red for highlights (badges, stat icons)
+  /// Roșu decorativ pentru evidenieri (insigne, icoane de statistici)
   static Color get accentColor => active.accent;
 
-  /// Mid brand tone (the classic Material orange the screens used directly)
+  /// Tonul mediu al brandului (portocaliul Material clasic folosit direct de ecrane)
   static Color get orange500 => active.mid;
 
-  /// Bright highlight tone (the classic Material yellow role)
+  /// Ton luminos de evidențiere (rolul galben Material clasic)
   static Color get yellow500 => active.bright;
 
-  /// Deep brand tone (the classic deep orange role)
+  /// Ton închis al brandului (rolul portocaliu închis clasic)
   static Color get deepOrange500 => active.deep;
 
-  /// Light tints of the active rank, for cards, borders and soft fills
+  /// Nuanțe deschise ale rangului activ, pentru carduri, chenare și umpleri moi
   static Color get orange50 => active.tint50;
   static Color get orange100 => active.tint100;
   static Color get orange200 => active.tint200;
@@ -155,21 +155,21 @@ class GameTheme {
   static Color get orange700 => active.deep700;
   static Color get orange800 => active.deep800;
 
-  /// Light lemon tint used in card gradients
+  /// Nuanță deschisă de lămâie, folosită în gradienturile cardurilor
   static Color get tintLemon => active.lemon;
 
-  /// Page background gradient, top and bottom
+  /// Gradientul de fundal al paginii, partea de sus și de jos
   static Color get bgTop => active.bgTop;
   static Color get bgBottom => active.bgBottom;
 
-  /// Primary color scheme for the game
+  /// Schema de culori primară pentru joc
   static ColorScheme get colorScheme => ColorScheme(
     primary: active.primary,
     primaryContainer: active.tint100,
     secondary: active.secondary,
     secondaryContainer: active.tint200,
     surface: active.bgTop,
-    error: const Color(0xFFD32F2F), // Error red
+    error: const Color(0xFFD32F2F), // Roșu de eroare
     onPrimary: active.onPrimary,
     onSecondary: Colors.black,
     onSurface: Colors.black87,
@@ -177,7 +177,7 @@ class GameTheme {
     brightness: Brightness.light,
   );
 
-  /// Main theme data, built from the active rank palette
+  /// Datele principale ale temei, construite din paleta rangului activ
   static ThemeData get themeData {
     return ThemeData(
       useMaterial3: true,
@@ -299,27 +299,27 @@ class GameTheme {
     );
   }
 
-  /// Gradient for game header
+  /// Gradient pentru antetul jocului
   static LinearGradient get headerGradient => LinearGradient(
     colors: [active.primary, active.secondary],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  /// Gradient for buttons
+  /// Gradient pentru butoane
   static LinearGradient get buttonGradient => LinearGradient(
     colors: [active.primary, active.mid],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  /// Color for experience points
+  /// Culoare pentru punctele de experiență
   static const Color xpColor = Color(0xFF4CAF50);
 
-  /// Color for coins
+  /// Culoare pentru monede
   static const Color coinColor = Color(0xFFFFD700);
 
-  /// Color for stars
+  /// Culoare pentru stele
   static const Color starColor = Color(0xFFFFEB3B);
 
   /// Accentul decorativ al sezonului curent, după luna calendaristică.
@@ -403,12 +403,12 @@ class SeasonalAccent {
   });
 }
 
-/// One kitchen rank palette: every color that changes with the level.
+/// O paletă de rang de bucătărie: toate culorile care se schimbă cu nivelul.
 ///
-/// Field names describe the role in the UI, not the hue: [mid] is the
-/// classic Material-500 tone the screens used for icons and chips,
-/// [bright] the light gradient partner, [deep] the darker emphasis tone,
-/// and the tint scale mirrors the old Material orange shades.
+/// Numele câmpurilor descriu rolul în interfață, nu nuanța: [mid] este
+/// tonul Material-500 clasic pe care ecranele îl foloseau pentru icoane și chip-uri,
+/// [bright] partenerul luminos din gradient, [deep] tonul mai închis de evidențiere,
+/// iar scara de nuanțe oglindește vechile nuanțe de portocaliu Material.
 class RankPalette {
   final String name;
   final Color primary;
