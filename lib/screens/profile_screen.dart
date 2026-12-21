@@ -28,8 +28,8 @@ class ProfileScreen extends StatefulWidget {
 }
 
 /// Clasa _ProfileScreenState encapsulează datele sau comportamentul asociate acestei entități.
-class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<ProfileScreen>,
-    LocalizationRefreshMixin<ProfileScreen> {
+class _ProfileScreenState extends State<ProfileScreen>
+    with ArrowKeyScrolling<ProfileScreen>, LocalizationRefreshMixin<ProfileScreen> {
   late User _currentUser;
   List<Recipe> _favoriteRecipes = [];
 
@@ -336,21 +336,20 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
 
               const SizedBox(height: 12),
 
-              Row(
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   _buildInfoChip(
                     Icons.access_time,
                     tr('{count} min', {'count': recipe.prepTimeMinutes}),
                   ),
 
-                  const SizedBox(width: 8),
-
                   _buildInfoChip(
                     Icons.restaurant,
                     tr('{count} servings', {'count': recipe.servings}),
                   ),
-
-                  const SizedBox(width: 8),
 
                   _buildInfoChip(
                     Icons.star,

@@ -49,8 +49,8 @@ class RecipesScreen extends StatefulWidget {
 }
 
 /// Clasa _RecipesScreenState encapsulează datele sau comportamentul asociate acestei entități.
-class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<RecipesScreen>,
-    LocalizationRefreshMixin<RecipesScreen> {
+class _RecipesScreenState extends State<RecipesScreen>
+    with ArrowKeyScrolling<RecipesScreen>, LocalizationRefreshMixin<RecipesScreen> {
   double _minMatchThreshold = 0.5; // Default: show recipes with at least 50% match
   SortOption _sortOption = SortOption.bestMatch;
   String _searchQuery = '';
@@ -200,8 +200,10 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
 
                             const SizedBox(height: 8),
 
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              spacing: 8,
+                              runSpacing: 8,
                               children: [
                                 _buildStatItem(
                                   Icons.kitchen,
@@ -227,8 +229,10 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
 
                             const SizedBox(height: 8),
 
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              spacing: 8,
+                              runSpacing: 8,
                               children: [
                                 _buildStatItem(
                                   Icons.leaderboard,
@@ -323,104 +327,119 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                         horizontal: 16,
                         vertical: 8,
                       ),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: GameTheme.orange50,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: GameTheme.orange200,
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            // Match threshold filter
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    tr('🎯 Min Match'),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: GameTheme.orange500,
-                                      fontWeight: FontWeight.bold,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final compact = constraints.maxWidth < 520;
+                          final matchFilter = Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tr('🎯 Min Match'),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: GameTheme.orange500,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Slider(
+                                value: _minMatchThreshold,
+                                min: 0.0,
+                                max: 1.0,
+                                divisions: 10,
+                                label: '${(_minMatchThreshold * 100).toStringAsFixed(0)}%',
+                                activeColor: GameTheme.orange500,
+                                inactiveColor: GameTheme.orange100,
+                                thumbColor: Colors.orange.shade700,
+                                onChanged: (value) {
+                                  setState(() {
+                                    _minMatchThreshold = value;
+                                  });
+                                },
+                              ),
+                            ],
+                          );
+                          final sortFilter = Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tr('🔽 Sort by'),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: GameTheme.orange500,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              DropdownButtonFormField<SortOption>(
+                                isExpanded: true,
+                                initialValue: _sortOption,
+                                items: SortOption.values.map((option) {
+                                  return DropdownMenuItem(
+                                    value: option,
+                                    child: Text(
+                                      tr(option.displayName),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
+                                  );
+                                }).toList(),
+                                onChanged: (value) {
+                                  if (value != null) {
+                                    setState(() {
+                                      _sortOption = value;
+                                    });
+                                  }
+                                },
+                                decoration: InputDecoration(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 4,
                                   ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  isDense: true,
+                                ),
+                              ),
+                            ],
+                          );
 
-                                  Slider(
-                                    value: _minMatchThreshold,
-                                    min: 0.0,
-                                    max: 1.0,
-                                    divisions: 10,
-                                    label: '${(_minMatchThreshold * 100).toStringAsFixed(0)}%',
-                                    activeColor: GameTheme.orange500,
-                                    inactiveColor: GameTheme.orange100,
-                                    thumbColor: Colors.orange.shade700,
-                                    onChanged: (value) {
-                                      setState(() {
-                                        _minMatchThreshold = value;
-                                      });
-                                    },
-                                  ),
-                                ],
+                          return Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: GameTheme.orange50,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: GameTheme.orange200,
+                                width: 1,
                               ),
                             ),
-
-                            Container(
-                              width: 1,
-                              height: 40,
-                              color: GameTheme.orange200,
-                              margin: const EdgeInsets.symmetric(horizontal: 8),
-                            ),
-                            // Sort option
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    tr('🔽 Sort by'),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: GameTheme.orange500,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  DropdownButtonFormField<SortOption>(
-                                    initialValue: _sortOption,
-                                    items: SortOption.values.map((option) {
-                                      return DropdownMenuItem(
-                                        value: option,
-                                        child: Text(tr(option.displayName)),
-                                      );
-                                    }).toList(),
-                                    onChanged: (value) {
-                                      if (value != null) {
-                                        setState(() {
-                                          _sortOption = value;
-                                        });
-                                      }
-                                    },
-                                    decoration: InputDecoration(
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 4,
+                            child: compact
+                                ? Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      matchFilter,
+                                      const SizedBox(height: 8),
+                                      sortFilter,
+                                    ],
+                                  )
+                                : Row(
+                                    children: [
+                                      Expanded(child: matchFilter),
+                                      Container(
+                                        width: 1,
+                                        height: 40,
+                                        color: GameTheme.orange200,
+                                        margin: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                        ),
                                       ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      filled: true,
-                                      fillColor: Colors.white,
-                                      isDense: true,
-                                    ),
+                                      Expanded(child: sortFilter),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                          );
+                        },
                       ),
                     ),
 
@@ -746,7 +765,10 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
 
                         const SizedBox(height: 8),
                         // Stats row
-                        Row(
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 8,
                           children: [
                             // Match percentage badge: "sare" când
                             // procentul se schimbă la retragerea unei
@@ -773,7 +795,6 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                               ),
                             ),
 
-                            const SizedBox(width: 8),
                             // Difficulty stars
                             Row(
                               children: List.generate(5, (index) {
@@ -787,7 +808,6 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                               }),
                             ),
 
-                            const SizedBox(width: 8),
                             // Prep time
                             Row(
                               children: [

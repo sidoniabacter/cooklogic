@@ -47,8 +47,7 @@ class IngredientsScreen extends StatefulWidget {
 
 /// Clasa _IngredientsScreenState encapsulează datele sau comportamentul asociate acestei entități.
 class _IngredientsScreenState extends State<IngredientsScreen>
-    with ArrowKeyScrolling<IngredientsScreen>,
-    LocalizationRefreshMixin<IngredientsScreen> {
+    with ArrowKeyScrolling<IngredientsScreen>, LocalizationRefreshMixin<IngredientsScreen> {
   late List<String> _selectedIngredientIds;
   String _searchQuery = '';
   String? _selectedCategory;
@@ -405,7 +404,6 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                           ],
                         ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             const Icon(
                               Icons.kitchen,
@@ -415,16 +413,19 @@ class _IngredientsScreenState extends State<IngredientsScreen>
 
                             const SizedBox(width: 8),
 
-                            Text(
-                              _selectedCount == 0
-                                  ? tr('Collect ingredients to unlock recipes!')
-                                  : tr('🎉 {count} ingredients selected!', {
-                                      'count': _selectedCount,
-                                    }),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                            Expanded(
+                              child: Text(
+                                _selectedCount == 0
+                                    ? tr('Collect ingredients to unlock recipes!')
+                                    : tr('🎉 {count} ingredients selected!', {
+                                        'count': _selectedCount,
+                                      }),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
                               ),
                             ),
                           ],

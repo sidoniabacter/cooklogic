@@ -40,6 +40,26 @@ flutter test
 `flutter test` runs the widget tests in `test/`. Details and rules for saying
 "it works" live in [Implementation](docs/IMPLEMENTATION.md).
 
+## Screenshots
+
+Screenshots live in `screenshots/`.
+
+| **Collect Ingredients** | **Discover Recipes** |
+| --- | --- |
+| ![Collect Ingredients](screenshots/ingredients.png) | ![Discover Recipes](screenshots/recipes.png) |
+
+| **Recipe Detail** | **Cook Mode** |
+| --- | --- |
+| ![Recipe Detail](screenshots/recipe_detail.png) | ![Cook Mode](screenshots/cook_mode.png) |
+
+| **Add Recipe** | **Login** |
+| --- | --- |
+| ![Add Recipe](screenshots/add_recipe.png) | ![Login](screenshots/login.png) |
+
+| **Achievements** | **Profile** |
+| --- | --- |
+| ![Achievements](screenshots/achievements.png) | ![Profile](screenshots/profile.png) |
+
 ## Repository map
 
 | Path                 | What it holds                                              |

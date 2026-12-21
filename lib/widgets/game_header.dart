@@ -24,8 +24,7 @@ class GameHeader extends StatefulWidget {
 
 /// Clasa _GameHeaderState encapsulează datele sau comportamentul asociat
 /// acestei entități.
-class _GameHeaderState extends State<GameHeader>
-    with LocalizationRefreshMixin<GameHeader> {
+class _GameHeaderState extends State<GameHeader> with LocalizationRefreshMixin<GameHeader> {
   @override
   /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
@@ -62,8 +61,11 @@ class _GameHeaderState extends State<GameHeader>
           child: Column(
             children: [
               // Level and points row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                runAlignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   // Level badge
                   _buildLevelBadge(),
@@ -128,8 +130,10 @@ class _GameHeaderState extends State<GameHeader>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 2,
             children: [
               // Pălăria echipată din magazin, lângă nume/nivel
               if (GameState.equippedHatId != null) ...[
@@ -137,13 +141,9 @@ class _GameHeaderState extends State<GameHeader>
                   GameState.findShopItem(GameState.equippedHatId!)?.emoji ?? '',
                   style: const TextStyle(fontSize: 18),
                 ),
-
-                const SizedBox(width: 6),
               ],
 
               const Icon(Icons.star, color: GameTheme.starColor, size: 24),
-
-              const SizedBox(width: 8),
 
               Text(
                 tr('Level {level}', {'level': GameState.level}),
@@ -153,8 +153,6 @@ class _GameHeaderState extends State<GameHeader>
                   color: Colors.black87,
                 ),
               ),
-
-              const SizedBox(width: 8),
 
               // Current kitchen rank name, colored by the active palette
               Container(
@@ -456,17 +454,18 @@ class _GameHeaderState extends State<GameHeader>
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.kitchen, color: GameTheme.orange500, size: 20),
-
             const SizedBox(width: 8),
-
-            Text(
-              tr('{count} Ingredients Selected', {
-                'count': selectedIngredientCount,
-              }),
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
+            Flexible(
+              child: Text(
+                tr('{count} Ingredients Selected', {
+                  'count': selectedIngredientCount,
+                }),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
               ),
             ),
           ],
@@ -504,13 +503,13 @@ class _GameHeaderState extends State<GameHeader>
           border: Border.all(color: GameTheme.active.deep700, width: 2),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
           children: [
             Icon(Icons.celebration, color: GameTheme.active.deep700, size: 20),
-
-            const SizedBox(width: 8),
-
             Text(
               tr('New kitchen unlocked: {rank}', {'rank': tr(rankName)}),
               style: TextStyle(
@@ -555,13 +554,13 @@ class _GameHeaderState extends State<GameHeader>
           border: Border.all(color: latestAchievement.color, width: 2),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
           children: [
             Icon(latestAchievement.icon, color: latestAchievement.color, size: 20),
-
-            const SizedBox(width: 8),
-
             Text(
               tr('New: {name}', {'name': tr(latestAchievement.name)}),
               style: TextStyle(
@@ -570,8 +569,6 @@ class _GameHeaderState extends State<GameHeader>
                 color: latestAchievement.color,
               ),
             ),
-
-            const SizedBox(width: 8),
 
             Text(
               '+${tr('{points} XP', {'points': latestAchievement.points})}',

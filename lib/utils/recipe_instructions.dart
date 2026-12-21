@@ -19,6 +19,10 @@ String localizedRecipeInstructions(
     replacements['butter'] = 'coconut oil';
   }
 
+  if (selectedSubstitutes.contains('extra_greek_yogurt')) {
+    replacements['sour cream'] = 'Greek yogurt';
+  }
+
   if (selectedSubstitutes.contains('honey')) {
     replacements['sugar'] = 'honey';
   } else if (selectedSubstitutes.contains('brown_sugar')) {

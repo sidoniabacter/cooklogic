@@ -27,8 +27,8 @@ class AddRecipeScreen extends StatefulWidget {
 }
 
 /// Clasa _AddRecipeScreenState encapsulează datele sau comportamentul asociate acestei entități.
-class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrolling<AddRecipeScreen>,
-    LocalizationRefreshMixin<AddRecipeScreen> {
+class _AddRecipeScreenState extends State<AddRecipeScreen>
+    with ArrowKeyScrolling<AddRecipeScreen>, LocalizationRefreshMixin<AddRecipeScreen> {
   final _formKey = GlobalKey<FormState>();
 
   // Scroll controller so the arrow keys can move the form when no text
@@ -266,6 +266,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
 
               // Category
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _selectedCategory,
                 decoration: InputDecoration(
                   labelText: tr('Category'),
@@ -364,125 +365,120 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
 
   /// Builds a single ingredient item widget
   Widget _buildIngredientItem(int index, IngredientItem item) {
+    final compact =
+        MediaQuery.sizeOf(context).width < 480 || MediaQuery.textScalerOf(context).scale(14) > 18;
+    final nameField = TextFormField(
+      initialValue: item.name,
+      decoration: InputDecoration(
+        labelText: tr('Ingredient'),
+        hintText: tr('e.g., Tomato'),
+        border: const OutlineInputBorder(),
+      ),
+      onChanged: (value) {
+        _updateIngredientItem(index, item.copyWith(name: value));
+      },
+    );
+    final categoryField = DropdownButtonFormField<String>(
+      isExpanded: true,
+      initialValue: item.category,
+      decoration: InputDecoration(
+        labelText: tr('Category'),
+        border: const OutlineInputBorder(),
+      ),
+      items: SampleData.getIngredientCategories().map((category) {
+        return DropdownMenuItem(
+          value: category,
+          child: Text(tr(category), overflow: TextOverflow.ellipsis),
+        );
+      }).toList(),
+      onChanged: (value) {
+        _updateIngredientItem(index, item.copyWith(category: value));
+      },
+    );
+    final amountField = TextFormField(
+      initialValue: item.amount,
+      decoration: InputDecoration(
+        labelText: tr('Amount'),
+        hintText: tr('e.g., 2 or 1/3'),
+        border: const OutlineInputBorder(),
+      ),
+      keyboardType: TextInputType.text,
+      validator: validateQuantityAmount,
+      onChanged: (value) {
+        _updateIngredientItem(index, item.copyWith(amount: value));
+      },
+    );
+    final unitField = DropdownButtonFormField<String>(
+      isExpanded: true,
+      initialValue: item.unit,
+      decoration: InputDecoration(
+        labelText: tr('Unit'),
+        border: const OutlineInputBorder(),
+      ),
+      items: _quantityUnits.map((unit) {
+        return DropdownMenuItem(
+          value: unit,
+          child: Text(tr(unit), overflow: TextOverflow.ellipsis),
+        );
+      }).toList(),
+      onChanged: (value) {
+        _updateIngredientItem(index, item.copyWith(unit: value));
+      },
+    );
+
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            Row(
-              children: [
-                // Remove button
-                IconButton(
-                  icon: const Icon(Icons.delete, color: Colors.red),
-                  onPressed: () => _removeIngredientItem(index),
-                ),
-
-                const SizedBox(width: 12),
-
-                // Ingredient name
-                Expanded(
-                  flex: 2,
-                  child: TextFormField(
-                    initialValue: item.name,
-                    decoration: InputDecoration(
-                      labelText: tr('Ingredient'),
-                      hintText: tr('e.g., Tomato'),
-                      border: const OutlineInputBorder(),
-                    ),
-                    onChanged: (value) {
-                      _updateIngredientItem(
-                        index,
-                        item.copyWith(name: value),
-                      );
-                    },
+            if (compact) ...[
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    onPressed: () => _removeIngredientItem(index),
                   ),
+                  const SizedBox(width: 12),
+                  Expanded(child: nameField),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 60),
+                child: Column(
+                  children: [
+                    categoryField,
+                    const SizedBox(height: 12),
+                    amountField,
+                    const SizedBox(height: 12),
+                    unitField,
+                  ],
                 ),
-
-                const SizedBox(width: 12),
-
-                // Category dropdown
-                Expanded(
-                  flex: 1,
-                  child: DropdownButtonFormField<String>(
-                    initialValue: item.category,
-                    decoration: InputDecoration(
-                      labelText: tr('Category'),
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: SampleData.getIngredientCategories().map((category) {
-                      return DropdownMenuItem(
-                        value: category,
-                        child: Text(tr(category)),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      _updateIngredientItem(
-                        index,
-                        item.copyWith(category: value),
-                      );
-                    },
+              ),
+            ] else ...[
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    onPressed: () => _removeIngredientItem(index),
                   ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            Row(
-              children: [
-                const SizedBox(width: 48),
-
-                const SizedBox(width: 12),
-                // Quantity amount
-                Expanded(
-                  flex: 1,
-                  child: TextFormField(
-                    initialValue: item.amount,
-                    decoration: InputDecoration(
-                      labelText: tr('Amount'),
-                      hintText: tr('e.g., 2 or 1/3'),
-                      border: const OutlineInputBorder(),
-                    ),
-                    // Full keyboard so a phone user can type the "/" in
-                    // fractions like 1/3 or 1 1/3
-                    keyboardType: TextInputType.text,
-                    validator: validateQuantityAmount,
-                    onChanged: (value) {
-                      _updateIngredientItem(
-                        index,
-                        item.copyWith(amount: value),
-                      );
-                    },
-                  ),
-                ),
-
-                const SizedBox(width: 12),
-                // Quantity unit
-                Expanded(
-                  flex: 1,
-                  child: DropdownButtonFormField<String>(
-                    initialValue: item.unit,
-                    decoration: InputDecoration(
-                      labelText: tr('Unit'),
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: _quantityUnits.map((unit) {
-                      return DropdownMenuItem(
-                        value: unit,
-                        child: Text(tr(unit)),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      _updateIngredientItem(
-                        index,
-                        item.copyWith(unit: value),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 12),
+                  Expanded(flex: 2, child: nameField),
+                  const SizedBox(width: 12),
+                  Expanded(flex: 1, child: categoryField),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const SizedBox(width: 48),
+                  const SizedBox(width: 12),
+                  Expanded(child: amountField),
+                  const SizedBox(width: 12),
+                  Expanded(child: unitField),
+                ],
+              ),
+            ],
           ],
         ),
       ),

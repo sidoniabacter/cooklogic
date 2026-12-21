@@ -14,6 +14,8 @@ class IngredientSubstitutes {
     'milk': ['yogurt', 'cream', 'evaporated_milk'],
     'yogurt': ['milk', 'cream', 'sour_cream'],
     'cream': ['milk', 'evaporated_milk'],
+    // Equal parts Greek yogurt can replace sour cream in recipes.
+    'sour_cream': ['extra_greek_yogurt'],
 
     // Meat - realistic swaps
     'chicken': ['turkey'],
