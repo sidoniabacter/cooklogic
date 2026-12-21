@@ -5,6 +5,9 @@ import '../models/recipe.dart';
 import '../theme/game_theme.dart';
 import '../models/user.dart';
 import '../data/sample_data.dart';
+import '../utils/app_localization.dart';
+import '../utils/localization_refresh.dart';
+import '../utils/content_localization.dart';
 import '../utils/favorites_storage.dart';
 import '../utils/user_storage.dart';
 import '../widgets/arrow_key_scrolling.dart';
@@ -25,7 +28,8 @@ class ProfileScreen extends StatefulWidget {
 }
 
 /// Clasa _ProfileScreenState encapsulează datele sau comportamentul asociate acestei entități.
-class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<ProfileScreen> {
+class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<ProfileScreen>,
+    LocalizationRefreshMixin<ProfileScreen> {
   late User _currentUser;
   List<Recipe> _favoriteRecipes = [];
 
@@ -91,11 +95,11 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text('${_currentUser.name} - Profile'),
+          title: Text(tr('{name} - Profile', {'name': _currentUser.name})),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: _backToRecipes,
-            tooltip: 'Back to recipes',
+            tooltip: tr('Back to recipes'),
           ),
           actions: [
             IconButton(
@@ -156,7 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
           const SizedBox(height: 5),
 
           Text(
-            'Recipes contributed: $recipeCount',
+            tr('Recipes contributed: {count}', {'count': recipeCount}),
             style: const TextStyle(
               fontSize: 16,
               color: Colors.white,
@@ -177,15 +181,15 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
 
           const SizedBox(height: 20),
 
-          const Text(
-            'You haven\'t added any recipes yet',
-            style: TextStyle(fontSize: 18, color: Colors.grey),
+          Text(
+            tr('You haven\'t added any recipes yet'),
+            style: const TextStyle(fontSize: 18, color: Colors.grey),
           ),
 
           const SizedBox(height: 10),
 
           Text(
-            'Tap the + button to add your first recipe!',
+            tr('Tap the + button to add your first recipe!'),
             style: TextStyle(
               fontSize: 14,
               color: Colors.grey.shade600,
@@ -202,12 +206,12 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
       controller: _scrollController,
       padding: const EdgeInsets.all(16),
       children: [
-        _buildSectionHeader('My Recipes', userRecipes.length),
+        _buildSectionHeader(tr('My Recipes'), userRecipes.length),
         if (userRecipes.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
-              'No contributed recipes yet',
+              tr('No contributed recipes yet'),
               style: TextStyle(color: Colors.grey.shade600),
             ),
           )
@@ -216,12 +220,12 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
 
         const SizedBox(height: 8),
 
-        _buildSectionHeader('Favorites', _favoriteRecipes.length),
+        _buildSectionHeader(tr('Favorites'), _favoriteRecipes.length),
         if (_favoriteRecipes.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
-              'Bookmark a recipe to save it here',
+              tr('Bookmark a recipe to save it here'),
               style: TextStyle(color: Colors.grey.shade600),
             ),
           )
@@ -236,7 +240,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
-        '$title ($count)',
+        tr('{title} ({count})', {'title': title, 'count': count}),
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
       ),
     );
@@ -259,7 +263,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
 
               Expanded(
                 child: Text(
-                  recipe.title,
+                  trRecipeTitle(recipe),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -269,7 +273,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
               ),
 
               Chip(
-                label: Text(recipe.category),
+                label: Text(tr(recipe.category)),
                 backgroundColor: GameTheme.orange100,
                 labelStyle: TextStyle(color: GameTheme.orange500),
               ),
@@ -297,7 +301,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
                 children: [
                   Expanded(
                     child: Text(
-                      recipe.title,
+                      trRecipeTitle(recipe),
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -307,7 +311,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
                   ),
 
                   Chip(
-                    label: Text(recipe.category),
+                    label: Text(tr(recipe.category)),
                     backgroundColor: GameTheme.orange100,
                     labelStyle: TextStyle(color: GameTheme.orange500),
                   ),
@@ -315,7 +319,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
                   IconButton(
                     icon: const Icon(Icons.delete_outline, size: 20),
                     color: Colors.red,
-                    tooltip: 'Remove from my profile',
+                    tooltip: tr('Remove from my profile'),
                     onPressed: () => _deleteRecipe(recipe),
                   ),
                 ],
@@ -324,7 +328,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
               const SizedBox(height: 8),
 
               Text(
-                recipe.description,
+                trRecipeDescription(recipe),
                 style: TextStyle(color: Colors.grey.shade600),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -334,22 +338,33 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
 
               Row(
                 children: [
-                  _buildInfoChip(Icons.access_time, '${recipe.prepTimeMinutes} min'),
+                  _buildInfoChip(
+                    Icons.access_time,
+                    tr('{count} min', {'count': recipe.prepTimeMinutes}),
+                  ),
 
                   const SizedBox(width: 8),
 
-                  _buildInfoChip(Icons.restaurant, '${recipe.servings} servings'),
+                  _buildInfoChip(
+                    Icons.restaurant,
+                    tr('{count} servings', {'count': recipe.servings}),
+                  ),
 
                   const SizedBox(width: 8),
 
-                  _buildInfoChip(Icons.star, 'Difficulty: ${recipe.difficulty.toStringAsFixed(1)}'),
+                  _buildInfoChip(
+                    Icons.star,
+                    tr('Difficulty: {difficulty}', {
+                      'difficulty': recipe.difficulty.toStringAsFixed(1),
+                    }),
+                  ),
                 ],
               ),
 
               const SizedBox(height: 8),
 
               Text(
-                'Ingredients: ${recipe.requiredIngredientIds.length}',
+                tr('Ingredients: {count}', {'count': recipe.requiredIngredientIds.length}),
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
               ),
             ],
@@ -376,7 +391,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'You can contribute up to 5 recipes. Delete one from your profile first.',
+            tr('You can contribute up to 5 recipes. Delete one from your profile first.'),
           ),
           duration: Duration(seconds: 2),
           backgroundColor: GameTheme.orange500,
@@ -451,20 +466,22 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove recipe'),
+        title: Text(tr('Remove recipe')),
         content: Text(
-          'Remove "${recipe.title}" from your profile? '
-          'It will still be visible on the recipes screen.',
+          tr(
+            'Remove "{title}" from your profile? It will still be visible on the recipes screen.',
+            {'title': trRecipeTitle(recipe)},
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
 
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: Text(tr('Remove')),
           ),
         ],
       ),
@@ -486,17 +503,17 @@ class _ProfileScreenState extends State<ProfileScreen> with ArrowKeyScrolling<Pr
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to logout?'),
+        title: Text(tr('Logout')),
+        content: Text(tr('Are you sure you want to logout?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
 
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Logout'),
+            child: Text(tr('Logout')),
           ),
         ],
       ),

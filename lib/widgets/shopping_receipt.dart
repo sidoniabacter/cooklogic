@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/ingredient.dart';
+import '../utils/app_localization.dart';
+import '../utils/content_localization.dart';
 
 /// Bonul de cumpărături: lista ingredientelor lipsă, cu cantitățile lor,
 /// afișată ca un bon de casă în ecranul de detaliu al rețetei.
@@ -8,7 +10,8 @@ import '../models/ingredient.dart';
 /// Decorație pentru secțiunea Shopping List — nu schimbă datele, doar le
 /// arată altfel decât chip-urile.
 class ShoppingReceipt extends StatelessWidget {
-  /// Titlul rețetei, afișat sub antetul bonului
+  /// Titlul rețetei, gata de afișare (localizat de apelant); afișat sub
+  /// antetul bonului, fără o a doua traducere.
   final String recipeTitle;
 
   /// Ingredientele lipsă, în ordinea din rețetă
@@ -117,7 +120,7 @@ class ShoppingReceipt extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              '${i + 1}. ${missingIngredients[i].name}',
+                              '${i + 1}. ${trIngredientName(missingIngredients[i])}',
                               style: TextStyle(
                                 fontFamily: 'monospace',
                                 fontSize: 13,
@@ -126,7 +129,10 @@ class ShoppingReceipt extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            quantities[missingIngredients[i].id] ?? '—',
+                            // Stored quantity unchanged; only the display
+                            // string is localized (known quantity or unit).
+                            // The '—' placeholder passes through as-is.
+                            trQuantity(quantities[missingIngredients[i].id] ?? '—'),
                             style: TextStyle(
                               fontFamily: 'monospace',
                               fontSize: 13,
@@ -157,7 +163,9 @@ class ShoppingReceipt extends StatelessWidget {
           const SizedBox(height: 10),
 
           Text(
-            '${missingIngredients.length} items · Thank you, come again!',
+            tr('{count} items · Thank you, come again!', {
+              'count': missingIngredients.length,
+            }),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: 'monospace',

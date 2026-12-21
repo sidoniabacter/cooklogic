@@ -4,8 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../models/recipe.dart';
 import '../data/sample_data.dart';
 import '../theme/game_theme.dart';
+import '../utils/app_localization.dart';
+import '../utils/localization_refresh.dart';
+import '../utils/content_localization.dart';
 import '../utils/favorites_storage.dart';
 import '../utils/game_feedback.dart';
+import '../utils/recipe_instructions.dart';
 import '../utils/user_storage.dart';
 import '../screens/cook_mode_screen.dart';
 import '../widgets/arrow_key_scrolling.dart';
@@ -37,7 +41,8 @@ class RecipeDetailScreen extends StatefulWidget {
 
 /// Clasa _RecipeDetailScreenState encapsulează datele sau comportamentul asociate acestei entități.
 class _RecipeDetailScreenState extends State<RecipeDetailScreen>
-    with ArrowKeyScrolling<RecipeDetailScreen> {
+    with ArrowKeyScrolling<RecipeDetailScreen>,
+    LocalizationRefreshMixin<RecipeDetailScreen> {
   // Scroll controller so the arrow keys can move the recipe content
   final ScrollController _scrollController = ScrollController();
 
@@ -72,8 +77,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     _loadFavoriteState();
 
     // Potrivire perfectă: toate ingredientele rețetei sunt deja selectate
-    if (widget.recipe.calculateMatchPercentage(_effectiveUserIngredients) >=
-        1.0) {
+    if (widget.recipe.calculateMatchPercentage(_effectiveUserIngredients) >= 1.0) {
       GameFeedback.perfectMatch();
     }
   }
@@ -116,7 +120,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Log in to save favorites'),
+          content: Text(tr('Log in to save favorites')),
           backgroundColor: GameTheme.orange500,
           duration: Duration(seconds: 1),
         ),
@@ -135,7 +139,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          isFavorite ? '⭐ Recipe added to favorites!' : 'Recipe removed from favorites',
+          isFavorite ? tr('⭐ Recipe added to favorites!') : tr('Recipe removed from favorites'),
         ),
         backgroundColor: GameTheme.orange500,
         duration: const Duration(seconds: 1),
@@ -178,7 +182,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(widget.recipe.title),
+        title: Text(trRecipeTitle(widget.recipe)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
@@ -272,7 +276,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                   const SizedBox(height: 20),
                   // Recipe title and category
                   Text(
-                    widget.recipe.title,
+                    trRecipeTitle(widget.recipe),
                     style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
@@ -310,7 +314,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                         const SizedBox(width: 6),
 
                         Text(
-                          widget.recipe.category,
+                          tr(widget.recipe.category),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: GameTheme.orange800,
@@ -335,7 +339,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                           context,
                           Icons.percent,
                           '$matchPercentageInt%',
-                          'Match',
+                          tr('Match'),
                           matchPercentage >= 0.9
                               ? Colors.green
                               : matchPercentage >= 0.7
@@ -346,8 +350,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                         _buildStatItem(
                           context,
                           Icons.timer,
-                          '${widget.recipe.prepTimeMinutes} min',
-                          'Time',
+                          tr('{minutes} min', {
+                            'minutes': widget.recipe.prepTimeMinutes,
+                          }),
+                          tr('Time'),
                           Colors.blue,
                         ),
 
@@ -355,7 +361,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                           context,
                           Icons.restaurant,
                           '${widget.recipe.servings}',
-                          'Serves',
+                          tr('Serves'),
                           Colors.purple,
                         ),
 
@@ -363,7 +369,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                           context,
                           Icons.star,
                           widget.recipe.difficulty.toStringAsFixed(1),
-                          'Difficulty',
+                          tr('Difficulty'),
                           Colors.amber,
                         ),
                       ],
@@ -382,7 +388,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Description
-                  _buildSectionHeader('📝 Description'),
+                  _buildSectionHeader(tr('📝 Description')),
 
                   const SizedBox(height: 8),
 
@@ -401,7 +407,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                       ],
                     ),
                     child: Text(
-                      widget.recipe.description,
+                      trRecipeDescription(widget.recipe),
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.grey.shade700,
@@ -413,7 +419,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                   const SizedBox(height: 20),
 
                   // Ingredients section
-                  _buildSectionHeader('🛒 Ingredients'),
+                  _buildSectionHeader(tr('🛒 Ingredients')),
 
                   const SizedBox(height: 8),
 
@@ -450,7 +456,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                 ),
                               ),
                               child: Text(
-                                '✅ ${availableIngredients.length} available',
+                                tr('✅ {count} available', {'count': availableIngredients.length}),
                                 style: TextStyle(
                                   color: Colors.green.shade700,
                                   fontWeight: FontWeight.bold,
@@ -474,7 +480,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                   ),
                                 ),
                                 child: Text(
-                                  '➕ ${missingIngredients.length} needed',
+                                  tr('➕ {count} needed', {'count': missingIngredients.length}),
                                   style: TextStyle(
                                     color: Colors.red.shade700,
                                     fontWeight: FontWeight.bold,
@@ -493,9 +499,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
 
                           // Check if this ingredient was added as a substitute
                           final isSubstitute = _selectedSubstitutes.contains(ingredient?.id);
+                          final baseName = ingredient == null
+                              ? tr('Unknown')
+                              : trIngredientName(ingredient);
                           final displayName = isSubstitute
-                              ? '${ingredient?.name} (substituted)'
-                              : ingredient?.name ?? 'Unknown';
+                              ? tr('{name} (substituted)', {
+                                  'name': baseName,
+                                })
+                              : baseName;
                           final quantity = ingredient == null
                               ? null
                               : widget.recipe.ingredientQuantities[ingredient.id];
@@ -555,7 +566,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                               ),
                                               children: [
                                                 TextSpan(
-                                                  text: '— $quantity',
+                                                  text: '— ${trQuantity(quantity)}',
                                                   style: TextStyle(
                                                     fontSize: 14,
                                                     fontWeight: FontWeight.normal,
@@ -577,7 +588,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        ingredient!.category!,
+                                        tr(ingredient!.category!),
                                         style: TextStyle(
                                           fontSize: 10,
                                           color: Colors.orange.shade700,
@@ -599,9 +610,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
 
                     Row(
                       children: [
-                        Expanded(child: _buildSectionHeader('🛍️ Shopping List')),
+                        Expanded(child: _buildSectionHeader(tr('🛍️ Shopping List'))),
                         IconButton(
-                          tooltip: _showReceipt ? 'Show chips' : 'Show receipt',
+                          tooltip: _showReceipt ? tr('Show chips') : tr('Show receipt'),
                           icon: Icon(
                             _showReceipt ? Icons.view_list : Icons.receipt_long,
                             color: GameTheme.orange700,
@@ -626,7 +637,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                         // Vizualizare bon de casă: lista simplă de cumpărături
                         if (_showReceipt) {
                           return ShoppingReceipt(
-                            recipeTitle: widget.recipe.title,
+                            recipeTitle: trRecipeTitle(widget.recipe),
                             missingIngredients: missingIngredients,
                             quantities: widget.recipe.ingredientQuantities,
                           );
@@ -643,7 +654,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'You need to buy these ingredients:',
+                                tr('You need to buy these ingredients:'),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
@@ -663,8 +674,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                       Chip(
                                         label: Text(
                                           widget.recipe.ingredientQuantities[ingredient.id] == null
-                                              ? ingredient.name
-                                              : '${ingredient.name} — ${widget.recipe.ingredientQuantities[ingredient.id]}',
+                                              ? trIngredientName(ingredient)
+                                              : '${trIngredientName(ingredient)} — ${trQuantity(widget.recipe.ingredientQuantities[ingredient.id]!)}',
                                         ),
                                         backgroundColor: Colors.red.shade50,
                                         labelStyle: TextStyle(
@@ -689,7 +700,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                             runSpacing: 8,
                                             children: [
                                               Text(
-                                                'Can substitute: ',
+                                                tr('Can substitute: '),
                                                 style: TextStyle(
                                                   fontSize: 12,
                                                   color: Colors.grey.shade600,
@@ -698,7 +709,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                                               ...substitutes.map((sub) {
                                                 return FilterChip(
                                                   label: Text(
-                                                    sub.name,
+                                                    trIngredientName(sub),
                                                     style: const TextStyle(fontSize: 12),
                                                   ),
                                                   backgroundColor: GameTheme.orange50,
@@ -744,7 +755,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                   const SizedBox(height: 20),
 
                   // Instructions section
-                  _buildSectionHeader('👨‍🍳 Instructions'),
+                  _buildSectionHeader(tr('👨‍🍳 Instructions')),
 
                   const SizedBox(height: 8),
 
@@ -782,7 +793,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
       floatingActionButton: PressableScale(
         child: FloatingActionButton.extended(
           icon: const Icon(Icons.emoji_food_beverage),
-          label: const Text('Start Cooking!'),
+          label: Text(tr('Start Cooking!')),
           onPressed: () {
             GameFeedback.tap();
             Navigator.push(
@@ -790,7 +801,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
               MaterialPageRoute(
                 builder: (context) => CookModeScreen(
                   title: widget.recipe.title,
-                  instructions: _getModifiedInstructions(),
+                  instructions: widget.recipe.instructions,
+                  recipe: widget.recipe,
+                  selectedSubstitutes: _selectedSubstitutes,
                 ),
               ),
             );
@@ -802,36 +815,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     );
   }
 
-  /// Gets modified instructions based on selected substitutes
+  /// Gets modified instructions based on selected substitutes.
+  ///
+  /// Returns display instructions with the selected substitutes applied.
   String _getModifiedInstructions() {
-    String instructions = widget.recipe.instructions;
-
-    // Replace butter with selected fat substitute
-    if (_selectedSubstitutes.contains('margarine')) {
-      instructions = instructions.replaceAll('butter', 'margarine');
-    } else if (_selectedSubstitutes.contains('vegetable_oil')) {
-      instructions = instructions.replaceAll('butter', 'vegetable oil');
-    } else if (_selectedSubstitutes.contains('coconut_oil')) {
-      instructions = instructions.replaceAll('butter', 'coconut oil');
-    }
-
-    // Replace sugar with selected sweetener substitute
-    if (_selectedSubstitutes.contains('honey')) {
-      instructions = instructions.replaceAll('sugar', 'honey');
-    } else if (_selectedSubstitutes.contains('brown_sugar')) {
-      instructions = instructions.replaceAll('sugar', 'brown sugar');
-    }
-
-    // Replace milk with selected liquid substitute
-    if (_selectedSubstitutes.contains('almond_milk')) {
-      instructions = instructions.replaceAll('milk', 'almond milk');
-    } else if (_selectedSubstitutes.contains('soy_milk')) {
-      instructions = instructions.replaceAll('milk', 'soy milk');
-    } else if (_selectedSubstitutes.contains('oat_milk')) {
-      instructions = instructions.replaceAll('milk', 'oat milk');
-    }
-
-    return instructions;
+    return localizedRecipeInstructions(widget.recipe, _selectedSubstitutes);
   }
 
   /// Builds a section header

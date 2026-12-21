@@ -629,6 +629,114 @@ class SampleData {
     ),
   ];
 
+  // Fixed catalog IDs used by display localization. Runtime contributions
+  // are never added to these sets, even when their text matches a built-in
+  // English string.
+  static const Set<String> _builtInIngredientIds = {
+    'egg',
+    'milk',
+    'butter',
+    'cheese',
+    'yogurt',
+    'margarine',
+    'ghee',
+    'cream',
+    'evaporated_milk',
+    'feta',
+    'mozzarella',
+    'cheddar',
+    'sour_cream',
+    'tomato',
+    'onion',
+    'garlic',
+    'lettuce',
+    'carrot',
+    'potato',
+    'bell_pepper',
+    'spinach',
+    'shallot',
+    'leek',
+    'sweet_potato',
+    'parsnip',
+    'kale',
+    'swiss_chard',
+    'cabbage',
+    'zucchini',
+    'cucumber',
+    'chicken',
+    'beef',
+    'pork',
+    'bacon',
+    'turkey',
+    'lamb',
+    'ham',
+    'flour',
+    'rice',
+    'pasta',
+    'bread',
+    'corn_starch',
+    'quinoa',
+    'couscous',
+    'olive_oil',
+    'salt',
+    'pepper',
+    'sugar',
+    'honey',
+    'vegetable_oil',
+    'sunflower_oil',
+    'maple_syrup',
+    'soy_sauce',
+    'tomato_paste',
+    'tomato_sauce',
+    'apple',
+    'banana',
+    'lemon',
+    'orange',
+    'pear',
+    'mango',
+    'lime',
+    'grapefruit',
+    'paprika',
+    'cinnamon',
+    'oregano',
+    'cayenne',
+    'chili_powder',
+    'thyme',
+    'basil',
+    'marjoram',
+    'nutmeg',
+    'allspice',
+    'garlic_powder',
+    'water',
+    'vinegar',
+    'baking_powder',
+    'baking_soda',
+  };
+  static const Set<String> _builtInRecipeIds = {
+    'scrambled_eggs',
+    'omelette',
+    'pancakes',
+    'zucchini_fritters',
+    'grilled_cheese',
+    'caesar_salad',
+    'chicken_stir_fry',
+    'vegetable_soup',
+    'cucumber_salad',
+    'spaghetti_bolognese',
+    'roast_chicken',
+    'beef_stew',
+    'stuffed_bell_peppers',
+    'shepherds_pie',
+    'chicken_fried_rice',
+    'apple_pie',
+    'banana_bread',
+    'lemonade',
+  };
+
+  static bool isBuiltInIngredient(String id) => _builtInIngredientIds.contains(id);
+
+  static bool isBuiltInRecipe(String id) => _builtInRecipeIds.contains(id);
+
   /// Gets ingredients by category
   static List<Ingredient> getIngredientsByCategory(String category) {
     return ingredients.where((ingredient) => ingredient.category == category).toList();
@@ -678,10 +786,7 @@ class SampleData {
   /// necunoscute sunt ignorate, ca o rețetă ștearsă să nu strice lista.
   static List<Recipe> recipesForSeason(String seasonKey) {
     final ids = seasonalRecipeIds[seasonKey] ?? const [];
-    return ids
-        .map(findRecipeById)
-        .whereType<Recipe>()
-        .toList();
+    return ids.map(findRecipeById).whereType<Recipe>().toList();
   }
 
   /// Gets all available categories for ingredients

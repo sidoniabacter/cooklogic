@@ -4,6 +4,8 @@ import 'package:uuid/uuid.dart';
 
 import '../models/user.dart';
 import '../theme/game_theme.dart';
+import '../utils/app_localization.dart';
+import '../utils/localization_refresh.dart';
 import '../utils/game_state.dart';
 import '../utils/user_storage.dart';
 import '../widgets/arrow_key_scrolling.dart';
@@ -21,7 +23,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 /// Clasa _LoginScreenState encapsulează datele sau comportamentul asociate acestei entități.
-class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginScreen> {
+class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginScreen>,
+    LocalizationRefreshMixin<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
 
@@ -63,7 +66,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Login to CookLogic'),
+        title: Text(tr('Login to CookLogic')),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -91,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
 
                       // Title
                       Text(
-                        'Welcome to CookLogic',
+                        tr('Welcome to CookLogic'),
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -101,9 +104,9 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
 
                       const SizedBox(height: 8),
 
-                      const Text(
-                        'Add your own recipes and share with the community',
-                        style: TextStyle(color: Colors.grey),
+                      Text(
+                        tr('Add your own recipes and share with the community'),
+                        style: const TextStyle(color: Colors.grey),
                         textAlign: TextAlign.center,
                       ),
 
@@ -112,21 +115,21 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
                       // Username field
                       TextFormField(
                         controller: _usernameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Username',
-                          hintText: 'Enter your username',
-                          prefixIcon: Icon(Icons.person_outline),
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: tr('Username'),
+                          hintText: tr('Enter your username'),
+                          prefixIcon: const Icon(Icons.person_outline),
+                          border: const OutlineInputBorder(),
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Please enter a username';
+                            return tr('Please enter a username');
                           }
                           if (value.trim().length < 2) {
-                            return 'Username must be at least 2 characters';
+                            return tr('Username must be at least 2 characters');
                           }
                           if (value.trim().length > 20) {
-                            return 'Username must be at most 20 characters';
+                            return tr('Username must be at most 20 characters');
                           }
                           return null;
                         },
@@ -147,9 +150,9 @@ class _LoginScreenState extends State<LoginScreen> with ArrowKeyScrolling<LoginS
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                          child: const Text(
-                            'Login',
-                            style: TextStyle(
+                          child: Text(
+                            tr('Login'),
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),

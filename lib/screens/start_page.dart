@@ -2,8 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/game_theme.dart';
+import '../utils/app_localization.dart';
+import '../utils/localization_refresh.dart';
 import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
+import '../widgets/language_selector.dart';
 
 /// Start page for CookLogic - an app that creates recipes from available ingredients
 /// This version has a game-like theme!
@@ -16,7 +19,8 @@ class StartPage extends StatefulWidget {
 }
 
 /// Clasa _StartPageState encapsulează datele sau comportamentul asociate acestei entități.
-class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage> {
+class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>,
+    LocalizationRefreshMixin<StartPage> {
   // Scroll controller so the arrow keys can move the page content
   final ScrollController _scrollController = ScrollController();
 
@@ -52,10 +56,16 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('CookLogic'),
+        title: Text(tr('CookLogic')),
         centerTitle: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
+        actions: const <Widget>[
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: LanguageSelector(),
+          ),
+        ],
       ),
       body: Container(
         decoration: BoxDecoration(
@@ -128,7 +138,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                   StaggeredEntrance(
                     index: 1,
                     child: Text(
-                      'CookLogic',
+                      tr('CookLogic'),
                       style: TextStyle(
                         fontSize: 36,
                         fontWeight: FontWeight.bold,
@@ -196,7 +206,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  GameTheme.seasonalAccent!.label,
+                                  tr(GameTheme.seasonalAccent!.label),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
@@ -216,7 +226,7 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                   StaggeredEntrance(
                     index: 2,
                     child: Text(
-                      'Create recipes with the ingredients you have on hand',
+                      tr('Create recipes with the ingredients you have on hand'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 18,
@@ -245,8 +255,10 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                           ),
                         ],
                       ),
-                      child: const Text(
-                        'Become a master chef! Collect ingredients, unlock recipes, and earn points as you discover delicious meals using what you already have in your kitchen.',
+                      child: Text(
+                        tr(
+                          'Become a master chef! Collect ingredients, unlock recipes, and earn points as you discover delicious meals using what you already have in your kitchen.',
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 16,
@@ -264,11 +276,14 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        FeatureChip(text: '⭐ Earn XP', icon: Icons.star),
+                        FeatureChip(text: tr('⭐ Earn XP'), icon: Icons.star),
 
                         const SizedBox(width: 16),
 
-                        FeatureChip(text: '🏆 Achievements', icon: Icons.emoji_events),
+                        FeatureChip(
+                          text: tr('🏆 Achievements'),
+                          icon: Icons.emoji_events,
+                        ),
                       ],
                     ),
                   ),
@@ -280,11 +295,14 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        FeatureChip(text: '🎮 Game Mode', icon: Icons.games),
+                        FeatureChip(text: tr('🎮 Game Mode'), icon: Icons.games),
 
                         const SizedBox(width: 16),
 
-                        FeatureChip(text: '👨‍🍳 Level Up', icon: Icons.emoji_food_beverage),
+                        FeatureChip(
+                          text: tr('👨‍🍳 Level Up'),
+                          icon: Icons.emoji_food_beverage,
+                        ),
                       ],
                     ),
                   ),
@@ -310,10 +328,10 @@ class _StartPageState extends State<StartPage> with ArrowKeyScrolling<StartPage>
                         ),
                         child: ElevatedButton.icon(
                           icon: const Icon(Icons.play_arrow, size: 28, color: Colors.white),
-                          label: const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                          label: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                             child: Text(
-                              'PLAY NOW',
+                              tr('PLAY NOW'),
                               style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,

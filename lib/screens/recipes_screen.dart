@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../data/sample_data.dart';
 import '../theme/game_theme.dart';
 import '../models/recipe.dart';
+import '../utils/app_localization.dart';
+import '../utils/localization_refresh.dart';
+import '../utils/content_localization.dart';
 import '../utils/recipe_matcher.dart';
 import '../utils/game_feedback.dart';
 import '../utils/game_state.dart';
@@ -46,7 +49,8 @@ class RecipesScreen extends StatefulWidget {
 }
 
 /// Clasa _RecipesScreenState encapsulează datele sau comportamentul asociate acestei entități.
-class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<RecipesScreen> {
+class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<RecipesScreen>,
+    LocalizationRefreshMixin<RecipesScreen> {
   double _minMatchThreshold = 0.5; // Default: show recipes with at least 50% match
   SortOption _sortOption = SortOption.bestMatch;
   String _searchQuery = '';
@@ -84,8 +88,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
     // Dacă ingredientul filtrat a fost deselectat între timp, filtrul
     // „gătește cu acesta” nu mai are sens și se șterge după frame.
     final filteredId = widget.useItUpIngredientId;
-    if (filteredId != null &&
-        !widget.selectedIngredientIds.contains(filteredId)) {
+    if (filteredId != null && !widget.selectedIngredientIds.contains(filteredId)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) widget.onUseItUpCleared?.call();
       });
@@ -187,7 +190,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                         child: Column(
                           children: [
                             Text(
-                              '🎯 Your Progress',
+                              tr('🎯 Your Progress'),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -202,19 +205,21 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                               children: [
                                 _buildStatItem(
                                   Icons.kitchen,
-                                  '${widget.selectedIngredientIds.length} Ingredients',
+                                  tr('{count} Ingredients', {
+                                    'count': widget.selectedIngredientIds.length,
+                                  }),
                                   GameTheme.accentColor,
                                 ),
 
                                 _buildStatItem(
                                   Icons.restaurant_menu,
-                                  '${stats['totalMatches']} Recipes',
+                                  tr('{count} Recipes', {'count': stats['totalMatches']}),
                                   Colors.green,
                                 ),
 
                                 _buildStatItem(
                                   Icons.star,
-                                  '${stats['exactMatches']} Perfect',
+                                  tr('{count} Perfect', {'count': stats['exactMatches']}),
                                   GameTheme.deepOrange500,
                                 ),
                               ],
@@ -227,19 +232,21 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                               children: [
                                 _buildStatItem(
                                   Icons.leaderboard,
-                                  'Level ${GameState.level}',
+                                  tr('Level {level}', {'level': GameState.level}),
                                   Colors.purple,
                                 ),
 
                                 _buildStatItem(
                                   Icons.monetization_on,
-                                  '${GameState.points} XP',
+                                  tr('{points} XP', {'points': GameState.points}),
                                   GameTheme.deepOrange500,
                                 ),
 
                                 _buildStatItem(
                                   Icons.emoji_events,
-                                  '${GameState.unlockedAchievements.length} Badges',
+                                  tr('{count} Badges', {
+                                    'count': GameState.unlockedAchievements.length,
+                                  }),
                                   GameTheme.accentColor,
                                   onTap: () {
                                     GameFeedback.tap();
@@ -276,8 +283,8 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                           onTap: onInputFieldTapped,
                           onTapOutside: onInputFieldTapOutside,
                           decoration: InputDecoration(
-                            labelText: '🔍 Search recipes',
-                            hintText: 'e.g., Pancakes, Chicken Stir Fry',
+                            labelText: tr('🔍 Search recipes'),
+                            hintText: tr('e.g., Pancakes, Chicken Stir Fry'),
                             prefixIcon: Icon(
                               Icons.search,
                               color: Colors.orange.shade700,
@@ -334,7 +341,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '🎯 Min Match',
+                                    tr('🎯 Min Match'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: GameTheme.orange500,
@@ -373,7 +380,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '🔽 Sort by',
+                                    tr('🔽 Sort by'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: GameTheme.orange500,
@@ -385,7 +392,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                     items: SortOption.values.map((option) {
                                       return DropdownMenuItem(
                                         value: option,
-                                        child: Text(option.displayName),
+                                        child: Text(tr(option.displayName)),
                                       );
                                     }).toList(),
                                     onChanged: (value) {
@@ -426,11 +433,21 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                       child: Text(
                         filteredRecipes.isEmpty
                             ? widget.selectedIngredientIds.isEmpty
-                                  ? '🎮 Select some ingredients to discover recipes!'
-                                  : '😢 No recipes match your ingredients. Try lowering the match threshold.'
-                            : '✨ ${filteredRecipes.length} recipe${filteredRecipes.length != 1 ? 's' : ''} found!',
+                                  ? tr('🎮 Select some ingredients to discover recipes!')
+                                  : tr(
+                                      '😢 No recipes match your ingredients. Try lowering the match threshold.',
+                                    )
+                            : filteredRecipes.length == 1
+                            ? tr('✨ {count} recipe found!', {
+                                'count': filteredRecipes.length,
+                              })
+                            : tr('✨ {count} recipes found!', {
+                                'count': filteredRecipes.length,
+                              }),
                         style: TextStyle(
-                          color: filteredRecipes.isEmpty ? GameTheme.orange500 : Colors.green.shade700,
+                          color: filteredRecipes.isEmpty
+                              ? GameTheme.orange500
+                              : Colors.green.shade700,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -458,8 +475,8 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
 
                           Text(
                             widget.selectedIngredientIds.isEmpty
-                                ? 'No ingredients selected'
-                                : 'No matching recipes found',
+                                ? tr('No ingredients selected')
+                                : tr('No matching recipes found'),
                             style: TextStyle(
                               color: Colors.grey.shade600,
                               fontSize: 18,
@@ -471,7 +488,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                           if (widget.selectedIngredientIds.isNotEmpty)
                             ElevatedButton.icon(
                               icon: const Icon(Icons.arrow_back),
-                              label: const Text('Back to Ingredients'),
+                              label: Text(tr('Back to Ingredients')),
                               onPressed: () {
                                 GameFeedback.tap();
                                 Navigator.pop(context);
@@ -662,7 +679,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                           children: [
                             Expanded(
                               child: Text(
-                                recipe.title,
+                                trRecipeTitle(recipe),
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
@@ -682,8 +699,8 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                   color: GameTheme.orange500,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: const Text(
-                                  'NEW',
+                                child: Text(
+                                  tr('NEW'),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 10,
@@ -695,7 +712,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                             const SizedBox(width: 4),
                             if (isMakeableWithSubs)
                               Tooltip(
-                                message: 'All missing ingredients have substitutes',
+                                message: tr('All missing ingredients have substitutes'),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 6,
@@ -718,7 +735,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                         const SizedBox(height: 4),
 
                         Text(
-                          recipe.description,
+                          trRecipeDescription(recipe),
                           style: TextStyle(
                             color: Colors.grey.shade600,
                             fontSize: 13,
@@ -783,7 +800,9 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                                 const SizedBox(width: 4),
 
                                 Text(
-                                  '${recipe.prepTimeMinutes}min',
+                                  tr('{minutes}min', {
+                                    'minutes': recipe.prepTimeMinutes,
+                                  }),
                                   style: const TextStyle(fontSize: 11),
                                 ),
                               ],
@@ -795,7 +814,11 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                         // Missing ingredients (if any)
                         if (missingIngredients.isNotEmpty && matchPercentage < 1.0)
                           Text(
-                            '➕ Need: ${missingIngredients.map((i) => i.name).join(", ")}',
+                            tr('➕ Need: {ingredients}', {
+                              'ingredients': missingIngredients
+                                  .map((i) => trIngredientName(i))
+                                  .join(', '),
+                            }),
                             style: TextStyle(
                               color: Colors.orange.shade700,
                               fontSize: 11,
@@ -816,7 +839,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
                             border: Border.all(color: GameTheme.orange200),
                           ),
                           child: Text(
-                            recipe.category,
+                            tr(recipe.category),
                             style: TextStyle(
                               color: Colors.orange.shade700,
                               fontSize: 10,
@@ -849,9 +872,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
     final ingredientId = widget.useItUpIngredientId;
     if (ingredientId == null) return recipes;
 
-    return recipes
-        .where((recipe) => recipe.requiredIngredientIds.contains(ingredientId))
-        .toList();
+    return recipes.where((recipe) => recipe.requiredIngredientIds.contains(ingredientId)).toList();
   }
 
   /// Builds the dismissible "Cooking with" banner for the use-it-up filter
@@ -860,7 +881,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
     if (ingredientId == null) return const SizedBox.shrink();
 
     final ingredient = SampleData.findIngredientById(ingredientId);
-    final name = ingredient?.name ?? ingredientId;
+    final name = ingredient != null ? trIngredientName(ingredient) : tr('Unknown');
 
     return Padding(
       padding: const EdgeInsets.only(left: 16, right: 16, top: 16),
@@ -877,7 +898,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                '🍳 Cooking with: $name',
+                tr('🍳 Cooking with: {name}', {'name': name}),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -887,7 +908,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
             ),
             IconButton(
               icon: Icon(Icons.close, size: 18, color: GameTheme.orange700),
-              tooltip: 'Clear filter',
+              tooltip: tr('Clear filter'),
               onPressed: () {
                 GameFeedback.tap();
                 widget.onUseItUpCleared?.call();
@@ -905,7 +926,7 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
       case SortOption.bestMatch:
         return List.from(recipes); // Already sorted by match percentage
       case SortOption.name:
-        return [...recipes]..sort((a, b) => a.title.compareTo(b.title));
+        return [...recipes]..sort((a, b) => trRecipeTitle(a).compareTo(trRecipeTitle(b)));
       case SortOption.prepTime:
         return [...recipes]..sort((a, b) => a.prepTimeMinutes.compareTo(b.prepTimeMinutes));
       case SortOption.difficulty:
@@ -919,12 +940,14 @@ class _RecipesScreenState extends State<RecipesScreen> with ArrowKeyScrolling<Re
   List<Recipe> _filterBySearch(List<Recipe> recipes) {
     if (_searchQuery.isEmpty) return recipes;
 
+    final query = _searchQuery.toLowerCase();
     return recipes.where((recipe) {
-      return recipe.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          recipe.description.toLowerCase().contains(
-            _searchQuery.toLowerCase(),
-          ) ||
-          recipe.category.toLowerCase().contains(_searchQuery.toLowerCase());
+      return recipe.title.toLowerCase().contains(query) ||
+          trRecipeTitle(recipe).toLowerCase().contains(query) ||
+          recipe.description.toLowerCase().contains(query) ||
+          trRecipeDescription(recipe).toLowerCase().contains(query) ||
+          recipe.category.toLowerCase().contains(query) ||
+          tr(recipe.category).toLowerCase().contains(query);
     }).toList();
   }
 }

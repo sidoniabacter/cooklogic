@@ -7,7 +7,6 @@
 // lib/screens/start_page.dart (the PressableScale/StaggeredEntrance wrappers
 // are omitted because they only affect interaction and entrance animation).
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' show ImageByteFormat;
 
 import 'package:flutter/rendering.dart';

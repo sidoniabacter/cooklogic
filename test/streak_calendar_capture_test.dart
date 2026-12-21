@@ -6,7 +6,6 @@
 // The state is driven through the real public API (GameState.reset and
 // recordDailyActivity) exactly as rank_badge_streak_test.dart does.
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' show ImageByteFormat;
 
 import 'package:flutter/rendering.dart';

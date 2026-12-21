@@ -757,3 +757,9 @@ analyze` only reports zero deprecation notices with this import, not the
   — the wide perforation dot rows are part of the receipt look and were not
   requested to change; aligning names and quantities into a dotted-leader
   line (name .... quantity) — beyond the request, which was centering only.
+
+## 2026-12-21: Simplify EN/RO localization for user content
+
+- Decision: Keep built-in UI and catalog translations in the existing local Romanian dictionary, preserve user-entered source text, and use lightweight MyMemory requests for user-added ingredients, recipes and quantities in the selected language.
+- Why: This covers built-in content, favorites and custom contributions without persistent translation storage or chunking. Cost: translations are session-only and may be fetched again after restart; failures and text over 500 UTF-8 bytes remain in the original language; Romanian detection uses diacritics and common words; user text is sent to MyMemory with rate-limit and privacy trade-offs.
+- Rejected: Persistent SharedPreferences caching with chunking and request lifecycle machinery — too much complexity for the approved requirement; rewriting Romanian input to English on save — would change the user's saved source text; dictionary-only handling of arbitrary user content — it cannot translate text not already listed; automatically translating every missing UI string — unnecessary network requests for built-in UI already covered by the dictionary.

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/game_theme.dart';
+import '../utils/app_localization.dart';
+import '../utils/localization_refresh.dart';
 import '../utils/game_feedback.dart';
 import '../utils/game_state.dart';
 import 'animations.dart';
@@ -22,7 +24,8 @@ class GameHeader extends StatefulWidget {
 
 /// Clasa _GameHeaderState encapsulează datele sau comportamentul asociat
 /// acestei entități.
-class _GameHeaderState extends State<GameHeader> {
+class _GameHeaderState extends State<GameHeader>
+    with LocalizationRefreshMixin<GameHeader> {
   @override
   /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
@@ -143,7 +146,7 @@ class _GameHeaderState extends State<GameHeader> {
               const SizedBox(width: 8),
 
               Text(
-                'Level ${GameState.level}',
+                tr('Level {level}', {'level': GameState.level}),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -161,7 +164,7 @@ class _GameHeaderState extends State<GameHeader> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  GameTheme.active.name,
+                  tr(GameTheme.active.name),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -176,7 +179,7 @@ class _GameHeaderState extends State<GameHeader> {
 
           // Titlul de bucătar, derivat din nivel
           Text(
-            GameState.chefTitle,
+            tr(GameState.chefTitle),
             style: const TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
@@ -224,8 +227,8 @@ class _GameHeaderState extends State<GameHeader> {
 
             const SizedBox(width: 4),
 
-            const Text(
-              'XP',
+            Text(
+              tr('XP'),
               style: TextStyle(
                 fontSize: 14,
                 color: Colors.grey,
@@ -245,9 +248,9 @@ class _GameHeaderState extends State<GameHeader> {
       valueListenable: GameState.soundNotifier,
       builder: (context, enabled, _) {
         return Tooltip(
-          message: enabled
-              ? 'Sound on — tap to mute'
-              : 'Sound off — tap to unmute',
+          message: tr(
+            enabled ? 'Sound on — tap to mute' : 'Sound off — tap to unmute',
+          ),
           child: GestureDetector(
             onTap: () {
               final newEnabled = !GameState.soundEnabled;
@@ -289,7 +292,7 @@ class _GameHeaderState extends State<GameHeader> {
         return PopOnChange(
           trigger: coins,
           child: Tooltip(
-            message: 'Your coins — tap to open the shop',
+            message: tr('Your coins — tap to open the shop'),
             child: GestureDetector(
               onTap: () {
                 GameFeedback.tap();
@@ -350,7 +353,10 @@ class _GameHeaderState extends State<GameHeader> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Level ${GameState.level} → ${GameState.level + 1}',
+          tr('Level {current} → {next}', {
+            'current': GameState.level,
+            'next': GameState.level + 1,
+          }),
           style: const TextStyle(
             color: Colors.white,
             fontSize: 12,
@@ -407,7 +413,7 @@ class _GameHeaderState extends State<GameHeader> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '$currentXP XP',
+              tr('{points} XP', {'points': currentXP}),
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 10,
@@ -415,7 +421,7 @@ class _GameHeaderState extends State<GameHeader> {
             ),
 
             Text(
-              '$nextLevelXP XP',
+              tr('{points} XP', {'points': nextLevelXP}),
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 10,
@@ -454,7 +460,9 @@ class _GameHeaderState extends State<GameHeader> {
             const SizedBox(width: 8),
 
             Text(
-              '$selectedIngredientCount Ingredients Selected',
+              tr('{count} Ingredients Selected', {
+                'count': selectedIngredientCount,
+              }),
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -504,7 +512,7 @@ class _GameHeaderState extends State<GameHeader> {
             const SizedBox(width: 8),
 
             Text(
-              'New kitchen unlocked: $rankName',
+              tr('New kitchen unlocked: {rank}', {'rank': tr(rankName)}),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -555,7 +563,7 @@ class _GameHeaderState extends State<GameHeader> {
             const SizedBox(width: 8),
 
             Text(
-              'New: ${latestAchievement.name}',
+              tr('New: {name}', {'name': tr(latestAchievement.name)}),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -566,7 +574,7 @@ class _GameHeaderState extends State<GameHeader> {
             const SizedBox(width: 8),
 
             Text(
-              '+${latestAchievement.points} XP',
+              '+${tr('{points} XP', {'points': latestAchievement.points})}',
               style: TextStyle(
                 fontSize: 12,
                 color: GameTheme.coinColor,

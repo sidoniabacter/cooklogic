@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../utils/app_localization.dart';
+import '../utils/localization_refresh.dart';
 import '../utils/game_state.dart';
 import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
@@ -19,7 +21,8 @@ class AchievementsScreen extends StatefulWidget {
 
 /// Clasa _AchievementsScreenState encapsulează datele sau comportamentul asociate acestei entități.
 class _AchievementsScreenState extends State<AchievementsScreen>
-    with ArrowKeyScrolling<AchievementsScreen> {
+    with ArrowKeyScrolling<AchievementsScreen>,
+    LocalizationRefreshMixin<AchievementsScreen> {
   // Scroll controller so the arrow keys can move the achievement list
   final ScrollController _scrollController = ScrollController();
 
@@ -60,7 +63,10 @@ class _AchievementsScreenState extends State<AchievementsScreen>
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Achievements (${unlockedIds.length}/${allAchievements.length})',
+          tr('Achievements ({unlocked}/{total})', {
+            'unlocked': unlockedIds.length,
+            'total': allAchievements.length,
+          }),
         ),
       ),
       body: ListView.builder(
@@ -101,19 +107,19 @@ class _AchievementsScreenState extends State<AchievementsScreen>
           child: isUnlocked ? Icon(achievement.icon, color: color) : Icon(Icons.lock, color: color),
         ),
         title: Text(
-          achievement.name,
+          tr(achievement.name),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: isUnlocked ? null : Colors.grey,
           ),
         ),
-        subtitle: Text(achievement.description),
+        subtitle: Text(tr(achievement.description)),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              '+${achievement.points} XP',
+              '+${tr('{points} XP', {'points': achievement.points})}',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: color,
@@ -121,7 +127,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
             ),
 
             Text(
-              isUnlocked ? 'Unlocked' : 'Locked',
+              tr(isUnlocked ? 'Unlocked' : 'Locked'),
               style: TextStyle(
                 fontSize: 11,
                 color: isUnlocked ? Colors.green : Colors.grey,

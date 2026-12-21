@@ -65,6 +65,10 @@ requirement is ambiguous, stop and ask.
 
 ## Manual checks
 
+- With Romanian selected, check a custom recipe and ingredient while logged in
+  and logged out. Automated translation tests use `MockClient`; real MyMemory
+  network behavior and session-only translations still require a manual check.
+  Text over the single-request size limit remains unchanged.
 - Restart the app and confirm persisted users, favorites, progress and
   contributed data survive.
 - Try the Add Recipe fraction and mixed-fraction forms.

@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/game_theme.dart';
+import '../utils/app_localization.dart';
+import '../utils/localization_refresh.dart';
 import '../utils/game_feedback.dart';
 import '../utils/game_state.dart';
 import '../widgets/arrow_key_scrolling.dart';
@@ -19,8 +21,8 @@ class ShopScreen extends StatefulWidget {
 }
 
 /// Clasa _ShopScreenState ține lista cosmeticelor și reacțiile la cumpărare.
-class _ShopScreenState extends State<ShopScreen>
-    with ArrowKeyScrolling<ShopScreen> {
+class _ShopScreenState extends State<ShopScreen> with ArrowKeyScrolling<ShopScreen>,
+    LocalizationRefreshMixin<ShopScreen> {
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -58,7 +60,7 @@ class _ShopScreenState extends State<ShopScreen>
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${item.name} purchased!'),
+          content: Text(tr('{name} purchased!', {'name': tr(item.name)})),
           backgroundColor: Colors.green,
           duration: const Duration(seconds: 1),
         ),
@@ -70,8 +72,10 @@ class _ShopScreenState extends State<ShopScreen>
       SnackBar(
         content: Text(
           GameState.coins < item.price
-              ? 'Not enough coins — you need ${item.price - GameState.coins} more'
-              : 'Already owned',
+              ? tr('Not enough coins — you need {count} more', {
+                  'count': item.price - GameState.coins,
+                })
+              : tr('Already owned'),
         ),
         backgroundColor: GameTheme.orange500,
         duration: const Duration(seconds: 1),
@@ -91,7 +95,7 @@ class _ShopScreenState extends State<ShopScreen>
   /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Cosmetic Shop')),
+      appBar: AppBar(title: Text(tr('Cosmetic Shop'))),
       body: ListView.builder(
         controller: _scrollController,
         padding: const EdgeInsets.all(16),
@@ -133,8 +137,8 @@ class _ShopScreenState extends State<ShopScreen>
 
             const SizedBox(width: 10),
 
-            const Text(
-              'Your coins',
+            Text(
+              tr('Your coins'),
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -166,11 +170,9 @@ class _ShopScreenState extends State<ShopScreen>
     final owned = GameState.isItemPurchased(item.id);
 
     final isEquipped = switch (item.kind) {
-      CosmeticKind.fridgeSkin =>
-        GameState.equippedFridgeSkinId == item.id,
+      CosmeticKind.fridgeSkin => GameState.equippedFridgeSkinId == item.id,
       CosmeticKind.hat => GameState.equippedHatId == item.id,
-      CosmeticKind.magnetStyle =>
-        GameState.equippedMagnetStyleId == item.id,
+      CosmeticKind.magnetStyle => GameState.equippedMagnetStyleId == item.id,
     };
 
     return Padding(
@@ -216,7 +218,7 @@ class _ShopScreenState extends State<ShopScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.name,
+                    tr(item.name),
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
@@ -225,7 +227,7 @@ class _ShopScreenState extends State<ShopScreen>
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    item.description,
+                    tr(item.description),
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.grey.shade600,
@@ -266,7 +268,7 @@ class _ShopScreenState extends State<ShopScreen>
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
-        child: Text(canUnequip ? 'Unequip' : 'In use'),
+        child: Text(tr(canUnequip ? 'Unequip' : 'In use')),
       );
     }
 
@@ -275,7 +277,7 @@ class _ShopScreenState extends State<ShopScreen>
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
-      child: const Text('Equip'),
+      child: Text(tr('Equip')),
     );
   }
 }

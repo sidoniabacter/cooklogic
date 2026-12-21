@@ -5,6 +5,9 @@ import '../data/sample_data.dart';
 import '../models/recipe.dart';
 import '../screens/recipe_detail_screen.dart';
 import '../theme/game_theme.dart';
+import '../utils/app_localization.dart';
+import '../utils/localization_refresh.dart';
+import '../utils/content_localization.dart';
 import '../utils/game_feedback.dart';
 import '../widgets/arrow_key_scrolling.dart';
 import '../widgets/animations.dart';
@@ -27,8 +30,8 @@ class SeasonalScreen extends StatefulWidget {
 }
 
 /// Clasa _SeasonalScreenState construiește lista de rețete sezoniere.
-class _SeasonalScreenState extends State<SeasonalScreen>
-    with ArrowKeyScrolling<SeasonalScreen> {
+class _SeasonalScreenState extends State<SeasonalScreen> with ArrowKeyScrolling<SeasonalScreen>,
+    LocalizationRefreshMixin<SeasonalScreen> {
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -69,14 +72,18 @@ class _SeasonalScreenState extends State<SeasonalScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${accent?.label ?? 'Seasonal'} recipes'),
+        title: Text(
+          tr('{season} recipes', {
+            'season': accent != null ? tr(accent.label) : tr('Seasonal'),
+          }),
+        ),
       ),
       body: recipes.isEmpty
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  'No seasonal recipes yet',
+                  tr('No seasonal recipes yet'),
                   style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
                 ),
               ),
@@ -120,8 +127,7 @@ class _SeasonalScreenState extends State<SeasonalScreen>
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: accent?.color.withValues(alpha: 0.4) ??
-                GameTheme.orange200,
+            color: accent?.color.withValues(alpha: 0.4) ?? GameTheme.orange200,
             width: 1.5,
           ),
         ),
@@ -146,7 +152,7 @@ class _SeasonalScreenState extends State<SeasonalScreen>
             ),
           ),
           title: Text(
-            recipe.title,
+            trRecipeTitle(recipe),
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 15,
@@ -156,7 +162,11 @@ class _SeasonalScreenState extends State<SeasonalScreen>
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              '${recipe.category} · ${recipe.prepTimeMinutes} min · serves ${recipe.servings}',
+              tr('{category} · {minutes} min · serves {servings}', {
+                'category': tr(recipe.category),
+                'minutes': recipe.prepTimeMinutes,
+                'servings': recipe.servings,
+              }),
               style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
             ),
           ),

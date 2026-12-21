@@ -20,6 +20,7 @@ The existing dependency manifest uses:
 - `flutter`
 - `cupertino_icons`
 - `material_ui`
+- `http`
 - `shared_preferences`
 - `uuid`
 - `flutter_lints`
@@ -57,9 +58,15 @@ lib/
     recipe_storage.dart     Contributed recipe persistence
     favorites_storage.dart  Per-user favorites persistence
     user_storage.dart       Current and registered users
+    app_localization.dart   Persisted RO/EN preference and translation lookup
+    content_localization.dart Display helpers for built-in and custom content
+    my_memory_translation.dart Lightweight MyMemory requests and session translations
+    localization_refresh.dart Screen rebuilds on language/cache changes
+    recipe_instructions.dart Localized instructions with selected substitutes
     ingredient_substitutes.dart Known ingredient substitutions
     game_feedback.dart      Sound effects (bundled chime and click) and haptics; gated by the persisted sound setting
   widgets/
+    language_selector.dart  Compact RO/EN selector for app bars
     game_header.dart        XP, level, rank-change banner and achievements
     arrow_key_scrolling.dart Shared desktop arrow-key behavior
     visual_fridge.dart      Fridge mirror of the ingredient selection
@@ -72,7 +79,8 @@ test/
 
 ## Startup and navigation
 
-`main()` runs `CookLogicApp`. `MaterialApp` owns named routes:
+`main()` loads the persisted language preference and then runs `CookLogicApp`.
+`MaterialApp` owns named routes:
 
 - `/` - `StartPage`
 - `/login` - `LoginScreen`
@@ -133,8 +141,22 @@ or UI state.
   through `setSoundEnabled` and listens on `soundNotifier`.
 - `SharedPreferences` stores registered users, the current user, favorites,
   progress, contributed recipes and contributed ingredients.
-- `SampleData` holds built-in content and restores runtime contributions at
-  startup.
+- `AppLocalization` stores the RO/EN choice under `cooklogic_language`, exposes
+  `localeNotifier`, and provides `tr()`/`trQuantity()` for display text. Built-in
+  dictionary entries remain synchronous. User-added content uses
+  `trCustomContent()` and `MyMemoryTranslation`, which keeps session-only
+  in-memory translations, deduplicates repeated lookups, supports EN/RO display
+  translation, and falls back to the original text on failure. There is no
+  persistent translation cache or chunking system. `LocalizationRefreshMixin`
+  rebuilds screens when the language or a translation changes.
+  `content_localization.dart` applies these display translations without
+  changing stored source values.
+- MyMemory receives only user-contributed content and custom quantities. Romanian
+  detection uses diacritics and common Romanian words; text over 500 UTF-8 bytes
+  remains unchanged. This accepts external-service rate limits and privacy
+  trade-offs; failed requests never block the app or rewrite local data.
+- `SampleData` holds built-in content, captures catalog IDs for display
+  localization, and restores runtime contributions at startup.
 - Model `fromJson` and `toJson` methods support saved and future-loaded data.
 
 ## Recipe matching

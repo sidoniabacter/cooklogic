@@ -3,8 +3,13 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/recipe.dart';
 import '../theme/game_theme.dart';
+import '../utils/app_localization.dart';
+import '../utils/localization_refresh.dart';
+import '../utils/content_localization.dart';
 import '../utils/game_feedback.dart';
+import '../utils/recipe_instructions.dart';
 import '../widgets/arrow_key_scrolling.dart';
 
 /// Modul de gătit: afișează instrucțiunile rețetei pas cu pas, cu text mare
@@ -13,16 +18,25 @@ import '../widgets/arrow_key_scrolling.dart';
 /// Instrucțiunile vin deja modificate de ecranul de detaliu (substituțiile
 /// aplicate), ca text simplu; împărțirea în pași e euristică.
 class CookModeScreen extends StatefulWidget {
-  /// Titlul rețetei, afișat în bara de sus
+  /// Titlul rețetei, gata de afișare (deja localizat de ecranul de
+  /// detalii); nu se mai translate aici pentru a evita dubla traducere.
   final String title;
 
   /// Instrucțiunile (posibil modificate) care se împart în pași
   final String instructions;
 
+  /// Canonical recipe used to recompute localized content on locale changes.
+  final Recipe? recipe;
+
+  /// Substitutes selected in RecipeDetailScreen.
+  final Set<String> selectedSubstitutes;
+
   const CookModeScreen({
     super.key,
     required this.title,
     required this.instructions,
+    this.recipe,
+    this.selectedSubstitutes = const <String>{},
   });
 
   /// Împarte textul instrucțiunilor în pași.
@@ -31,7 +45,7 @@ class CookModeScreen extends StatefulWidget {
   /// numere; altfel pe propoziții. Un text gol dă un pas unic de start.
   static List<String> splitIntoSteps(String instructions) {
     final trimmed = instructions.trim();
-    if (trimmed.isEmpty) return ['Start cooking!'];
+    if (trimmed.isEmpty) return [tr('Start cooking!')];
 
     final numbered = trimmed
         .split(RegExp(r'(?=(^|\s)\d+\.\s)'))
@@ -53,9 +67,9 @@ class CookModeScreen extends StatefulWidget {
 }
 
 /// Clasa _CookModeScreenState ține pasul curent și cronometrul de pas.
-class _CookModeScreenState extends State<CookModeScreen>
-    with ArrowKeyScrolling<CookModeScreen> {
-  late final List<String> _steps;
+class _CookModeScreenState extends State<CookModeScreen> with ArrowKeyScrolling<CookModeScreen>,
+    LocalizationRefreshMixin<CookModeScreen> {
+  late List<String> _steps;
   int _currentStep = 0;
 
   // Cronometrul de pas: pornește doar la cerere, ca testele care folosesc
@@ -70,7 +84,7 @@ class _CookModeScreenState extends State<CookModeScreen>
   /// Inițializează starea widget-ului și resursele necesare.
   void initState() {
     super.initState();
-    _steps = CookModeScreen.splitIntoSteps(widget.instructions);
+    _steps = _buildSteps();
 
     registerArrowKeyScrolling();
 
@@ -85,6 +99,24 @@ class _CookModeScreenState extends State<CookModeScreen>
       _scrollController,
       step: 150,
     );
+  }
+
+  List<String> _buildSteps() {
+    final recipe = widget.recipe;
+    final instructions = recipe == null
+        ? widget.instructions
+        : localizedRecipeInstructions(recipe, widget.selectedSubstitutes);
+    return CookModeScreen.splitIntoSteps(instructions);
+  }
+
+  String get _displayTitle {
+    final recipe = widget.recipe;
+    return recipe == null ? widget.title : trRecipeTitle(recipe);
+  }
+
+  @override
+  void onLocalizationChanged() {
+    _steps = _buildSteps();
   }
 
   @override
@@ -158,7 +190,7 @@ class _CookModeScreenState extends State<CookModeScreen>
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.title,
+          _displayTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -172,7 +204,10 @@ class _CookModeScreenState extends State<CookModeScreen>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Step ${_currentStep + 1} of ${_steps.length}',
+                  tr('Step {current} of {total}', {
+                    'current': _currentStep + 1,
+                    'total': _steps.length,
+                  }),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
@@ -229,7 +264,7 @@ class _CookModeScreenState extends State<CookModeScreen>
                         icon: Icon(
                           _timerRunning ? Icons.pause : Icons.play_arrow,
                         ),
-                        label: Text(_timerRunning ? 'Pause timer' : 'Start timer'),
+                        label: Text(_timerRunning ? tr('Pause timer') : tr('Start timer')),
                       ),
                     ],
                   ),
@@ -239,7 +274,7 @@ class _CookModeScreenState extends State<CookModeScreen>
 
                 if (isLastStep)
                   Text(
-                    '🎉 Enjoy your meal!',
+                    tr('🎉 Enjoy your meal!'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 18,
@@ -256,12 +291,12 @@ class _CookModeScreenState extends State<CookModeScreen>
                     ElevatedButton.icon(
                       onPressed: _currentStep == 0 ? null : _previousStep,
                       icon: const Icon(Icons.arrow_back),
-                      label: const Text('Prev'),
+                      label: Text(tr('Prev')),
                     ),
                     ElevatedButton.icon(
                       onPressed: isLastStep ? null : _nextStep,
                       icon: const Icon(Icons.arrow_forward),
-                      label: const Text('Next'),
+                      label: Text(tr('Next')),
                     ),
                   ],
                 ),

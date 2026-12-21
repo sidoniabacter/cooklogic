@@ -6,6 +6,9 @@ import '../models/recipe.dart';
 import '../theme/game_theme.dart';
 import '../models/ingredient.dart';
 import '../data/sample_data.dart';
+import '../utils/app_localization.dart';
+import '../utils/content_localization.dart';
+import '../utils/localization_refresh.dart';
 import '../utils/game_state.dart';
 import '../utils/recipe_storage.dart';
 import '../widgets/arrow_key_scrolling.dart';
@@ -24,7 +27,8 @@ class AddRecipeScreen extends StatefulWidget {
 }
 
 /// Clasa _AddRecipeScreenState encapsulează datele sau comportamentul asociate acestei entități.
-class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrolling<AddRecipeScreen> {
+class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrolling<AddRecipeScreen>,
+    LocalizationRefreshMixin<AddRecipeScreen> {
   final _formKey = GlobalKey<FormState>();
 
   // Scroll controller so the arrow keys can move the form when no text
@@ -87,7 +91,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add New Recipe'),
+        title: Text(tr('Add New Recipe')),
         actions: [
           IconButton(
             icon: const Icon(Icons.save),
@@ -106,14 +110,14 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
               // Title
               TextFormField(
                 controller: _titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Recipe Title',
-                  hintText: 'e.g., My Famous Pasta',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: tr('Recipe Title'),
+                  hintText: tr('e.g., My Famous Pasta'),
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter a title';
+                    return tr('Please enter a title');
                   }
                   return null;
                 },
@@ -124,15 +128,15 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
               // Description
               TextFormField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Description',
-                  hintText: 'Brief description of your recipe',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: tr('Description'),
+                  hintText: tr('Brief description of your recipe'),
+                  border: const OutlineInputBorder(),
                 ),
                 maxLines: 2,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter a description';
+                    return tr('Please enter a description');
                   }
                   return null;
                 },
@@ -141,9 +145,9 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
               const SizedBox(height: 16),
 
               // Ingredients section
-              const Text(
-                'Ingredients',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Text(
+                tr('Ingredients'),
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 8),
@@ -152,7 +156,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
               ElevatedButton.icon(
                 onPressed: _addIngredientItem,
                 icon: const Icon(Icons.add),
-                label: const Text('Add Ingredient'),
+                label: Text(tr('Add Ingredient')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: GameTheme.orange500,
                   foregroundColor: Colors.white,
@@ -170,11 +174,11 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
               }),
 
               if (_ingredientItems.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
-                    'No ingredients added yet',
-                    style: TextStyle(color: Colors.grey),
+                    tr('No ingredients added yet'),
+                    style: const TextStyle(color: Colors.grey),
                   ),
                 ),
 
@@ -183,15 +187,15 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
               // Instructions
               TextFormField(
                 controller: _instructionsController,
-                decoration: const InputDecoration(
-                  labelText: 'Instructions',
-                  hintText: 'Step-by-step cooking instructions',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: tr('Instructions'),
+                  hintText: tr('Step-by-step cooking instructions'),
+                  border: const OutlineInputBorder(),
                 ),
                 maxLines: 4,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter instructions';
+                    return tr('Please enter instructions');
                   }
                   return null;
                 },
@@ -200,9 +204,9 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
               const SizedBox(height: 16),
 
               // Recipe metadata
-              const Text(
-                'Recipe Details',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Text(
+                tr('Recipe Details'),
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 8),
@@ -213,19 +217,19 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   Expanded(
                     child: TextFormField(
                       controller: _prepTimeController,
-                      decoration: const InputDecoration(
-                        labelText: 'Prep Time (minutes)',
-                        hintText: 'e.g., 30',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: tr('Prep Time (minutes)'),
+                        hintText: tr('e.g., 30'),
+                        border: const OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.number,
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Please enter prep time';
+                          return tr('Please enter prep time');
                         }
                         final num = int.tryParse(value);
                         if (num == null || num <= 0) {
-                          return 'Please enter a valid number';
+                          return tr('Please enter a valid number');
                         }
                         return null;
                       },
@@ -237,19 +241,19 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   Expanded(
                     child: TextFormField(
                       controller: _servingsController,
-                      decoration: const InputDecoration(
-                        labelText: 'Servings',
-                        hintText: 'e.g., 4',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: tr('Servings'),
+                        hintText: tr('e.g., 4'),
+                        border: const OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.number,
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Please enter servings';
+                          return tr('Please enter servings');
                         }
                         final num = int.tryParse(value);
                         if (num == null || num <= 0) {
-                          return 'Please enter a valid number';
+                          return tr('Please enter a valid number');
                         }
                         return null;
                       },
@@ -263,14 +267,14 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
               // Category
               DropdownButtonFormField<String>(
                 initialValue: _selectedCategory,
-                decoration: const InputDecoration(
-                  labelText: 'Category',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: tr('Category'),
+                  border: const OutlineInputBorder(),
                 ),
                 items: SampleData.getRecipeCategories().map((category) {
                   return DropdownMenuItem(
                     value: category,
-                    child: Text(category),
+                    child: Text(tr(category)),
                   );
                 }).toList(),
                 onChanged: (value) {
@@ -282,7 +286,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
 
               // Difficulty
               Text(
-                'Difficulty: ${_difficulty.toStringAsFixed(1)}',
+                tr('Difficulty: {difficulty}', {'difficulty': _difficulty.toStringAsFixed(1)}),
                 style: const TextStyle(fontSize: 16),
               ),
 
@@ -308,9 +312,9 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                     backgroundColor: Colors.green,
                     foregroundColor: Colors.white,
                   ),
-                  child: const Text(
-                    'Save Recipe',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  child: Text(
+                    tr('Save Recipe'),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -381,10 +385,10 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   flex: 2,
                   child: TextFormField(
                     initialValue: item.name,
-                    decoration: const InputDecoration(
-                      labelText: 'Ingredient',
-                      hintText: 'e.g., Tomato',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: tr('Ingredient'),
+                      hintText: tr('e.g., Tomato'),
+                      border: const OutlineInputBorder(),
                     ),
                     onChanged: (value) {
                       _updateIngredientItem(
@@ -402,14 +406,14 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   flex: 1,
                   child: DropdownButtonFormField<String>(
                     initialValue: item.category,
-                    decoration: const InputDecoration(
-                      labelText: 'Category',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: tr('Category'),
+                      border: const OutlineInputBorder(),
                     ),
                     items: SampleData.getIngredientCategories().map((category) {
                       return DropdownMenuItem(
                         value: category,
-                        child: Text(category),
+                        child: Text(tr(category)),
                       );
                     }).toList(),
                     onChanged: (value) {
@@ -435,10 +439,10 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   flex: 1,
                   child: TextFormField(
                     initialValue: item.amount,
-                    decoration: const InputDecoration(
-                      labelText: 'Amount',
-                      hintText: 'e.g., 2 or 1/3',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: tr('Amount'),
+                      hintText: tr('e.g., 2 or 1/3'),
+                      border: const OutlineInputBorder(),
                     ),
                     // Full keyboard so a phone user can type the "/" in
                     // fractions like 1/3 or 1 1/3
@@ -459,12 +463,15 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
                   flex: 1,
                   child: DropdownButtonFormField<String>(
                     initialValue: item.unit,
-                    decoration: const InputDecoration(
-                      labelText: 'Unit',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: tr('Unit'),
+                      border: const OutlineInputBorder(),
                     ),
                     items: _quantityUnits.map((unit) {
-                      return DropdownMenuItem(value: unit, child: Text(unit));
+                      return DropdownMenuItem(
+                        value: unit,
+                        child: Text(tr(unit)),
+                      );
                     }).toList(),
                     onChanged: (value) {
                       _updateIngredientItem(
@@ -489,7 +496,7 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
     if (_ingredientItems.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Please add at least one ingredient'),
+          content: Text(tr('Please add at least one ingredient')),
           backgroundColor: GameTheme.orange500,
         ),
       );
@@ -556,7 +563,11 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> with ArrowKeyScrollin
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('✅ Recipe "${newRecipe.title}" saved!'),
+          content: Text(
+            tr('✅ Recipe "{title}" saved!', {
+              'title': trRecipeTitle(newRecipe),
+            }),
+          ),
           backgroundColor: Colors.green,
           duration: const Duration(seconds: 2),
         ),
@@ -579,11 +590,11 @@ String? validateQuantityAmount(String? value) {
   final text = (value ?? '').trim();
   if (text.isEmpty) return null;
   if (_amountPattern.firstMatch(text) == null) {
-    return 'Use a number like 2, a fraction like 1/3, or a mixed amount like 1 1/3';
+    return tr('Use a number like 2, a fraction like 1/3, or a mixed amount like 1 1/3');
   }
   final fraction = RegExp(r'(\d+)/(\d+)').firstMatch(text);
   if (fraction != null && int.parse(fraction.group(2)!) == 0) {
-    return 'A fraction cannot have 0 below the line (like 1/0)';
+    return tr('A fraction cannot have 0 below the line (like 1/0)');
   }
   return null;
 }

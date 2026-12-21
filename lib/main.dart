@@ -15,6 +15,9 @@ import 'widgets/game_header.dart';
 import 'utils/game_state.dart';
 import 'utils/user_storage.dart';
 import 'utils/recipe_storage.dart';
+import 'utils/app_localization.dart';
+import 'utils/localization_refresh.dart';
+import 'widgets/language_selector.dart';
 import 'data/sample_data.dart';
 
 /// Main entry point for the CookLogic application
@@ -22,7 +25,9 @@ import 'data/sample_data.dart';
 /// CookLogic is a recipe app that helps users find recipes they can make
 /// with the ingredients they have on hand. This version has a game-like theme!
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppLocalization.load();
   runApp(const CookLogicApp());
 }
 
@@ -66,7 +71,7 @@ class CookLogicApp extends StatefulWidget {
 /// Clasa _CookLogicAppState reconstruiește aplicația când nivelul
 /// jucătorului se schimbă, astfel încât paleta de culori a rangului
 /// de bucătărie să se aplice imediat.
-class _CookLogicAppState extends State<CookLogicApp> {
+class _CookLogicAppState extends State<CookLogicApp> with LocalizationRefreshMixin<CookLogicApp> {
   @override
   /// Inițializează starea widget-ului și resursele necesare.
   void initState() {
@@ -92,7 +97,7 @@ class _CookLogicAppState extends State<CookLogicApp> {
   /// Construiește și returnează structura widget-ului afișată pe ecran.
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'CookLogic - The Recipe Game',
+      title: tr('CookLogic - The Recipe Game'),
       debugShowCheckedModeBanner: false,
       theme: GameTheme.themeData,
       // Define named routes
@@ -130,7 +135,8 @@ class IngredientsPage extends StatefulWidget {
 }
 
 /// Clasa _IngredientsPageState encapsulează datele sau comportamentul asociate acestei entități.
-class _IngredientsPageState extends State<IngredientsPage> {
+class _IngredientsPageState extends State<IngredientsPage>
+    with LocalizationRefreshMixin<IngredientsPage> {
   // State for selected ingredient IDs
   List<String> _selectedIngredientIds = [];
 
@@ -199,17 +205,23 @@ class _IngredientsPageState extends State<IngredientsPage> {
       appBar: AppBar(
         title: Text(
           _currentIndex == 0
-              ? 'Collect Ingredients'
-              : 'Discover Recipes (${_selectedIngredientIds.length})',
+              ? tr('Collect Ingredients')
+              : tr('Discover Recipes ({count})', <String, Object?>{
+                  'count': _selectedIngredientIds.length,
+                }),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
+          const Padding(
+            padding: EdgeInsets.only(right: 8),
+            child: LanguageSelector(),
+          ),
           // Add profile button
           IconButton(
             icon: const Icon(Icons.person),
             onPressed: () => _navigateToLogin(context),
-            tooltip: 'Profile',
+            tooltip: tr('Profile'),
           ),
         ],
       ),
@@ -265,7 +277,7 @@ class _IngredientsPageState extends State<IngredientsPage> {
       floatingActionButton: _currentIndex == 0 && _selectedIngredientIds.isNotEmpty
           ? FloatingActionButton.extended(
               icon: const Icon(Icons.search),
-              label: const Text('Find Recipes'),
+              label: Text(tr('Find Recipes')),
               onPressed: () {
                 setState(() {
                   _currentIndex = 1;
@@ -280,7 +292,7 @@ class _IngredientsPageState extends State<IngredientsPage> {
           if (index == 1 && _selectedIngredientIds.isEmpty) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('⚠️ Select at least one ingredient first!'),
+                content: Text(tr('⚠️ Select at least one ingredient first!')),
                 duration: Duration(seconds: 2),
                 backgroundColor: GameTheme.orange500,
               ),
@@ -292,15 +304,15 @@ class _IngredientsPageState extends State<IngredientsPage> {
             _currentIndex = index;
           });
         },
-        items: const [
+        items: <BottomNavigationBarItem>[
           BottomNavigationBarItem(
-            icon: Icon(Icons.kitchen),
-            label: 'Ingredients',
+            icon: const Icon(Icons.kitchen),
+            label: tr('Ingredients'),
           ),
 
           BottomNavigationBarItem(
-            icon: Icon(Icons.restaurant_menu),
-            label: 'Recipes',
+            icon: const Icon(Icons.restaurant_menu),
+            label: tr('Recipes'),
           ),
         ],
       ),

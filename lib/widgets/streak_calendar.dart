@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/game_theme.dart';
+import '../utils/app_localization.dart';
 import '../utils/game_state.dart';
 
 /// Calendarul de streak: o grilă a lunii curente în care zilele de
@@ -26,6 +27,9 @@ class StreakCalendar extends StatelessWidget {
     final resolvedMonth = month ?? DateTime.now();
     final activeDayKeys = GameState.activeDays.toSet();
     final todayKey = _dateKey(DateTime.now());
+    final weekdayLabels = AppLocalization.locale == romanianLocale
+        ? const <String>['L', 'M', 'M', 'J', 'V', 'S', 'D']
+        : const <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
     final firstDay = DateTime(resolvedMonth.year, resolvedMonth.month, 1);
     final daysInMonth = DateTime(
@@ -50,7 +54,13 @@ class StreakCalendar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '🔥 Streak: ${GameState.streakCount} day${GameState.streakCount == 1 ? '' : 's'}',
+                GameState.streakCount == 1
+                    ? tr('🔥 Streak: {count} day', {
+                        'count': GameState.streakCount,
+                      })
+                    : tr('🔥 Streak: {count} days', {
+                        'count': GameState.streakCount,
+                      }),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -58,7 +68,7 @@ class StreakCalendar extends StatelessWidget {
                 ),
               ),
               Text(
-                'Best: ${GameState.bestStreak}',
+                tr('Best: {count}', {'count': GameState.bestStreak}),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
@@ -74,14 +84,14 @@ class StreakCalendar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Open the app daily to grow your streak',
+                tr('Open the app daily to grow your streak'),
                 style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
               ),
             ),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: const ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+            children: weekdayLabels
                 .map(
                   (label) => SizedBox(
                     width: 32,
@@ -105,8 +115,7 @@ class StreakCalendar extends StatelessWidget {
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: List.generate(7, (weekdayIndex) {
-                final dayNumber =
-                    weekIndex * 7 + weekdayIndex - leadingBlanks + 1;
+                final dayNumber = weekIndex * 7 + weekdayIndex - leadingBlanks + 1;
                 if (dayNumber < 1 || dayNumber > daysInMonth) {
                   return const SizedBox(width: 32, height: 32);
                 }
@@ -126,9 +135,7 @@ class StreakCalendar extends StatelessWidget {
                   margin: const EdgeInsets.symmetric(vertical: 2),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isActive
-                        ? GameTheme.orange500
-                        : Colors.transparent,
+                    color: isActive ? GameTheme.orange500 : Colors.transparent,
                     border: isToday && !isActive
                         ? Border.all(color: GameTheme.orange300, width: 2)
                         : null,
@@ -143,9 +150,7 @@ class StreakCalendar extends StatelessWidget {
                           '$dayNumber',
                           style: TextStyle(
                             fontSize: 11,
-                            color: isToday
-                                ? GameTheme.orange700
-                                : Colors.grey.shade500,
+                            color: isToday ? GameTheme.orange700 : Colors.grey.shade500,
                           ),
                         ),
                 );

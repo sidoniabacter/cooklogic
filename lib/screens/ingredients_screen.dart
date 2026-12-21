@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../data/sample_data.dart';
 import '../models/ingredient.dart';
 import '../theme/game_theme.dart';
+import '../utils/app_localization.dart';
+import '../utils/localization_refresh.dart';
+import '../utils/content_localization.dart';
 import '../utils/game_feedback.dart';
 import '../utils/game_state.dart';
 import '../widgets/arrow_key_scrolling.dart';
@@ -44,7 +47,8 @@ class IngredientsScreen extends StatefulWidget {
 
 /// Clasa _IngredientsScreenState encapsulează datele sau comportamentul asociate acestei entități.
 class _IngredientsScreenState extends State<IngredientsScreen>
-    with ArrowKeyScrolling<IngredientsScreen> {
+    with ArrowKeyScrolling<IngredientsScreen>,
+    LocalizationRefreshMixin<IngredientsScreen> {
   late List<String> _selectedIngredientIds;
   String _searchQuery = '';
   String? _selectedCategory;
@@ -196,6 +200,9 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                 ingredient.name.toLowerCase().contains(
                   _searchQuery.toLowerCase(),
                 ) ||
+                trIngredientName(ingredient).toLowerCase().contains(
+                  _searchQuery.toLowerCase(),
+                ) ||
                 ingredient.id.toLowerCase().contains(
                   _searchQuery.toLowerCase(),
                 ),
@@ -268,8 +275,8 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                           onTap: onInputFieldTapped,
                           onTapOutside: onInputFieldTapOutside,
                           decoration: InputDecoration(
-                            labelText: '🔍 Search ingredients',
-                            hintText: 'e.g., Egg, Tomato, Chicken',
+                            labelText: tr('🔍 Search ingredients'),
+                            hintText: tr('e.g., Egg, Tomato, Chicken'),
                             prefixIcon: Icon(
                               Icons.search,
                               color: Colors.orange.shade700,
@@ -317,14 +324,14 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                                 Padding(
                                   padding: const EdgeInsets.only(right: 8),
                                   child: FilterChip(
-                                    label: const Row(
+                                    label: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(Icons.all_inclusive, size: 16),
+                                        const Icon(Icons.all_inclusive, size: 16),
 
-                                        SizedBox(width: 4),
+                                        const SizedBox(width: 4),
 
-                                        Text('All'),
+                                        Text(tr('All')),
                                       ],
                                     ),
                                     selected: _selectedCategory == null,
@@ -349,7 +356,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                                   (category) => Padding(
                                     padding: const EdgeInsets.only(right: 8),
                                     child: FilterChip(
-                                      label: Text(category),
+                                      label: Text(tr(category)),
                                       selected: _selectedCategory == category,
                                       onSelected: (selected) {
                                         setState(() {
@@ -410,8 +417,10 @@ class _IngredientsScreenState extends State<IngredientsScreen>
 
                             Text(
                               _selectedCount == 0
-                                  ? 'Collect ingredients to unlock recipes!'
-                                  : '🎉 $_selectedCount ingredients selected!',
+                                  ? tr('Collect ingredients to unlock recipes!')
+                                  : tr('🎉 {count} ingredients selected!', {
+                                      'count': _selectedCount,
+                                    }),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -475,7 +484,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                               ),
                             ),
                             title: Text(
-                              ingredient.name,
+                              trIngredientName(ingredient),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: isSelected ? GameTheme.orange800 : Colors.black87,
@@ -483,7 +492,7 @@ class _IngredientsScreenState extends State<IngredientsScreen>
                             ),
                             subtitle: ingredient.category != null
                                 ? Text(
-                                    ingredient.category!,
+                                    tr(ingredient.category!),
                                     style: TextStyle(
                                       color: Colors.grey.shade600,
                                       fontSize: 12,

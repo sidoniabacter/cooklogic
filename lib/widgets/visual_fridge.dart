@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/sample_data.dart';
 import '../models/ingredient.dart';
 import '../theme/game_theme.dart';
+import '../utils/app_localization.dart';
+import '../utils/content_localization.dart';
 import '../utils/game_state.dart';
 
 /// Frigiderul vizual: ingredientele selectate apar ca obiecte pe rafturi
@@ -129,9 +131,7 @@ class VisualFridge extends StatelessWidget {
 
   /// Returnează emoji-ul pentru un ingredient, cu rezervă pe categorie.
   String _emojiFor(Ingredient ingredient) {
-    return _emojiById[ingredient.id] ??
-        _emojiByCategory[ingredient.category] ??
-        '🍽️';
+    return _emojiById[ingredient.id] ?? _emojiByCategory[ingredient.category] ?? '🍽️';
   }
 
   @override
@@ -202,7 +202,7 @@ class VisualFridge extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 3),
               child: Tooltip(
-                message: achievement.name,
+                message: tr(achievement.name),
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
@@ -211,18 +211,14 @@ class VisualFridge extends StatelessWidget {
                         ? GameTheme.coinColor.withValues(alpha: 0.25)
                         : achievement.color.withValues(alpha: 0.15),
                     border: Border.all(
-                      color: starStyle
-                          ? GameTheme.coinColor
-                          : achievement.color,
+                      color: starStyle ? GameTheme.coinColor : achievement.color,
                       width: 1.5,
                     ),
                   ),
                   child: Icon(
                     starStyle ? Icons.star : achievement.icon,
                     size: 14,
-                    color: starStyle
-                        ? Colors.amber.shade700
-                        : achievement.color,
+                    color: starStyle ? Colors.amber.shade700 : achievement.color,
                   ),
                 ),
               ),
@@ -268,7 +264,7 @@ class VisualFridge extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              '+$overflow more in the fridge',
+              tr('+{count} more in the fridge', {'count': overflow}),
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
@@ -285,7 +281,9 @@ class VisualFridge extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Tooltip(
-        message: '${ingredient.name} — tap to put back, hold to cook with it',
+        message: tr('{name} — tap to put back, hold to cook with it', {
+          'name': trIngredientName(ingredient),
+        }),
         child: GestureDetector(
           onTap: () => onIngredientRemoved(ingredient.id),
           onLongPress: () => onCookWithIngredient(ingredient.id),
@@ -297,7 +295,7 @@ class VisualFridge extends StatelessWidget {
               SizedBox(
                 width: 44,
                 child: Text(
-                  ingredient.name.split(' ').first,
+                  trIngredientName(ingredient).split(' ').first,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
@@ -349,7 +347,7 @@ class VisualFridge extends StatelessWidget {
             Icon(Icons.kitchen, size: 28, color: GameTheme.orange300),
             const SizedBox(height: 4),
             Text(
-              'Your fridge is hungry',
+              tr('Your fridge is hungry'),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
@@ -357,7 +355,7 @@ class VisualFridge extends StatelessWidget {
               ),
             ),
             Text(
-              'Add ingredients below to fill it',
+              tr('Add ingredients below to fill it'),
               style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
             ),
           ],
@@ -368,7 +366,7 @@ class VisualFridge extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Text(
-        'Tap an item to put it back · hold to cook with it',
+        tr('Tap an item to put it back · hold to cook with it'),
         style: TextStyle(fontSize: 10, color: Colors.grey.shade600),
       ),
     );

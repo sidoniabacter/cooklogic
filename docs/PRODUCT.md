@@ -19,6 +19,7 @@ ingredients they have on hand, find matching recipes and track game progress.
 - Award a cosmetic coin currency and let users spend it in a shop.
 - Provide login/profile, favorites and achievement screens.
 - Support keyboard and pointer navigation on desktop and mobile layouts.
+- Support Romanian and English interface localization with a persisted choice.
 
 ## Non-goals
 
@@ -72,6 +73,27 @@ might look like features. The app must never do these.
   subtitle, derived from the current calendar month; tapping it opens the
   seasonal recipe spotlight for that season.
 - The PLAY NOW action opens the ingredient screen.
+
+### Language selection
+
+- The Start Page and the main Ingredients/Recipes app bars include an RO/EN
+  selector.
+- English is the default. The selected language is saved locally and restored
+  on startup; a missing or invalid saved value falls back to English.
+- Changing the selector translates all UI text and catalog content, including
+  ingredient and recipe names, categories, descriptions, instructions,
+  quantities, achievements, cosmetics, ranks, and season labels, and rebuilds
+  the visible screens immediately.
+- Built-in UI and catalog content use the local Romanian dictionary. User-added
+  ingredients and recipes use one lightweight MyMemory request for the selected
+  language, while the original saved text stays unchanged. Translations last
+  for the current session and work whether or not a user is logged in.
+- If a request fails, or text exceeds MyMemory's single-request size limit,
+  the original text remains visible. Romanian input can be shown in English;
+  Romanian detection uses diacritics and common Romanian words.
+- Search and sorting use localized display text as well as canonical values.
+- Custom user-contributed text is translated for display only; canonical IDs,
+  matching, and saved source data are not rewritten by localization.
 
 ### Seasonal spotlight
 
