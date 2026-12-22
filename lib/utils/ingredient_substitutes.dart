@@ -10,9 +10,9 @@ class IngredientSubstitutes {
   /// Corespondență manuală de la ID-urile ingredientelor la substituenții lor
   /// Include doar substituenți RELEVANȚI, potriviți din punct de vedere culinar
   static const Map<String, List<String>> _substitutionMap = {
-    // Lactate - înlocuiri realiste
-    'butter': ['margarine', 'olive_oil', 'vegetable_oil', 'ghee'],
-    'milk': ['yogurt', 'cream', 'evaporated_milk'],
+    // Lactate - înlocuiri realiste (verificate ca substituții directe 1:1)
+    'butter': ['margarine', 'olive_oil', 'vegetable_oil', 'ghee', 'coconut_oil'],
+    'milk': ['yogurt', 'cream', 'evaporated_milk', 'almond_milk', 'soy_milk', 'oat_milk'],
     'yogurt': ['milk', 'cream', 'sour_cream'],
     'cream': ['milk', 'evaporated_milk'],
     // Iaurtul grecesc, în părți egale, poate înlocui smântâna acră în rețete.

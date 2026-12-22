@@ -107,8 +107,11 @@ might look like features. The app must never do these.
 ### Cosmetic shop
 
 - Opens from the coin badge in the game header.
-- Sells only cosmetics: fridge skins (Classic is free and always owned),
-  chef hats shown next to the level, and a star magnet style.
+- Sells only cosmetics: fridge skins (Classic is free and always owned and
+  follows the current kitchen-rank palette; Mint, Sky, Sunset Orange, Tomato
+  Red and Saffron Gold are bought with coins and keep their own colors at any
+  level, including lower-rank skins after a rank-up), chef hats shown next to
+  the level, and a star magnet style.
 - Buying spends real coins; equipping a hat or magnet style toggles it, and
   fridge skins switch between owned skins (the Classic skin can always be
   re-equipped, never unequipped).
@@ -138,6 +141,10 @@ might look like features. The app must never do these.
   "Cooking with: <ingredient>" banner and only recipes that use that
   ingredient; the banner's close button (and deselecting the ingredient)
   clears the filter.
+- The built-in catalog holds exactly 10,000 recipes: the hand-written and
+  `catalog_` recipes plus procedurally generated `bulk_` recipes that reuse
+  only existing ingredients. Generated recipes have no Romanian dictionary
+  entries, so they stay in English when Romanian is selected.
 
 ### Recipe Detail
 

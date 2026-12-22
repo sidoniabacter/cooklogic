@@ -127,6 +127,24 @@ void main() {
       expect(GameState.equippedFridgeSkinId, 'skin_classic');
     });
 
+    test('rank skins have no level restriction and keep their colors', () {
+      // Fără monede nu se poate cumpăra niciun skin de rang
+      expect(GameState.purchaseItem('skin_sunset'), isFalse);
+
+      GameState.addCoins(600); // 150 + 200 + 250
+      expect(GameState.purchaseItem('skin_sunset'), isTrue);
+      expect(GameState.purchaseItem('skin_tomato'), isTrue);
+      expect(GameState.purchaseItem('skin_gold'), isTrue);
+      expect(GameState.coins, 0);
+
+      // La rang înalt (paleta Saffron Gold) se poate echipa skinul portocaliu
+      GameTheme.syncLevel(30);
+      GameState.equipItem('skin_sunset');
+      expect(GameState.equippedFridgeSkinId, 'skin_sunset');
+      GameState.equipItem('skin_gold');
+      expect(GameState.equippedFridgeSkinId, 'skin_gold');
+    });
+
     test('hats toggle between equipped and unequipped', () {
       GameState.addCoins(500);
       GameState.purchaseItem('hat_gold');
@@ -161,6 +179,12 @@ void main() {
     testWidgets('lists the catalog with the coin balance', (tester) async {
       GameState.addCoins(75);
 
+      // Catalogul are mai multe articole: ecran de test înalt, ca să fie
+      // construite toate cărțile din ListView.builder
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
       await tester.pumpWidget(_wrap(const ShopScreen()));
       await tester.pumpAndSettle();
 
@@ -177,12 +201,24 @@ void main() {
     ) async {
       GameState.addCoins(500);
 
+      // Ecran de test înalt, ca să fie construite toate articolele catalogului
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
       await tester.pumpWidget(_wrap(const ShopScreen()));
       await tester.pumpAndSettle();
 
-      // Butonul de cumpărare poartă prețul pălăriei; pomparea manuală
-      // lasă SnackBar-ul de confirmare să se închidă singur
-      await tester.tap(find.text('250'));
+      // Butonul de cumpărare al pălăriei, izolat pe cardul ei (prețul 250
+      // apare și la Saffron Gold Shelf); pomparea manuală lasă SnackBar-ul
+      // de confirmare să se închidă singur
+      final toqueCard = find.ancestor(
+        of: find.text('Chef Toque'),
+        matching: find.byType(Container),
+      );
+      await tester.tap(
+        find.descendant(of: toqueCard, matching: find.text('250')),
+      );
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
 
@@ -281,6 +317,57 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(hasShelfColor(const Color(0xFF66BB6A)), isTrue);
+      expect(hasShelfColor(GameTheme.orange200), isFalse);
+    });
+
+    test('rank skins resolve to the rank palette colors', () {
+      expect(GameTheme.fridgeSkinFor('skin_sunset'), [
+        const Color(0xFFFF6B35),
+        const Color(0xFFFFF8E1),
+      ]);
+      expect(GameTheme.fridgeSkinFor('skin_tomato'), [
+        const Color(0xFFE53935),
+        const Color(0xFFFFF3F2),
+      ]);
+      expect(GameTheme.fridgeSkinFor('skin_gold'), [
+        const Color(0xFFEFB000),
+        const Color(0xFFFFFDF2),
+      ]);
+      // Clasicul nu are culori fixe: urmează paleta rangului activ
+      expect(GameTheme.fridgeSkinFor('skin_classic'), isNull);
+    });
+
+    testWidgets('a lower-rank skin keeps its colors at a high rank', (
+      tester,
+    ) async {
+      bool hasShelfColor(Color color) {
+        return tester
+            .widgetList<Container>(find.byType(Container))
+            .any((container) {
+          final decoration = container.decoration;
+          return decoration is BoxDecoration && decoration.color == color;
+        });
+      }
+
+      // Rang înalt: paleta activă este Saffron Gold
+      GameTheme.syncLevel(30);
+      GameState.addCoins(150);
+      GameState.purchaseItem('skin_sunset');
+      GameState.equipItem('skin_sunset');
+
+      await tester.pumpWidget(
+        _wrap(
+          VisualFridge(
+            selectedIngredientIds: const [],
+            onIngredientRemoved: (_) {},
+            onCookWithIngredient: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Rafturile rămân portocalii (skinul echipat), nu devin aurii (rangul)
+      expect(hasShelfColor(const Color(0xFFFF6B35)), isTrue);
       expect(hasShelfColor(GameTheme.orange200), isFalse);
     });
   });

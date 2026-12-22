@@ -787,3 +787,41 @@ analyze` only reports zero deprecation notices with this import, not the
 - Decision: All Dart files in lib/ and test/ now carry Romanian comments: existing English // and /// comments were translated, and every class, named function and widget (including private helpers) gained a /// doc comment in Romanian. This extends the 2026-12-15 decision, which covered lib/ only.
 - Why: Consistent documentation for Romanian-speaking maintainers across the whole codebase, tests included. Cost: a large one-time comments-only diff across 56 files, and every future contribution must keep comments in Romanian; pre-existing dart format drift was left untouched to avoid changing code lines.
 - Rejected: lib/ only (the 2026-12-15 scope) — the user explicitly asked for lib/ and test/; translating existing comments only — the user chose translate + document all; running dart format repo-wide — it would reformat pre-existing drift and touch code beyond comments.
+
+## 2026-12-22: Generate bulk\_ recipes procedurally to reach 10,000 total
+
+- Decision: Keep the 118 existing recipes (including the locked 100 `catalog_`
+  recipes) untouched and add 9,882 procedurally generated `bulk_` recipes
+  (seeded `Random`, templates over existing ingredients) so `SampleData.recipes`
+  totals exactly 10,000; `bulk_` IDs count as built-in through a prefix check in
+  `isBuiltInRecipe`, so Romanian uses the synchronous dictionary and falls back
+  to English instead of triggering MyMemory requests.
+- Why: `expanded_catalog_test.dart` locks `catalog_` at exactly 100 and may not
+  be changed or skipped (hard rule), while the 10,000-recipe target (referenced
+  in the 2026-12-15 scoring decision) must be reached without new dependencies.
+  Cost: generated recipes have template-like titles and instructions, no
+  Romanian translations (they stay English), and ~9,882 extra recipes increase
+  per-rebuild match-scoring work, mitigated by the 2026-12-15 single-pass Set
+  lookups.
+- Rejected: Adding `catalog_` recipes — would break the locked 100-recipe test;
+  writing 10,000 literal entries — unmaintainable source; translating `bulk_`
+  content via MyMemory — ~10,000 network requests; changing or skipping the
+  locked test — forbidden by the hard rules; adding conditional swaps (brown
+  sugar ↔ white sugar, flour → corn starch) — verified not direct 1:1, excluded
+  per the 2026-11-26 substitute decision.
+
+## 2026-12-22: Rank-colored fridge skins stay equippable after rank-up
+
+- Decision: Add Sunset Orange (150 coins), Tomato Red (200) and Saffron Gold
+  (250) fridge skins to the shop with fixed rank-palette colors, so every rank
+  look can be bought and equipped at any level; Classic remains free and keeps
+  following the active rank palette.
+- Why: Classic has no fixed colors, so after leveling past Sunset Orange
+  (levels 1-4) the fridge changed with the new rank and the orange look was no
+  longer available anywhere in the shop. Mint and Sky already covered the green
+  and blue rank looks. Cost: three new shop items and color entries; the
+  Classic fridge still changes color with your level by design.
+- Rejected: Making Classic a fixed orange — would remove the fridge's
+  rank-based color progression; rank-gating purchases — would lock lower-rank
+  skins instead of keeping them available; duplicating Mint/Sky as new rank
+  items — they already match Basil & Herb and Ceramic Tile.

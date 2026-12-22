@@ -380,6 +380,9 @@ class GameTheme {
   static const Map<String, List<Color>> fridgeSkinColors = {
     'skin_mint': [Color(0xFF66BB6A), Color(0xFFE8F5E9)],
     'skin_sky': [Color(0xFF4FC3F7), Color(0xFFE1F5FE)],
+    'skin_sunset': [Color(0xFFFF6B35), Color(0xFFFFF8E1)],
+    'skin_tomato': [Color(0xFFE53935), Color(0xFFFFF3F2)],
+    'skin_gold': [Color(0xFFEFB000), Color(0xFFFFFDF2)],
   };
 
   /// Culorile skinului de frigider cu [id], sau null pentru cel clasic
